@@ -22,24 +22,23 @@ Open http://localhost:8080 (or whichever port Vite reports).
 
 ```bash
 npm run build
+npm run verify:static
 ```
 
-This produces a static export of the homepage. The TanStack Start plugin is
-configured (in `vite.config.ts`) with:
+`npm run build` produces a static export of the homepage. The TanStack Start
+plugin (in `vite.config.ts`) prerenders `/` to a real `index.html` plus a
+hydrating SPA bundle. No Node server is required at runtime — Apache can serve it.
 
-```ts
-spa: { enabled: true, prerender: { crawlLinks: true } },
-prerender: { enabled: true, pages: [{ path: "/" }] },
+`npm run verify:static` then auto-detects whether the build output landed in
+`dist/client/` or `dist/`, checks that all required files are present
+(`index.html`, `.htaccess`, `assets/`, `robots.txt`, `sitemap.xml`), and
+prints the **exact folder to upload**, e.g.:
+
+```
+✅ Static build verified. Upload the contents of: dist/client
 ```
 
-That tells the build to render `/` to a real `index.html` plus a hydrating
-SPA bundle. No Node server is required at runtime — Apache can serve it.
-
-### Where the static files live
-
-After a successful build, the static site is inside the `dist/` folder
-(specifically `dist/client/` — see step 3 below for the exact path to upload).
-At a minimum it contains:
+Use whichever folder the verifier reports — that's the one to zip in step 3.
 
 ```
 dist/
@@ -113,16 +112,36 @@ dist/
 
 ### Wiring up the lead form
 
-`src/components/site/LeadForm.tsx` validates client-side and shows a
-thank-you message. To actually receive submissions on MochaHost, swap the
-`onSubmit` for one of:
+`src/components/site/LeadForm.tsx` is configurable from `src/config/site.ts`:
 
-- **Formspree / Getform / Web3Forms** — `POST` to a hosted endpoint, no
-  backend required, works perfectly with a static site.
-- **MochaHost mail** — drop a small PHP script in `public_html/` and `POST`
-  the form to it; use cPanel's `mail()` to deliver.
-- **Lovable Cloud** — enable Cloud and call a server function (only if you
-  keep the project hosted on Lovable instead of MochaHost).
+```ts
+export const siteConfig = {
+  siteUrl: "https://co-work.ca",
+  notificationEmail: "hello@co-work.ca",
+  leadFormMode: "demo",      // "demo" | "external"
+  leadFormEndpoint: "",      // e.g. "https://formspree.io/f/abc123"
+};
+```
+
+- **Demo mode** (default) — validates client-side and shows the success state.
+  Use this until you've picked a form provider.
+- **External mode** — set `leadFormMode: "external"` and paste your endpoint
+  into `leadFormEndpoint`. The form will `POST` JSON to that URL and show
+  loading / success / error states.
+
+Recommended providers (free tiers, no backend needed, work perfectly with the
+static `dist/` upload on MochaHost):
+
+- **Formspree** — https://formspree.io → create form → copy the
+  `https://formspree.io/f/XXXX` endpoint.
+- **Getform** — https://getform.io → new endpoint → copy the URL.
+- **Web3Forms** — https://web3forms.com → free key, endpoint is
+  `https://api.web3forms.com/submit` (you'll also need to include the
+  `access_key` field — add it as a hidden input in `LeadForm.tsx`).
+
+Alternative: drop a small PHP script in `public_html/` and point
+`leadFormEndpoint` at it; use cPanel's `mail()` to deliver.
+
 
 ---
 

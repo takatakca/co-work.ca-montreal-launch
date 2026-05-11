@@ -5,15 +5,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 export function LeadForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const next: Record<string, string> = {};
     if (!fd.get("firstName")) next.firstName = "Required";
     if (!fd.get("lastName")) next.lastName = "Required";
@@ -21,7 +25,31 @@ export function LeadForm() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email";
     if (!fd.get("consent")) next.consent = "Please accept to continue";
     setErrors(next);
-    if (Object.keys(next).length === 0) setSubmitted(true);
+    if (Object.keys(next).length > 0) return;
+
+    setSubmitError(null);
+
+    if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
+      setSubmitting(true);
+      try {
+        const payload: Record<string, string> = {};
+        fd.forEach((v, k) => { payload[k] = String(v); });
+        const res = await fetch(siteConfig.leadFormEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        setSubmitted(true);
+      } catch (err) {
+        setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    setSubmitted(true);
   };
 
   return (
@@ -77,9 +105,10 @@ export function LeadForm() {
                 </Label>
               </div>
               {errors.consent && <p className="sm:col-span-2 text-sm text-destructive -mt-2">{errors.consent}</p>}
+              {submitError && <p className="sm:col-span-2 text-sm text-destructive">{submitError}</p>}
               <div className="sm:col-span-2 pt-2">
-                <Button type="submit" size="lg" className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
-                  Request workspace options
+                <Button type="submit" size="lg" disabled={submitting} className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
+                  {submitting ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending…</>) : "Request workspace options"}
                 </Button>
               </div>
             </form>
