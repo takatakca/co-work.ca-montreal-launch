@@ -112,16 +112,36 @@ dist/
 
 ### Wiring up the lead form
 
-`src/components/site/LeadForm.tsx` validates client-side and shows a
-thank-you message. To actually receive submissions on MochaHost, swap the
-`onSubmit` for one of:
+`src/components/site/LeadForm.tsx` is configurable from `src/config/site.ts`:
 
-- **Formspree / Getform / Web3Forms** — `POST` to a hosted endpoint, no
-  backend required, works perfectly with a static site.
-- **MochaHost mail** — drop a small PHP script in `public_html/` and `POST`
-  the form to it; use cPanel's `mail()` to deliver.
-- **Lovable Cloud** — enable Cloud and call a server function (only if you
-  keep the project hosted on Lovable instead of MochaHost).
+```ts
+export const siteConfig = {
+  siteUrl: "https://co-work.ca",
+  notificationEmail: "hello@co-work.ca",
+  leadFormMode: "demo",      // "demo" | "external"
+  leadFormEndpoint: "",      // e.g. "https://formspree.io/f/abc123"
+};
+```
+
+- **Demo mode** (default) — validates client-side and shows the success state.
+  Use this until you've picked a form provider.
+- **External mode** — set `leadFormMode: "external"` and paste your endpoint
+  into `leadFormEndpoint`. The form will `POST` JSON to that URL and show
+  loading / success / error states.
+
+Recommended providers (free tiers, no backend needed, work perfectly with the
+static `dist/` upload on MochaHost):
+
+- **Formspree** — https://formspree.io → create form → copy the
+  `https://formspree.io/f/XXXX` endpoint.
+- **Getform** — https://getform.io → new endpoint → copy the URL.
+- **Web3Forms** — https://web3forms.com → free key, endpoint is
+  `https://api.web3forms.com/submit` (you'll also need to include the
+  `access_key` field — add it as a hidden input in `LeadForm.tsx`).
+
+Alternative: drop a small PHP script in `public_html/` and point
+`leadFormEndpoint` at it; use cPanel's `mail()` to deliver.
+
 
 ---
 
