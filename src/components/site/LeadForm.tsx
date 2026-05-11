@@ -105,9 +105,10 @@ export function LeadForm() {
                 </Label>
               </div>
               {errors.consent && <p className="sm:col-span-2 text-sm text-destructive -mt-2">{errors.consent}</p>}
+              {submitError && <p className="sm:col-span-2 text-sm text-destructive">{submitError}</p>}
               <div className="sm:col-span-2 pt-2">
-                <Button type="submit" size="lg" className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
-                  Request workspace options
+                <Button type="submit" size="lg" disabled={submitting} className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
+                  {submitting ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending…</>) : "Request workspace options"}
                 </Button>
               </div>
             </form>
