@@ -22,24 +22,23 @@ Open http://localhost:8080 (or whichever port Vite reports).
 
 ```bash
 npm run build
+npm run verify:static
 ```
 
-This produces a static export of the homepage. The TanStack Start plugin is
-configured (in `vite.config.ts`) with:
+`npm run build` produces a static export of the homepage. The TanStack Start
+plugin (in `vite.config.ts`) prerenders `/` to a real `index.html` plus a
+hydrating SPA bundle. No Node server is required at runtime — Apache can serve it.
 
-```ts
-spa: { enabled: true, prerender: { crawlLinks: true } },
-prerender: { enabled: true, pages: [{ path: "/" }] },
+`npm run verify:static` then auto-detects whether the build output landed in
+`dist/client/` or `dist/`, checks that all required files are present
+(`index.html`, `.htaccess`, `assets/`, `robots.txt`, `sitemap.xml`), and
+prints the **exact folder to upload**, e.g.:
+
+```
+✅ Static build verified. Upload the contents of: dist/client
 ```
 
-That tells the build to render `/` to a real `index.html` plus a hydrating
-SPA bundle. No Node server is required at runtime — Apache can serve it.
-
-### Where the static files live
-
-After a successful build, the static site is inside the `dist/` folder
-(specifically `dist/client/` — see step 3 below for the exact path to upload).
-At a minimum it contains:
+Use whichever folder the verifier reports — that's the one to zip in step 3.
 
 ```
 dist/
