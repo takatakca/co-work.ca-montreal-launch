@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://co-work.ca/sitemap.xml
