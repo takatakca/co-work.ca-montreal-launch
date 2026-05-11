@@ -8,8 +8,26 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
+//
+// Static prerender for MochaHost / cPanel deployment:
+//   spa.enabled  → emit a static SPA shell (index.html) that hydrates on the client.
+//   prerender    → render the listed routes to static HTML at build time so search
+//                  engines and social previews see real content without a server.
+// After `npm run build`, upload the contents of `dist/` to public_html.
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
+    spa: {
+      enabled: true,
+      prerender: { crawlLinks: true },
+    },
+    prerender: {
+      enabled: true,
+      failOnError: false,
+      autoSubfolderIndex: true,
+    },
+    pages: [
+      { path: "/", prerender: { enabled: true } },
+    ],
   },
 });

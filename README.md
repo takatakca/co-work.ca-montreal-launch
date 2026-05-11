@@ -1,7 +1,9 @@
 # CO WORK.CA — Montreal Coworking Site
 
 Production-ready landing page for **CO WORK.CA**, a Montreal coworking brand.
-Built with React 19 + TypeScript + Tailwind v4 on TanStack Start (Vite 7).
+Built with React 19 + TypeScript + Tailwind v4 on TanStack Start (Vite 7),
+configured to **prerender to fully static HTML** for upload to any
+shared hosting (MochaHost, cPanel, Apache, Nginx, S3, etc.).
 
 ---
 
@@ -16,74 +18,83 @@ Open http://localhost:8080 (or whichever port Vite reports).
 
 ---
 
-## 2. Build for production
+## 2. Build a static site
 
 ```bash
 npm run build
 ```
 
-> ⚠️ **Important note about hosting**
->
-> This project uses **TanStack Start**, which is an SSR framework that targets
-> a JavaScript runtime (Cloudflare Workers / Node). The default `npm run build`
-> output is **not** a pure static `dist/` folder ready for shared cPanel
-> hosting like MochaHost.
->
-> The easiest production deployment is the **Publish** button inside Lovable
-> (one click, custom domain supported).
->
-> If you want to host on **MochaHost / cPanel**, see the section below.
+This produces a static export of the homepage. The TanStack Start plugin is
+configured (in `vite.config.ts`) with:
+
+```ts
+spa: { enabled: true, prerender: { crawlLinks: true } },
+prerender: { enabled: true, pages: [{ path: "/" }] },
+```
+
+That tells the build to render `/` to a real `index.html` plus a hydrating
+SPA bundle. No Node server is required at runtime — Apache can serve it.
+
+### Where the static files live
+
+After a successful build, the static site is inside the `dist/` folder
+(specifically `dist/client/` — see step 3 below for the exact path to upload).
+At a minimum it contains:
+
+```
+dist/
+├── client/
+│   ├── index.html        ← prerendered homepage
+│   ├── .htaccess          ← copied from public/.htaccess
+│   ├── assets/            ← hashed JS / CSS / images
+│   └── ...                ← favicons, fonts, og images
+```
+
+> If your local build emits a different folder name, upload whichever folder
+> contains `index.html` directly at its root.
 
 ---
 
-## 3. MochaHost / cPanel deployment
-
-MochaHost shared hosting runs Apache and serves static files from
-`public_html/`. Two options:
-
-### Option A — Publish via Lovable, point your domain (recommended)
-
-1. Click **Publish** in the Lovable editor → your site goes live at a
-   `.lovable.app` URL.
-2. In Lovable: **Project Settings → Domains** → add your custom domain.
-3. In MochaHost cPanel → **Zone Editor** (or DNS), point your domain's
-   `A` / `CNAME` records to the values Lovable shows you.
-4. Done — no file upload required.
-
-### Option B — Upload a static build to `public_html`
-
-If you want the files physically on MochaHost, convert the project to a
-plain SPA build first (remove TanStack Start SSR; use Vite's static build),
-then:
+## 3. Deploy to MochaHost / cPanel
 
 1. Run `npm run build`.
-2. Open the generated `dist/` folder.
-3. **Select all files _inside_ `dist/`** (not the folder itself) and zip them.
-4. Log in to MochaHost → **cPanel**.
-5. Open **File Manager**.
-6. Navigate to `public_html/`.
-7. Click **Upload**, upload your `.zip`.
-8. Back in File Manager, right-click the `.zip` → **Extract** into `public_html/`.
-9. Confirm `index.html` is **directly inside** `public_html/`
-   (not nested in `public_html/dist/`).
-10. Visit your domain in a browser to verify.
+2. Open the build output folder containing `index.html` (typically
+   `dist/client/`, otherwise just `dist/`).
+3. **Select all files _inside_ that folder** — including the hidden
+   `.htaccess` — and create a `.zip` archive. Do **not** zip the parent
+   folder itself.
+4. Log in to MochaHost → **cPanel** → **File Manager**.
+5. Navigate to `public_html/` (delete any default `index.html` already there).
+6. Click **Upload**, upload your `.zip`.
+7. Back in File Manager, right-click the `.zip` → **Extract** into
+   `public_html/`.
+8. Verify `public_html/index.html` exists at the root (not nested in a
+   subfolder). If it ended up in `public_html/dist/`, move the contents up
+   one level.
+9. Make sure `.htaccess` is visible in `public_html/`. In File Manager,
+   click **Settings** (top right) and enable **Show Hidden Files** if you
+   don't see it.
+10. Open your domain in a browser. Hard-refresh once to bust any cache.
 
-#### SPA routing on Apache
+### Why the `.htaccess` matters
 
-Client-side routes (like `/about`) will 404 on refresh unless Apache falls
-back to `index.html`. The included `public/.htaccess` handles this — it gets
-copied into `dist/` automatically by Vite, so it ends up in `public_html/`
-when you upload.
+`public/.htaccess` ships with the build. On Apache it:
+
+- Falls back to `index.html` for unknown paths (so client-side routes don't 404 on refresh).
+- Enables gzip compression.
+- Adds long-cache headers for hashed assets and a no-cache header for `index.html`.
+- Sets baseline security headers.
+- Includes a commented-out HTTPS redirect — uncomment it after AutoSSL is active.
 
 ---
 
-## 4. Connect a custom domain
+## 4. Connect a custom domain on MochaHost
 
-Inside cPanel:
-- **Domains** → **Create A New Domain** (or **Aliases**) → enter your domain.
-- Make sure DNS at your registrar points to MochaHost's nameservers.
-- In **SSL/TLS Status**, run **AutoSSL** to issue a free Let's Encrypt cert.
-- Once HTTPS is working, uncomment the "Force HTTPS" block in `.htaccess`.
+1. cPanel → **Domains** → **Create A New Domain** (or **Aliases**).
+2. At your registrar, point the domain's DNS to MochaHost's nameservers.
+3. cPanel → **SSL/TLS Status** → run **AutoSSL** for free Let's Encrypt HTTPS.
+4. Once HTTPS works, edit `public_html/.htaccess` and uncomment the
+   "Force HTTPS" block.
 
 ---
 
@@ -102,23 +113,27 @@ Inside cPanel:
 
 ### Wiring up the lead form
 
-`src/components/site/LeadForm.tsx` currently validates client-side and shows
-a thank-you message. To actually receive submissions, replace the `onSubmit`
-handler with one of:
+`src/components/site/LeadForm.tsx` validates client-side and shows a
+thank-you message. To actually receive submissions on MochaHost, swap the
+`onSubmit` for one of:
 
-- **Formspree / Getform / Web3Forms** — a `POST` to a hosted endpoint, no
-  backend needed. Works on MochaHost.
-- **MochaHost mail** — a small PHP script in `public_html/` that uses
-  `mail()` to email the form payload.
-- **Lovable Cloud** — enable Cloud and call a server function.
+- **Formspree / Getform / Web3Forms** — `POST` to a hosted endpoint, no
+  backend required, works perfectly with a static site.
+- **MochaHost mail** — drop a small PHP script in `public_html/` and `POST`
+  the form to it; use cPanel's `mail()` to deliver.
+- **Lovable Cloud** — enable Cloud and call a server function (only if you
+  keep the project hosted on Lovable instead of MochaHost).
 
 ---
 
 ## 6. Tech notes
 
-- Brand: **CO WORK.CA** — original copy and assets, no protected third-party
-  brand elements.
+- Brand: **CO WORK.CA** — original copy and assets, no protected
+  third-party brand elements.
 - Design tokens live in `src/styles.css` (`oklch` color space).
 - Fonts: Fraunces (display) + Inter (body), loaded from Google Fonts.
 - SEO: title, meta description, Open Graph, canonical, and
-  `CoworkingSpace` + `FAQPage` JSON-LD are set in `src/routes/index.tsx`.
+  `CoworkingSpace` + `FAQPage` JSON-LD are set in `src/routes/index.tsx`
+  and baked into `index.html` at build time by the prerenderer.
+- The Lovable in-editor preview keeps using TanStack Start's dev server —
+  prerendering only kicks in at `npm run build`.
