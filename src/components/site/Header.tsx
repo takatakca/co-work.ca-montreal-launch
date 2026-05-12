@@ -1,13 +1,26 @@
 import { useEffect, useState } from "react";
 import { Menu, X, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n/LanguageProvider";
 
-const nav = [
-  { label: "Locations", href: "#locations" },
-  { label: "Workspace Solutions", href: "#products" },
-  { label: "Who We Serve", href: "#who" },
-  { label: "Resources", href: "#faq" },
-];
+function LangToggle({ className = "" }: { className?: string }) {
+  const { lang, setLang, t } = useT();
+  return (
+    <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex rounded-full border border-border overflow-hidden text-xs font-medium ${className}`}>
+      {(["en", "fr"] as const).map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLang(l)}
+          className={`px-2.5 py-1 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}
+        >
+          {t.languageToggle[l]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
