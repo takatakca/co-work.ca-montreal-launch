@@ -21,7 +21,7 @@ export default defineConfig({
   // `index.js` and prerender fails with ERR_MODULE_NOT_FOUND.
   vite: {
     environments: {
-      server: {
+      ssr: {
         build: {
           rollupOptions: { input: "src/server.ts" },
         },
