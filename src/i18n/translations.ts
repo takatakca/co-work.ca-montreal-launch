@@ -2,7 +2,9 @@
 // French uses natural Quebec phrasing — not literal MT.
 export type Lang = "en" | "fr";
 
-export const translations = {
+type DeepReadonly<T> = T extends (infer U)[] ? readonly DeepReadonly<U>[] : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
+type En = typeof enDict;
+
   en: {
     banner: {
       lead: "New Montreal workspace offers available",
