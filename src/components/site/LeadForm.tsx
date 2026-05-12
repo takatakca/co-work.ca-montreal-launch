@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { trackEvent, analyticsEvents } from "@/lib/analytics";
 
 export function LeadForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -28,6 +29,13 @@ export function LeadForm() {
     if (Object.keys(next).length > 0) return;
 
     setSubmitError(null);
+
+    const trackSuccess = () => trackEvent(analyticsEvents.leadFormSubmit, {
+      workspaceInterest: String(fd.get("interest") || ""),
+      teamSize: String(fd.get("teamSize") || ""),
+      preferredNeighborhood: String(fd.get("hood") || ""),
+      mode: siteConfig.leadFormMode,
+    });
 
     if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
       setSubmitting(true);
