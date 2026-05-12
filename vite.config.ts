@@ -47,7 +47,7 @@ export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
     spa: {
-      enabled: true,
+      enabled: false,
       prerender: { crawlLinks: true },
     },
     prerender: {
