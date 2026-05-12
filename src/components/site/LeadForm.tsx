@@ -49,6 +49,7 @@ export function LeadForm() {
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         setSubmitted(true);
+        trackSuccess();
       } catch (err) {
         setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       } finally {
@@ -58,6 +59,7 @@ export function LeadForm() {
     }
 
     setSubmitted(true);
+    trackSuccess();
   };
 
   return (
