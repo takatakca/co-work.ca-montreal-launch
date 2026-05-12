@@ -1,17 +1,38 @@
 import { useEffect, useState } from "react";
 import { Menu, X, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n/LanguageProvider";
 
-const nav = [
-  { label: "Locations", href: "#locations" },
-  { label: "Workspace Solutions", href: "#products" },
-  { label: "Who We Serve", href: "#who" },
-  { label: "Resources", href: "#faq" },
-];
+function LangToggle({ className = "" }: { className?: string }) {
+  const { lang, setLang, t } = useT();
+  return (
+    <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex rounded-full border border-border overflow-hidden text-xs font-medium ${className}`}>
+      {(["en", "fr"] as const).map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLang(l)}
+          className={`px-2.5 py-1 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}
+        >
+          {t.languageToggle[l]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { t } = useT();
+
+  const nav = [
+    { label: t.nav.locations, href: "#locations" },
+    { label: t.nav.products, href: "#products" },
+    { label: t.nav.who, href: "#who" },
+    { label: t.nav.resources, href: "#faq" },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -23,7 +44,7 @@ export function Header() {
   return (
     <>
       <div className="bg-primary text-primary-foreground text-center text-xs sm:text-sm py-2 px-4">
-        New Montreal workspace offers available — <a href="#lead" className="underline underline-offset-2 font-medium">book a tour today</a>.
+        {t.banner.lead} — <a href="#lead" className="underline underline-offset-2 font-medium">{t.banner.cta}</a>.
       </div>
       <header
         className={`sticky top-0 z-40 bg-background/85 backdrop-blur transition-shadow ${
@@ -42,11 +63,12 @@ export function Header() {
             ))}
           </nav>
           <div className="hidden lg:flex items-center gap-2">
+            <LangToggle />
             <Button variant="ghost" size="sm" className="gap-2">
-              <LogIn className="h-4 w-4" /> Log in
+              <LogIn className="h-4 w-4" /> {t.nav.login}
             </Button>
             <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:opacity-90">
-              <a href="#lead">Book a tour</a>
+              <a href="#lead">{t.nav.tour}</a>
             </Button>
           </div>
           <button
@@ -65,10 +87,11 @@ export function Header() {
                   {n.label}
                 </a>
               ))}
+              <div className="pt-2"><LangToggle /></div>
               <div className="flex gap-2 pt-2">
-                <Button variant="outline" size="sm" className="flex-1">Log in</Button>
+                <Button variant="outline" size="sm" className="flex-1">{t.nav.login}</Button>
                 <Button asChild size="sm" className="flex-1 bg-primary text-primary-foreground">
-                  <a href="#lead" onClick={() => setOpen(false)}>Book a tour</a>
+                  <a href="#lead" onClick={() => setOpen(false)}>{t.nav.tour}</a>
                 </Button>
               </div>
             </div>
@@ -78,3 +101,4 @@ export function Header() {
     </>
   );
 }
+
