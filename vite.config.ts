@@ -15,6 +15,19 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 //                  engines and social previews see real content without a server.
 // After `npm run build`, upload the contents of `dist/` to public_html.
 export default defineConfig({
+  // Force the SSR build entry filename to `server.js` so that
+  // @tanstack/start-plugin-core's preview-server-plugin (used during prerender)
+  // can locate `dist/server/server.js`. Without this, rollup defaults to
+  // `index.js` and prerender fails with ERR_MODULE_NOT_FOUND.
+  vite: {
+    environments: {
+      server: {
+        build: {
+          rollupOptions: { input: "src/server.ts" },
+        },
+      },
+    },
+  },
   tanstackStart: {
     server: { entry: "server" },
     spa: {
