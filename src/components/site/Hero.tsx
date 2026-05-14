@@ -50,6 +50,8 @@ export function Hero() {
               alt="Bright modern coworking lounge with plants and natural light in Montreal"
               width={1600}
               height={1024}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-[420px] sm:h-[520px] object-cover"
             />
             <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">

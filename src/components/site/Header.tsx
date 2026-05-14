@@ -1,17 +1,46 @@
 import { useEffect, useState } from "react";
 import { Menu, X, LogIn } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
+import type { Lang } from "@/i18n/translations";
+import { PAGE_URLS } from "@/lib/seo";
+
+/** Map every English route to its French equivalent (and back). */
+const LANG_URL_MAP: Record<Lang, Record<string, string>> = {
+  en: {
+    [PAGE_URLS.frMontreal]: PAGE_URLS.enMontreal,
+  },
+  fr: {
+    [PAGE_URLS.home]: PAGE_URLS.frMontreal,
+    [PAGE_URLS.enMontreal]: PAGE_URLS.frMontreal,
+  },
+};
 
 function LangToggle({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = useT();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const switchTo = (target: Lang) => {
+    if (target === lang) return;
+    const current = location.pathname;
+    const next = LANG_URL_MAP[target][current];
+    setLang(target);
+    if (next && next !== current) {
+      navigate({ to: next });
+    }
+  };
+
   return (
     <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex rounded-full border border-border overflow-hidden text-xs font-medium ${className}`}>
       {(["en", "fr"] as const).map((l) => (
         <button
           key={l}
           type="button"
-          onClick={() => setLang(l)}
+          onClick={() => switchTo(l)}
+          aria-pressed={lang === l}
+          aria-label={l === "en" ? "English" : "Français"}
           className={`px-2.5 py-1 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}
         >
           {t.languageToggle[l]}
@@ -21,11 +50,11 @@ function LangToggle({ className = "" }: { className?: string }) {
   );
 }
 
-
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { t } = useT();
+  const { t, lang } = useT();
+  const homeHref = lang === "fr" ? PAGE_URLS.frMontreal : PAGE_URLS.home;
 
   const nav = [
     { label: t.nav.locations, href: "#locations" },
@@ -52,10 +81,10 @@ export function Header() {
         }`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <a href="#top" className="font-display text-xl tracking-tight font-semibold">
+          <Link to={homeHref} className="font-display text-xl tracking-tight font-semibold">
             CO WORK<span className="text-accent">.CA</span>
-          </a>
-          <nav className="hidden lg:flex items-center gap-8">
+          </Link>
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Primary">
             {nav.map((n) => (
               <a key={n.href} href={n.href} className="text-sm text-foreground/80 hover:text-foreground transition-colors">
                 {n.label}
@@ -65,22 +94,25 @@ export function Header() {
           <div className="hidden lg:flex items-center gap-2">
             <LangToggle />
             <Button variant="ghost" size="sm" className="gap-2">
-              <LogIn className="h-4 w-4" /> {t.nav.login}
+              <LogIn className="h-4 w-4" aria-hidden="true" /> {t.nav.login}
             </Button>
             <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:opacity-90">
               <a href="#lead">{t.nav.tour}</a>
             </Button>
           </div>
           <button
-            aria-label="Toggle menu"
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
             className="lg:hidden p-2 rounded-md hover:bg-muted"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
         {open && (
-          <div className="lg:hidden border-t border-border bg-background">
+          <div id="mobile-nav" className="lg:hidden border-t border-border bg-background">
             <div className="px-4 py-4 flex flex-col gap-3">
               {nav.map((n) => (
                 <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="text-sm py-2">
@@ -101,4 +133,3 @@ export function Header() {
     </>
   );
 }
-
