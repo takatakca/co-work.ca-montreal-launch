@@ -94,10 +94,11 @@ export function LocationCards() {
                   <div className="relative h-52 overflow-hidden">
                     <img
                       src={loc.image}
-                      alt={loc.name}
+                      alt={`${loc.name} coworking space — ${loc.neighborhood}`}
                       width={1024}
                       height={768}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     {loc.badge && (

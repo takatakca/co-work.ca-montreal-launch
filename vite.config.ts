@@ -57,6 +57,8 @@ export default defineConfig({
     },
     pages: [
       { path: "/", prerender: { enabled: true } },
+      { path: "/coworking-space/montreal-qc", prerender: { enabled: true } },
+      { path: "/fr/espace-coworking/montreal-qc", prerender: { enabled: true } },
     ],
   },
 });

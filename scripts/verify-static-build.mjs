@@ -8,6 +8,12 @@ const candidates = ["dist/client", "dist"].map((p) => join(root, p));
 
 const required = ["index.html", ".htaccess", "assets", "robots.txt", "sitemap.xml"];
 
+// Prerendered language pages we expect on disk (one HTML per crawlable URL).
+const expectedPages = [
+  "coworking-space/montreal-qc/index.html",
+  "fr/espace-coworking/montreal-qc/index.html",
+];
+
 function findBuildDir() {
   for (const dir of candidates) {
     if (existsSync(join(dir, "index.html"))) return dir;
@@ -48,6 +54,17 @@ for (const item of required) {
   }
 }
 
+console.log("\n  Prerendered language pages:");
+for (const page of expectedPages) {
+  const p = join(buildDir, page);
+  if (existsSync(p)) {
+    console.log(`  ✓ ${page}`);
+  } else {
+    missing.push(page);
+    console.log(`  ✗ ${page}  — MISSING (prerender did not emit this route)`);
+  }
+}
+
 if (missing.length) {
   console.error(`\n❌ Build output is incomplete. Missing: ${missing.join(", ")}\n`);
   console.error("   Fixes:");
@@ -55,6 +72,9 @@ if (missing.length) {
   if (missing.includes("robots.txt")) console.error("   - Confirm public/robots.txt exists.");
   if (missing.includes("sitemap.xml")) console.error("   - Confirm public/sitemap.xml exists.");
   if (missing.includes("index.html")) console.error("   - Check that prerendering ran (see vite.config.ts).");
+  if (missing.some((m) => m.endsWith("/index.html"))) {
+    console.error("   - Check vite.config.ts `pages` list — every language URL must be prerendered.");
+  }
   console.error("");
   process.exit(1);
 }
