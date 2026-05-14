@@ -10,33 +10,62 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CoworkingSpaceMontrealQcRouteImport } from './routes/coworking-space.montreal-qc'
+import { Route as FrEspaceCoworkingMontrealQcRouteImport } from './routes/fr.espace-coworking.montreal-qc'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoworkingSpaceMontrealQcRoute =
+  CoworkingSpaceMontrealQcRouteImport.update({
+    id: '/coworking-space/montreal-qc',
+    path: '/coworking-space/montreal-qc',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const FrEspaceCoworkingMontrealQcRoute =
+  FrEspaceCoworkingMontrealQcRouteImport.update({
+    id: '/fr/espace-coworking/montreal-qc',
+    path: '/fr/espace-coworking/montreal-qc',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
+  '/fr/espace-coworking/montreal-qc': typeof FrEspaceCoworkingMontrealQcRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
+  '/fr/espace-coworking/montreal-qc': typeof FrEspaceCoworkingMontrealQcRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
+  '/fr/espace-coworking/montreal-qc': typeof FrEspaceCoworkingMontrealQcRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/coworking-space/montreal-qc'
+    | '/fr/espace-coworking/montreal-qc'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/coworking-space/montreal-qc' | '/fr/espace-coworking/montreal-qc'
+  id:
+    | '__root__'
+    | '/'
+    | '/coworking-space/montreal-qc'
+    | '/fr/espace-coworking/montreal-qc'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CoworkingSpaceMontrealQcRoute: typeof CoworkingSpaceMontrealQcRoute
+  FrEspaceCoworkingMontrealQcRoute: typeof FrEspaceCoworkingMontrealQcRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +77,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/coworking-space/montreal-qc': {
+      id: '/coworking-space/montreal-qc'
+      path: '/coworking-space/montreal-qc'
+      fullPath: '/coworking-space/montreal-qc'
+      preLoaderRoute: typeof CoworkingSpaceMontrealQcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr/espace-coworking/montreal-qc': {
+      id: '/fr/espace-coworking/montreal-qc'
+      path: '/fr/espace-coworking/montreal-qc'
+      fullPath: '/fr/espace-coworking/montreal-qc'
+      preLoaderRoute: typeof FrEspaceCoworkingMontrealQcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CoworkingSpaceMontrealQcRoute: CoworkingSpaceMontrealQcRoute,
+  FrEspaceCoworkingMontrealQcRoute: FrEspaceCoworkingMontrealQcRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
