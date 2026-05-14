@@ -9,6 +9,13 @@ const cols = [
   { title: "Support", links: ["Help Center", "Terms", "Privacy"] },
 ];
 
+const socials = [
+  { Icon: Linkedin, label: "LinkedIn" },
+  { Icon: Instagram, label: "Instagram" },
+  { Icon: Twitter, label: "Twitter" },
+  { Icon: Facebook, label: "Facebook" },
+];
+
 export function Footer() {
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -18,14 +25,15 @@ export function Footer() {
           <p className="mt-4 text-sm text-primary-foreground/75 max-w-sm leading-relaxed">
             Premium flexible workspaces, private offices, and meeting rooms across Canada — built for freelancers, founders, and growing teams.
           </p>
-          <form className="mt-6 flex gap-2 max-w-sm" onSubmit={(e) => e.preventDefault()}>
-            <Input type="email" placeholder="you@company.com" className="bg-white/10 border-white/15 placeholder:text-primary-foreground/50 text-primary-foreground" />
+          <form className="mt-6 flex gap-2 max-w-sm" onSubmit={(e) => e.preventDefault()} aria-label="Newsletter signup">
+            <label htmlFor="footer-newsletter" className="sr-only">Email address</label>
+            <Input id="footer-newsletter" type="email" placeholder="you@company.com" className="bg-white/10 border-white/15 placeholder:text-primary-foreground/50 text-primary-foreground" />
             <Button type="submit" className="bg-accent text-accent-foreground hover:opacity-90 rounded-md">Subscribe</Button>
           </form>
           <div className="mt-6 flex gap-3">
-            {[Linkedin, Instagram, Twitter, Facebook].map((Icon, i) => (
-              <a key={i} href="#" aria-label="Social" className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                <Icon className="h-4 w-4" />
+            {socials.map(({ Icon, label }) => (
+              <a key={label} href="#" aria-label={`CO WORK.CA on ${label}`} className="h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                <Icon className="h-4 w-4" aria-hidden="true" />
               </a>
             ))}
           </div>
