@@ -101,7 +101,7 @@ function FooterCol({ title, items }: { title: string; items: { label: string; to
       <ul className="space-y-2.5 text-sm text-primary-foreground/75">
         {items.map((i) => (
           <li key={i.to}>
-            <Link to={i.to} className="hover:text-primary-foreground transition-colors">{i.label}</Link>
+            <a href={i.to} className="hover:text-primary-foreground transition-colors">{i.label}</a>
           </li>
         ))}
       </ul>
