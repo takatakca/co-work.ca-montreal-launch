@@ -7,7 +7,6 @@ export const SITE_URL = siteConfig.siteUrl;
 
 /**
  * Canonical URL pairs for bilingual landing pages.
- * Keep all three URLs prerendered so MochaHost can serve them as static HTML.
  */
 export const PAGE_URLS = {
   home: "/",
@@ -19,12 +18,17 @@ export function abs(path: string) {
   return SITE_URL + path;
 }
 
-export function hreflangLinks(selfPath: string) {
-  // x-default points at the EN deep URL (the canonical Montreal page).
+/**
+ * Build hreflang + canonical links for a given page.
+ * `pair` is the EN/FR URL pair for this content; `selfPath` is the URL being rendered.
+ */
+export function hreflangLinks(selfPath: string, pair?: { en: string; fr: string }) {
+  const en = pair?.en ?? PAGE_URLS.enMontreal;
+  const fr = pair?.fr ?? PAGE_URLS.frMontreal;
   return [
-    { rel: "alternate", hreflang: "en-CA", href: abs(PAGE_URLS.enMontreal) },
-    { rel: "alternate", hreflang: "fr-CA", href: abs(PAGE_URLS.frMontreal) },
-    { rel: "alternate", hreflang: "x-default", href: abs(PAGE_URLS.enMontreal) },
+    { rel: "alternate", hreflang: "en-CA", href: abs(en) },
+    { rel: "alternate", hreflang: "fr-CA", href: abs(fr) },
+    { rel: "alternate", hreflang: "x-default", href: abs(en) },
     { rel: "canonical", href: abs(selfPath) },
   ];
 }
@@ -32,7 +36,6 @@ export function hreflangLinks(selfPath: string) {
 export const fontLinks = [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
-  // Trimmed to the weights actually used by the design.
   { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&display=swap" },
 ];
 
@@ -101,4 +104,36 @@ export function buildJsonLd(lang: Lang, selfPath: string) {
   };
 
   return [organization, website, breadcrumb, localBusiness, faqPage];
+}
+
+/** Generic head builder for product / location / static pages. */
+export function buildHead(opts: {
+  lang: Lang;
+  selfPath: string;
+  pair: { en: string; fr: string };
+  title: string;
+  description: string;
+  ogType?: string;
+  noindex?: boolean;
+}) {
+  const ogLocale = opts.lang === "fr" ? "fr_CA" : "en_CA";
+  const altLocale = opts.lang === "fr" ? "en_CA" : "fr_CA";
+  const meta: Array<Record<string, string>> = [
+    { title: opts.title },
+    { name: "description", content: opts.description },
+    { property: "og:title", content: opts.title },
+    { property: "og:description", content: opts.description },
+    { property: "og:type", content: opts.ogType ?? "website" },
+    { property: "og:locale", content: ogLocale },
+    { property: "og:locale:alternate", content: altLocale },
+    { property: "og:url", content: abs(opts.selfPath) },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: opts.title },
+    { name: "twitter:description", content: opts.description },
+  ];
+  if (opts.noindex) meta.push({ name: "robots", content: "noindex, nofollow" });
+  return {
+    meta,
+    links: [...hreflangLinks(opts.selfPath, opts.pair), ...fontLinks],
+  };
 }
