@@ -14,16 +14,103 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workspace_leads: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string
+          first_name: string
+          honeypot: string | null
+          id: string
+          language: string
+          last_name: string
+          message: string | null
+          phone: string | null
+          preferred_neighborhood: string | null
+          source_path: string | null
+          status: Database["public"]["Enums"]["lead_status"]
+          team_size: string | null
+          updated_at: string
+          user_agent: string | null
+          workspace_interest: string | null
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          honeypot?: string | null
+          id?: string
+          language?: string
+          last_name: string
+          message?: string | null
+          phone?: string | null
+          preferred_neighborhood?: string | null
+          source_path?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          team_size?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          workspace_interest?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          honeypot?: string | null
+          id?: string
+          language?: string
+          last_name?: string
+          message?: string | null
+          phone?: string | null
+          preferred_neighborhood?: string | null
+          source_path?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          team_size?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          workspace_interest?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff"
+      lead_status: "new" | "contacted" | "qualified" | "closed" | "spam"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +237,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff"],
+      lead_status: ["new", "contacted", "qualified", "closed", "spam"],
+    },
   },
 } as const
