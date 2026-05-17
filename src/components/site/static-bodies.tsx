@@ -1,0 +1,286 @@
+// Reusable body content for static legal/info pages, EN + FR.
+import type { ReactNode } from "react";
+import type { Lang } from "@/i18n/translations";
+import type { StaticPage } from "@/data/site-pages";
+
+type Body = (lang: Lang) => ReactNode;
+
+export const staticBodies: Record<StaticPage["key"], Body> = {
+  about: (lang) =>
+    lang === "fr" ? (
+      <>
+        <h2>Notre mission</h2>
+        <p>
+          CO WORK.CA exploite des espaces de coworking et bureaux flexibles dans le centre
+          de Montréal — au Centre-ville Sainte-Catherine, dans le Vieux-Montréal et à
+          Place Ville-Marie. Notre mission est simple&nbsp;: offrir aux pigistes,
+          fondateurs et équipes en croissance des espaces de travail bien conçus, sans
+          baux interminables.
+        </p>
+        <h2>Pour qui</h2>
+        <p>
+          Que vous ayez besoin d'un poste pour la journée ou d'une suite complète pour
+          votre équipe, nos emplacements à Montréal regroupent tout au même endroit&nbsp;:
+          bureaux privés, postes dédiés, salles de réunion et adresses d'affaires.
+        </p>
+        <h2>Bilingue par défaut</h2>
+        <p>
+          Notre équipe et nos espaces sont bilingues. Tout est offert en français et en
+          anglais, du contrat à l'accueil.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>Our mission</h2>
+        <p>
+          CO WORK.CA operates coworking and flexible office spaces in central
+          Montreal — Downtown Sainte-Catherine, Old Montreal, and Place Ville-Marie.
+          Our mission is simple: give freelancers, founders, and growing teams
+          well-designed workspaces without long leases.
+        </p>
+        <h2>Who we serve</h2>
+        <p>
+          From a desk for the day to a full team suite, our Montreal locations bring
+          private offices, dedicated desks, meeting rooms, and business addresses
+          together under one roof.
+        </p>
+        <h2>Bilingual by default</h2>
+        <p>
+          Our team and our spaces are bilingual. Everything is available in French and
+          English, from your contract to the front desk.
+        </p>
+      </>
+    ),
+
+  contact: (lang) =>
+    lang === "fr" ? (
+      <>
+        <h2>Joindre notre équipe</h2>
+        <p>
+          La façon la plus rapide d'obtenir une réponse est notre formulaire de demande
+          — notre équipe répond en un jour ouvrable.
+        </p>
+        <p>
+          <a href="/fr/espace-coworking/montreal-qc#lead">Demander des options d'espace →</a>
+        </p>
+        <h2>Courriel</h2>
+        <p>
+          Pour les partenariats, la presse ou les questions générales&nbsp;:
+          <br />
+          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>
+        </p>
+        <h2>Emplacements</h2>
+        <p>
+          Trois emplacements au centre de Montréal&nbsp;: Centre-ville Sainte-Catherine,
+          Vieux-Montréal Saint-Antoine et Place Ville-Marie. Réservez une visite via
+          le formulaire de demande.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>Reach our team</h2>
+        <p>
+          The fastest way to get a real answer is our request form — our team replies
+          within one business day.
+        </p>
+        <p>
+          <a href="/coworking-space/montreal-qc#lead">Request workspace options →</a>
+        </p>
+        <h2>Email</h2>
+        <p>
+          For partnerships, press, or general questions:
+          <br />
+          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>
+        </p>
+        <h2>Locations</h2>
+        <p>
+          Three locations in central Montreal: Downtown Sainte-Catherine, Old Montreal
+          Saint-Antoine, and Place Ville-Marie. Book a tour through the request form.
+        </p>
+      </>
+    ),
+
+  privacy: (lang) =>
+    lang === "fr" ? (
+      <>
+        <p>
+          La présente politique explique comment CO WORK.CA recueille et utilise les
+          renseignements personnels fournis via ce site.
+        </p>
+        <h2>Ce que nous recueillons</h2>
+        <ul>
+          <li>Coordonnées que vous nous soumettez (nom, courriel, téléphone, entreprise).</li>
+          <li>Informations sur votre demande d'espace (intérêt, taille d'équipe, quartier).</li>
+          <li>Données d'utilisation anonymisées pour améliorer le site.</li>
+        </ul>
+        <h2>Comment nous l'utilisons</h2>
+        <ul>
+          <li>Répondre à votre demande d'information ou de visite.</li>
+          <li>Vous proposer des options d'espace pertinentes.</li>
+          <li>Améliorer le site et nos communications.</li>
+        </ul>
+        <h2>Vos droits</h2>
+        <p>
+          Vous pouvez en tout temps demander l'accès, la correction ou la suppression
+          de vos données en écrivant à <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>.
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          This policy explains how CO WORK.CA collects and uses personal information
+          submitted through this website.
+        </p>
+        <h2>What we collect</h2>
+        <ul>
+          <li>Contact details you submit (name, email, phone, company).</li>
+          <li>Workspace request details (interest, team size, neighborhood).</li>
+          <li>Anonymous usage data to improve the site.</li>
+        </ul>
+        <h2>How we use it</h2>
+        <ul>
+          <li>Reply to your workspace request or tour booking.</li>
+          <li>Send you relevant workspace options.</li>
+          <li>Improve the site and our communications.</li>
+        </ul>
+        <h2>Your rights</h2>
+        <p>
+          You may request access, correction, or deletion of your data at any time by
+          emailing <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>.
+        </p>
+      </>
+    ),
+
+  terms: (lang) =>
+    lang === "fr" ? (
+      <>
+        <p>
+          Ces conditions s'appliquent à votre utilisation du site CO WORK.CA et de tout
+          formulaire de demande qui s'y trouve.
+        </p>
+        <h2>Contenu informatif</h2>
+        <p>
+          Les tarifs, options et disponibilités présentés sont fournis à titre indicatif
+          et confirmés par notre équipe avant tout engagement.
+        </p>
+        <h2>Demandes d'espace</h2>
+        <p>
+          Soumettre un formulaire de demande ne constitue pas une réservation ni un
+          contrat. Toute réservation ou adhésion est régie par un contrat distinct.
+        </p>
+        <h2>Propriété intellectuelle</h2>
+        <p>
+          La marque CO WORK.CA, le logo, la mise en page et le contenu du site
+          appartiennent à CO WORK.CA. Aucune autre marque tierce n'est implicite.
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          These terms apply to your use of the CO WORK.CA website and any request
+          forms it offers.
+        </p>
+        <h2>Informational content</h2>
+        <p>
+          Prices, options, and availability shown here are indicative and confirmed by
+          our team before any commitment.
+        </p>
+        <h2>Workspace requests</h2>
+        <p>
+          Submitting a request form is not a reservation or contract. Any booking or
+          membership is governed by a separate agreement.
+        </p>
+        <h2>Intellectual property</h2>
+        <p>
+          The CO WORK.CA brand, logo, layout, and site content belong to CO WORK.CA.
+          No third-party trademarks are implied.
+        </p>
+      </>
+    ),
+
+  accessibility: (lang) =>
+    lang === "fr" ? (
+      <>
+        <p>
+          CO WORK.CA s'engage à offrir un site et des espaces de travail accessibles
+          au plus grand nombre.
+        </p>
+        <h2>Site web</h2>
+        <ul>
+          <li>Navigation au clavier et structure de page sémantique.</li>
+          <li>Contrastes de couleurs respectant les recommandations WCAG&nbsp;AA.</li>
+          <li>Étiquettes ARIA sur les contrôles interactifs et les formulaires.</li>
+        </ul>
+        <h2>Nos espaces</h2>
+        <p>
+          Nos emplacements visent l'accessibilité physique (accès sans marches,
+          ascenseurs, salles de bain accessibles). Précisez tout besoin lors de votre
+          demande de visite et nous confirmerons les détails par emplacement.
+        </p>
+        <h2>Signaler un obstacle</h2>
+        <p>
+          Vous rencontrez un obstacle&nbsp;? Écrivez-nous à
+          {" "}<a href="mailto:hello@co-work.ca">hello@co-work.ca</a> et nous nous engageons à
+          répondre en un jour ouvrable.
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          CO WORK.CA is committed to a website and workspaces that are accessible to
+          as many people as possible.
+        </p>
+        <h2>Website</h2>
+        <ul>
+          <li>Keyboard navigation and semantic page structure.</li>
+          <li>Color contrast targeting WCAG&nbsp;AA recommendations.</li>
+          <li>ARIA labels on interactive controls and forms.</li>
+        </ul>
+        <h2>Our spaces</h2>
+        <p>
+          Our locations aim for physical accessibility (step-free entry, elevators,
+          accessible washrooms). Tell us your needs in the request form and we'll
+          confirm the specifics per location.
+        </p>
+        <h2>Report a barrier</h2>
+        <p>
+          Run into a barrier? Email us at{" "}
+          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a> and we will respond
+          within one business day.
+        </p>
+      </>
+    ),
+
+  login: (lang) =>
+    lang === "fr" ? (
+      <>
+        <p>
+          L'espace membre est en préparation. La connexion sera disponible lorsque
+          nous activerons les réservations en ligne pour les membres CO WORK.CA.
+        </p>
+        <h2>En attendant</h2>
+        <p>
+          Pour toute question relative à votre adhésion, à votre bureau privé ou à
+          vos crédits de salle de réunion, contactez directement votre équipe locale.
+        </p>
+        <p>
+          <a href="/fr/contact">Nous joindre →</a>
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          The member portal is on the way. Sign-in will go live once we open online
+          bookings for CO WORK.CA members.
+        </p>
+        <h2>In the meantime</h2>
+        <p>
+          For anything about your membership, private office, or meeting-room
+          credits, reach out directly to your location team.
+        </p>
+        <p>
+          <a href="/contact">Contact us →</a>
+        </p>
+      </>
+    ),
+};
