@@ -13,6 +13,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -34,6 +35,7 @@ import { Route as EventSpaceMontrealQcRouteImport } from './routes/event-space.m
 import { Route as DedicatedDeskMontrealQcRouteImport } from './routes/dedicated-desk.montreal-qc'
 import { Route as DayPassMontrealQcRouteImport } from './routes/day-pass.montreal-qc'
 import { Route as CoworkingSpaceMontrealQcRouteImport } from './routes/coworking-space.montreal-qc'
+import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as FrSuiteEquipeMontrealQcRouteImport } from './routes/fr.suite-equipe.montreal-qc'
 import { Route as FrSallesReunionMontrealQcRouteImport } from './routes/fr.salles-reunion.montreal-qc'
 import { Route as FrPosteDedieMontrealQcRouteImport } from './routes/fr.poste-dedie.montreal-qc'
@@ -65,6 +67,11 @@ const LoginRoute = LoginRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccessibilityRoute = AccessibilityRouteImport.update({
@@ -175,6 +182,11 @@ const CoworkingSpaceMontrealQcRoute =
     path: '/coworking-space/montreal-qc',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminLeadsRoute = AdminLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => AdminRoute,
+} as any)
 const FrSuiteEquipeMontrealQcRoute = FrSuiteEquipeMontrealQcRouteImport.update({
   id: '/fr/suite-equipe/montreal-qc',
   path: '/fr/suite-equipe/montreal-qc',
@@ -248,10 +260,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -287,10 +301,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -327,10 +343,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -368,10 +386,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accessibility'
+    | '/admin'
     | '/contact'
     | '/login'
     | '/privacy'
     | '/terms'
+    | '/admin/leads'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -407,10 +427,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accessibility'
+    | '/admin'
     | '/contact'
     | '/login'
     | '/privacy'
     | '/terms'
+    | '/admin/leads'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -446,10 +468,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accessibility'
+    | '/admin'
     | '/contact'
     | '/login'
     | '/privacy'
     | '/terms'
+    | '/admin/leads'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -486,6 +510,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccessibilityRoute: typeof AccessibilityRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -550,6 +575,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accessibility': {
@@ -699,6 +731,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoworkingSpaceMontrealQcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/leads': {
+      id: '/admin/leads'
+      path: '/leads'
+      fullPath: '/admin/leads'
+      preLoaderRoute: typeof AdminLeadsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/fr/suite-equipe/montreal-qc': {
       id: '/fr/suite-equipe/montreal-qc'
       path: '/fr/suite-equipe/montreal-qc'
@@ -786,10 +825,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminLeadsRoute: typeof AdminLeadsRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminLeadsRoute: AdminLeadsRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccessibilityRoute: AccessibilityRoute,
+  AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,

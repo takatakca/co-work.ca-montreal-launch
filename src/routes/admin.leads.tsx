@@ -110,7 +110,10 @@ function AdminLeadsPage() {
   const handleSignOut = async () => { await supabase.auth.signOut(); };
 
   const updateStatus = async (id: string, status: string) => {
-    const { error } = await supabase.from("workspace_leads").update({ status }).eq("id", id);
+    const { error } = await supabase
+      .from("workspace_leads")
+      .update({ status: status as "new" | "contacted" | "qualified" | "closed" | "spam" })
+      .eq("id", id);
     if (error) { setError(error.message); return; }
     setLeads((cur) => cur?.map((l) => l.id === id ? { ...l, status } : l) ?? null);
   };
