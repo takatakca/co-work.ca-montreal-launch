@@ -175,7 +175,7 @@ function AdminLeadsPage() {
     );
   }
 
-  const statuses = ["all", "new", "contacted", "qualified", "won", "lost"];
+  const statuses = ["all", "new", "contacted", "qualified", "closed", "spam"];
   const interests = ["all", ...Array.from(new Set((leads ?? []).map((l) => l.workspace_interest).filter(Boolean) as string[]))];
   const hoods = ["all", ...Array.from(new Set((leads ?? []).map((l) => l.preferred_neighborhood).filter(Boolean) as string[]))];
 
