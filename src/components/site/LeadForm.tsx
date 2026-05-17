@@ -8,8 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { trackEvent, analyticsEvents } from "@/lib/analytics";
+import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/i18n/LanguageProvider";
 
 export function LeadForm() {
+  const { lang } = useT();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -30,36 +33,58 @@ export function LeadForm() {
 
     setSubmitError(null);
 
+    // Honeypot — silently succeed for bots, never write to DB.
+    if (String(fd.get("website") || "").trim() !== "") {
+      setSubmitted(true);
+      return;
+    }
+
+    const interest = String(fd.get("interest") || "");
+    const teamSize = String(fd.get("teamSize") || "");
+    const hood = String(fd.get("hood") || "");
+
     const trackSuccess = () => trackEvent(analyticsEvents.leadFormSubmit, {
-      workspaceInterest: String(fd.get("interest") || ""),
-      teamSize: String(fd.get("teamSize") || ""),
-      preferredNeighborhood: String(fd.get("hood") || ""),
+      workspaceInterest: interest,
+      teamSize,
+      preferredNeighborhood: hood,
       mode: siteConfig.leadFormMode,
     });
 
-    if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
-      setSubmitting(true);
-      try {
+    setSubmitting(true);
+    try {
+      if (siteConfig.leadFormMode === "supabase") {
+        const sourcePath = typeof window !== "undefined" ? window.location.pathname : null;
+        const { error } = await supabase.from("workspace_leads").insert({
+          first_name: String(fd.get("firstName")),
+          last_name: String(fd.get("lastName")),
+          email,
+          phone: String(fd.get("phone") || "") || null,
+          company: String(fd.get("company") || "") || null,
+          team_size: teamSize || null,
+          workspace_interest: interest || null,
+          preferred_neighborhood: hood || null,
+          message: String(fd.get("message") || "") || null,
+          source_path: sourcePath,
+          language: lang,
+        });
+        if (error) throw error;
+      } else if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
         const payload: Record<string, string> = {};
-        fd.forEach((v, k) => { payload[k] = String(v); });
+        fd.forEach((v, k) => { if (k !== "website") payload[k] = String(v); });
         const res = await fetch(siteConfig.leadFormEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        setSubmitted(true);
-        trackSuccess();
-      } catch (err) {
-        setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      } finally {
-        setSubmitting(false);
       }
-      return;
+      setSubmitted(true);
+      trackSuccess();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-
-    setSubmitted(true);
-    trackSuccess();
   };
 
   return (
@@ -67,58 +92,72 @@ export function LeadForm() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-card border border-border p-6 sm:p-10 shadow-sm">
           <div className="max-w-2xl">
-            <h2 className="text-3xl sm:text-4xl">Get in touch</h2>
+            <h2 className="text-3xl sm:text-4xl">{lang === "fr" ? "Nous joindre" : "Get in touch"}</h2>
             <p className="mt-3 text-muted-foreground">
-              Tell us what kind of workspace you need and our team will help match you with the right Montreal option.
+              {lang === "fr"
+                ? "Dites-nous quel type d'espace vous cherchez et notre équipe vous orientera vers la bonne option à Montréal."
+                : "Tell us what kind of workspace you need and our team will help match you with the right Montreal option."}
             </p>
           </div>
 
           {submitted ? (
             <div className="mt-8 rounded-2xl bg-secondary p-8 text-center">
               <CheckCircle2 className="h-12 w-12 text-brand mx-auto" />
-              <h3 className="mt-3 text-2xl">Thanks — we'll be in touch.</h3>
-              <p className="mt-2 text-muted-foreground">A member of our Montreal team will reach out within one business day with workspace options that match your needs.</p>
+              <h3 className="mt-3 text-2xl">{lang === "fr" ? "Merci — nous vous contacterons bientôt." : "Thanks — we'll be in touch."}</h3>
+              <p className="mt-2 text-muted-foreground">
+                {lang === "fr"
+                  ? "Un membre de notre équipe à Montréal vous contactera d'ici un jour ouvrable."
+                  : "A member of our Montreal team will reach out within one business day with workspace options that match your needs."}
+              </p>
             </div>
           ) : (
             <form onSubmit={onSubmit} noValidate className="mt-8 grid sm:grid-cols-2 gap-4">
-              <Field label="First name" name="firstName" error={errors.firstName} required />
-              <Field label="Last name" name="lastName" error={errors.lastName} required />
-              <Field label="Work email" name="email" type="email" error={errors.email} required />
-              <Field label="Phone number" name="phone" type="tel" />
-              <Field label="Company name" name="company" className="sm:col-span-2" />
+              <Field label={lang === "fr" ? "Prénom" : "First name"} name="firstName" error={errors.firstName} required />
+              <Field label={lang === "fr" ? "Nom" : "Last name"} name="lastName" error={errors.lastName} required />
+              <Field label={lang === "fr" ? "Courriel professionnel" : "Work email"} name="email" type="email" error={errors.email} required />
+              <Field label={lang === "fr" ? "Téléphone" : "Phone number"} name="phone" type="tel" />
+              <Field label={lang === "fr" ? "Entreprise" : "Company name"} name="company" className="sm:col-span-2" />
               <div>
-                <Label className="mb-1.5 block text-sm">Team size</Label>
-                <Select name="teamSize"><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                <Label className="mb-1.5 block text-sm">{lang === "fr" ? "Taille de l'équipe" : "Team size"}</Label>
+                <Select name="teamSize"><SelectTrigger><SelectValue placeholder={lang === "fr" ? "Sélectionner" : "Select"} /></SelectTrigger>
                   <SelectContent>{["Just me","2-5","6-20","21-50","51-100","100+"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="mb-1.5 block text-sm">Workspace interest</Label>
-                <Select name="interest"><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>{["Day Pass","Monthly Membership","Dedicated Desk","Private Office","Meeting Room"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                <Label className="mb-1.5 block text-sm">{lang === "fr" ? "Type d'espace" : "Workspace interest"}</Label>
+                <Select name="interest"><SelectTrigger><SelectValue placeholder={lang === "fr" ? "Sélectionner" : "Select"} /></SelectTrigger>
+                  <SelectContent>{["Day Pass","Monthly Membership","Dedicated Desk","Private Office","Meeting Room","Virtual Office","Event Space"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="sm:col-span-2">
-                <Label className="mb-1.5 block text-sm">Preferred neighborhood</Label>
-                <Select name="hood"><SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>{["Downtown","Old Montreal","Ville-Marie","No preference"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                <Label className="mb-1.5 block text-sm">{lang === "fr" ? "Quartier souhaité" : "Preferred neighborhood"}</Label>
+                <Select name="hood"><SelectTrigger><SelectValue placeholder={lang === "fr" ? "Sélectionner" : "Select"} /></SelectTrigger>
+                  <SelectContent>{["Downtown","Old Montreal","Place Ville-Marie","No preference"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="message" className="mb-1.5 block text-sm">Message</Label>
-                <Textarea id="message" name="message" rows={4} placeholder="Tell us about your workspace needs..." />
+                <Label htmlFor="message" className="mb-1.5 block text-sm">{lang === "fr" ? "Message" : "Message"}</Label>
+                <Textarea id="message" name="message" rows={4} placeholder={lang === "fr" ? "Parlez-nous de vos besoins…" : "Tell us about your workspace needs..."} />
+              </div>
+              {/* Honeypot — hidden from humans, bots fill it in */}
+              <div className="hidden" aria-hidden="true">
+                <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
               </div>
               <div className="sm:col-span-2 flex items-start gap-3">
                 <Checkbox id="consent" name="consent" />
                 <Label htmlFor="consent" className="text-sm text-muted-foreground leading-snug">
-                  I agree to receive follow-up communications from CO WORK.CA about workspace options and offers.
+                  {lang === "fr"
+                    ? "J'accepte de recevoir des communications de CO WORK.CA concernant les espaces et les offres."
+                    : "I agree to receive follow-up communications from CO WORK.CA about workspace options and offers."}
                 </Label>
               </div>
               {errors.consent && <p className="sm:col-span-2 text-sm text-destructive -mt-2">{errors.consent}</p>}
               {submitError && <p className="sm:col-span-2 text-sm text-destructive">{submitError}</p>}
               <div className="sm:col-span-2 pt-2">
                 <Button type="submit" size="lg" disabled={submitting} className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
-                  {submitting ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending…</>) : "Request workspace options"}
+                  {submitting
+                    ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />{lang === "fr" ? "Envoi…" : "Sending…"}</>)
+                    : (lang === "fr" ? "Demander des options" : "Request workspace options")}
                 </Button>
               </div>
             </form>

@@ -12,6 +12,44 @@ const required = ["index.html", ".htaccess", "assets", "robots.txt", "sitemap.xm
 const expectedPages = [
   "coworking-space/montreal-qc/index.html",
   "fr/espace-coworking/montreal-qc/index.html",
+  // Products EN
+  "day-pass/montreal-qc/index.html",
+  "memberships/montreal-qc/index.html",
+  "dedicated-desk/montreal-qc/index.html",
+  "private-office/montreal-qc/index.html",
+  "meeting-rooms/montreal-qc/index.html",
+  "virtual-office/montreal-qc/index.html",
+  "event-space/montreal-qc/index.html",
+  "team-suite/montreal-qc/index.html",
+  // Products FR
+  "fr/laissez-passer-journalier/montreal-qc/index.html",
+  "fr/abonnements/montreal-qc/index.html",
+  "fr/poste-dedie/montreal-qc/index.html",
+  "fr/bureau-prive/montreal-qc/index.html",
+  "fr/salles-reunion/montreal-qc/index.html",
+  "fr/bureau-virtuel/montreal-qc/index.html",
+  "fr/espace-evenement/montreal-qc/index.html",
+  "fr/suite-equipe/montreal-qc/index.html",
+  // Locations EN
+  "locations/downtown-montreal/index.html",
+  "locations/old-montreal/index.html",
+  "locations/place-ville-marie/index.html",
+  // Locations FR
+  "fr/emplacements/centre-ville-montreal/index.html",
+  "fr/emplacements/vieux-montreal/index.html",
+  "fr/emplacements/place-ville-marie/index.html",
+  // Static EN
+  "about/index.html",
+  "contact/index.html",
+  "privacy/index.html",
+  "terms/index.html",
+  "accessibility/index.html",
+  // Static FR
+  "fr/a-propos/index.html",
+  "fr/contact/index.html",
+  "fr/confidentialite/index.html",
+  "fr/conditions/index.html",
+  "fr/accessibilite/index.html",
 ];
 
 function findBuildDir() {

@@ -1,28 +1,110 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://co-work.ca/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+  <url><loc>https://co-work.ca/</loc><changefreq>weekly</changefreq><priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/coworking-space/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/espace-coworking/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://co-work.ca/coworking-space/montreal-qc" />
   </url>
-  <url>
-    <loc>https://co-work.ca/coworking-space/montreal-qc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+  <url><loc>https://co-work.ca/coworking-space/montreal-qc</loc><changefreq>weekly</changefreq><priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/coworking-space/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/espace-coworking/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://co-work.ca/coworking-space/montreal-qc" />
   </url>
-  <url>
-    <loc>https://co-work.ca/fr/espace-coworking/montreal-qc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+  <url><loc>https://co-work.ca/fr/espace-coworking/montreal-qc</loc><changefreq>weekly</changefreq><priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/coworking-space/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/espace-coworking/montreal-qc" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://co-work.ca/coworking-space/montreal-qc" />
   </url>
+
+  <!-- Products -->
+  <url><loc>https://co-work.ca/day-pass/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/day-pass/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/laissez-passer-journalier/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://co-work.ca/day-pass/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/laissez-passer-journalier/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/day-pass/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/laissez-passer-journalier/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/memberships/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/memberships/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/abonnements/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/abonnements/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/memberships/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/abonnements/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/dedicated-desk/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/dedicated-desk/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/poste-dedie/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/poste-dedie/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/dedicated-desk/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/poste-dedie/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/private-office/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/private-office/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/bureau-prive/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/bureau-prive/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/private-office/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/bureau-prive/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/meeting-rooms/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/meeting-rooms/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/salles-reunion/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/salles-reunion/montreal-qc</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/meeting-rooms/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/salles-reunion/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/virtual-office/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/virtual-office/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/bureau-virtuel/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/bureau-virtuel/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/virtual-office/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/bureau-virtuel/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/event-space/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/event-space/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/espace-evenement/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/espace-evenement/montreal-qc</loc><priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/event-space/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/espace-evenement/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/team-suite/montreal-qc</loc><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/team-suite/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/suite-equipe/montreal-qc" /></url>
+  <url><loc>https://co-work.ca/fr/suite-equipe/montreal-qc</loc><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/team-suite/montreal-qc" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/suite-equipe/montreal-qc" /></url>
+
+  <!-- Locations -->
+  <url><loc>https://co-work.ca/locations/downtown-montreal</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/downtown-montreal" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/centre-ville-montreal" /></url>
+  <url><loc>https://co-work.ca/fr/emplacements/centre-ville-montreal</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/downtown-montreal" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/centre-ville-montreal" /></url>
+  <url><loc>https://co-work.ca/locations/old-montreal</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/old-montreal" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/vieux-montreal" /></url>
+  <url><loc>https://co-work.ca/fr/emplacements/vieux-montreal</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/old-montreal" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/vieux-montreal" /></url>
+  <url><loc>https://co-work.ca/locations/place-ville-marie</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/place-ville-marie" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/place-ville-marie" /></url>
+  <url><loc>https://co-work.ca/fr/emplacements/place-ville-marie</loc><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/locations/place-ville-marie" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/emplacements/place-ville-marie" /></url>
+
+  <!-- Static / legal -->
+  <url><loc>https://co-work.ca/about</loc><priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/about" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/a-propos" /></url>
+  <url><loc>https://co-work.ca/fr/a-propos</loc><priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/about" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/a-propos" /></url>
+  <url><loc>https://co-work.ca/contact</loc><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/contact" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/contact" /></url>
+  <url><loc>https://co-work.ca/fr/contact</loc><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://co-work.ca/contact" />
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://co-work.ca/fr/contact" /></url>
+  <url><loc>https://co-work.ca/privacy</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/fr/confidentialite</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/terms</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/fr/conditions</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/accessibility</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/fr/accessibilite</loc><priority>0.3</priority></url>
 </urlset>
