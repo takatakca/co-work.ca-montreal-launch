@@ -55,6 +55,10 @@ function staticHostingPostBuildPlugin() {
               .replace(
                 /req\.waitUntil = ctx\.context\?\.waitUntil\.bind\(ctx\.context\);/g,
                 'try { req.waitUntil = ctx.context?.waitUntil?.bind(ctx.context); } catch {}',
+              )
+              .replace(
+                /if \(env\.ASSETS && isPublicAssetURL\(url\.pathname\)\) \{/g,
+                'if (env?.ASSETS && isPublicAssetURL(url.pathname)) {',
               );
             if (patched !== src) writeFileSync(target, patched);
           }
