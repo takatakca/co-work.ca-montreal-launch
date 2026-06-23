@@ -4,7 +4,7 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 // Workaround plugin:
@@ -23,11 +23,45 @@ function staticHostingPostBuildPlugin() {
       order: "post" as const,
       handler() {
         const root = process.cwd();
-        const serverIndex = resolve(root, "dist/server/index.js");
-        const serverAlias = resolve(root, "dist/server/server.js");
-        if (existsSync(serverIndex) && !existsSync(serverAlias)) {
-          mkdirSync(dirname(serverAlias), { recursive: true });
-          copyFileSync(serverIndex, serverAlias);
+        // Nitro emits the server entry as index.mjs (older versions used index.js).
+        const candidates = ["dist/server/index.mjs", "dist/server/index.js"];
+        const serverIndex = candidates
+          .map((p) => resolve(root, p))
+          .find((p) => existsSync(p));
+        if (serverIndex) {
+          const aliases = ["dist/server/server.js", "dist/server/server.mjs"].map((p) =>
+            resolve(root, p),
+          );
+          for (const alias of aliases) {
+            if (!existsSync(alias)) {
+              mkdirSync(dirname(alias), { recursive: true });
+              copyFileSync(serverIndex, alias);
+            }
+          }
+          // Patch the Cloudflare augmentReq: the prerender preview-server
+          // invokes the worker's fetch() with a standard Web Request whose
+          // `ip` property is a read-only getter. The Cloudflare adapter
+          // assigns `req.ip = ...` unconditionally and throws, aborting
+          // every prerendered route. Wrap each assignment defensively so
+          // prerender can crawl all pages.
+          for (const target of [serverIndex, ...aliases]) {
+            if (!existsSync(target)) continue;
+            const src = readFileSync(target, "utf8");
+            const patched = src
+              .replace(
+                /req\.ip = cfReq\.headers\.get\("cf-connecting-ip"\) \|\| void 0;/g,
+                'try { req.ip = cfReq.headers.get("cf-connecting-ip") || void 0; } catch {}',
+              )
+              .replace(
+                /req\.waitUntil = ctx\.context\?\.waitUntil\.bind\(ctx\.context\);/g,
+                'try { req.waitUntil = ctx.context?.waitUntil?.bind(ctx.context); } catch {}',
+              )
+              .replace(
+                /if \(env\.ASSETS && isPublicAssetURL\(url\.pathname\)\) \{/g,
+                'if (env?.ASSETS && isPublicAssetURL(url.pathname)) {',
+              );
+            if (patched !== src) writeFileSync(target, patched);
+          }
         }
         const htaccessSrc = resolve(root, "public/.htaccess");
         const htaccessDest = resolve(root, "dist/client/.htaccess");
