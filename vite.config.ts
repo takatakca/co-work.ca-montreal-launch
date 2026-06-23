@@ -23,11 +23,21 @@ function staticHostingPostBuildPlugin() {
       order: "post" as const,
       handler() {
         const root = process.cwd();
-        const serverIndex = resolve(root, "dist/server/index.js");
-        const serverAlias = resolve(root, "dist/server/server.js");
-        if (existsSync(serverIndex) && !existsSync(serverAlias)) {
-          mkdirSync(dirname(serverAlias), { recursive: true });
-          copyFileSync(serverIndex, serverAlias);
+        // Nitro emits the server entry as index.mjs (older versions used index.js).
+        const candidates = ["dist/server/index.mjs", "dist/server/index.js"];
+        const serverIndex = candidates
+          .map((p) => resolve(root, p))
+          .find((p) => existsSync(p));
+        if (serverIndex) {
+          const aliases = ["dist/server/server.js", "dist/server/server.mjs"].map((p) =>
+            resolve(root, p),
+          );
+          for (const alias of aliases) {
+            if (!existsSync(alias)) {
+              mkdirSync(dirname(alias), { recursive: true });
+              copyFileSync(serverIndex, alias);
+            }
+          }
         }
         const htaccessSrc = resolve(root, "public/.htaccess");
         const htaccessDest = resolve(root, "dist/client/.htaccess");
