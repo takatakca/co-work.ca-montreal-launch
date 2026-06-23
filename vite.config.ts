@@ -38,6 +38,26 @@ function staticHostingPostBuildPlugin() {
               copyFileSync(serverIndex, alias);
             }
           }
+          // Patch the Cloudflare augmentReq: the prerender preview-server
+          // invokes the worker's fetch() with a standard Web Request whose
+          // `ip` property is a read-only getter. The Cloudflare adapter
+          // assigns `req.ip = ...` unconditionally and throws, aborting
+          // every prerendered route. Wrap each assignment defensively so
+          // prerender can crawl all pages.
+          for (const target of [serverIndex, ...aliases]) {
+            if (!existsSync(target)) continue;
+            const src = readFileSync(target, "utf8");
+            const patched = src
+              .replace(
+                /req\.ip = cfReq\.headers\.get\("cf-connecting-ip"\) \|\| void 0;/g,
+                'try { req.ip = cfReq.headers.get("cf-connecting-ip") || void 0; } catch {}',
+              )
+              .replace(
+                /req\.waitUntil = ctx\.context\?\.waitUntil\.bind\(ctx\.context\);/g,
+                'try { req.waitUntil = ctx.context?.waitUntil?.bind(ctx.context); } catch {}',
+              );
+            if (patched !== src) writeFileSync(target, patched);
+          }
         }
         const htaccessSrc = resolve(root, "public/.htaccess");
         const htaccessDest = resolve(root, "dist/client/.htaccess");
