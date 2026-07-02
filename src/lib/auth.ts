@@ -2,7 +2,7 @@
 // Never uses service role key; only the public anon key via the shared client.
 import { supabase } from "@/integrations/supabase/client";
 import { siteConfig } from "@/config/site";
-import { track } from "@/lib/analytics";
+import { trackEvent as track } from "@/lib/analytics";
 import type { Lang } from "@/i18n/translations";
 
 export type ProfileMetadata = {
