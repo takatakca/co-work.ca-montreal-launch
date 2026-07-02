@@ -125,30 +125,18 @@ function AdminLeadsPage() {
   }
 
   if (auth.kind === "signed-out") {
+    if (typeof window !== "undefined") {
+      window.location.replace("/login?redirect=/admin/leads");
+    }
     return (
       <Centered>
-        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ShieldCheck className="h-4 w-4" /> Admin sign-in
-          </div>
-          <h1 className="mt-2 text-2xl font-display">Sign in to view leads</h1>
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <ShieldCheck className="mx-auto h-8 w-8 text-muted-foreground" />
+          <h1 className="mt-3 text-2xl font-display">Admin sign-in required</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Admin access is required. Contact a CO WORK.CA administrator if you need an account.
+            Redirecting to secure sign-in… If nothing happens,{" "}
+            <a href="/login?redirect=/admin/leads" className="underline">click here</a>.
           </p>
-          <form onSubmit={handleSignIn} className="mt-6 space-y-4">
-            <div>
-              <Label htmlFor="email" className="mb-1.5 block text-sm">Email</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="password" className="mb-1.5 block text-sm">Password</Label>
-              <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            {signInError && <p className="text-sm text-destructive">{signInError}</p>}
-            <Button type="submit" disabled={signingIn} className="w-full">
-              {signingIn ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Signing in…</> : "Sign in"}
-            </Button>
-          </form>
           <p className="mt-6 text-xs text-muted-foreground">
             <Link to="/" className="underline">← Back to website</Link>
           </p>
@@ -156,6 +144,7 @@ function AdminLeadsPage() {
       </Centered>
     );
   }
+
 
   if (auth.kind === "no-access") {
     return (
