@@ -12,4 +12,16 @@ export const siteConfig = {
   // "demo"     → no network request; just shows the success state.
   leadFormMode: "supabase" as LeadFormMode,
   leadFormEndpoint: "",
+
+  // Auth (Supabase OTP / passwordless).
+  authEnabled: true,
+  authProvider: "supabase" as const,
+  authRedirectEnglish: "https://co-work.ca/auth/callback",
+  authRedirectFrench: "https://co-work.ca/fr/auth/callback",
+  dashboardEnglish: "/dashboard",
+  dashboardFrench: "/fr/tableau-de-bord",
+  loginEnglish: "/login",
+  loginFrench: "/fr/connexion",
+  signupEnglish: "/signup",
+  signupFrench: "/fr/inscription",
 };
