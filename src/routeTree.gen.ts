@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
@@ -25,6 +27,8 @@ import { Route as MeetingRoomsMontrealQcRouteImport } from './routes/meeting-roo
 import { Route as LocationsPlaceVilleMarieRouteImport } from './routes/locations.place-ville-marie'
 import { Route as LocationsOldMontrealRouteImport } from './routes/locations.old-montreal'
 import { Route as LocationsDowntownMontrealRouteImport } from './routes/locations.downtown-montreal'
+import { Route as FrTableauDeBordRouteImport } from './routes/fr.tableau-de-bord'
+import { Route as FrInscriptionRouteImport } from './routes/fr.inscription'
 import { Route as FrContactRouteImport } from './routes/fr.contact'
 import { Route as FrConnexionRouteImport } from './routes/fr.connexion'
 import { Route as FrConfidentialiteRouteImport } from './routes/fr.confidentialite'
@@ -35,6 +39,7 @@ import { Route as EventSpaceMontrealQcRouteImport } from './routes/event-space.m
 import { Route as DedicatedDeskMontrealQcRouteImport } from './routes/dedicated-desk.montreal-qc'
 import { Route as DayPassMontrealQcRouteImport } from './routes/day-pass.montreal-qc'
 import { Route as CoworkingSpaceMontrealQcRouteImport } from './routes/coworking-space.montreal-qc'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as FrSuiteEquipeMontrealQcRouteImport } from './routes/fr.suite-equipe.montreal-qc'
 import { Route as FrSallesReunionMontrealQcRouteImport } from './routes/fr.salles-reunion.montreal-qc'
@@ -47,11 +52,17 @@ import { Route as FrEmplacementsPlaceVilleMarieRouteImport } from './routes/fr.e
 import { Route as FrEmplacementsCentreVilleMontrealRouteImport } from './routes/fr.emplacements.centre-ville-montreal'
 import { Route as FrBureauVirtuelMontrealQcRouteImport } from './routes/fr.bureau-virtuel.montreal-qc'
 import { Route as FrBureauPriveMontrealQcRouteImport } from './routes/fr.bureau-prive.montreal-qc'
+import { Route as FrAuthCallbackRouteImport } from './routes/fr.auth.callback'
 import { Route as FrAbonnementsMontrealQcRouteImport } from './routes/fr.abonnements.montreal-qc'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -62,6 +73,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -131,6 +147,16 @@ const LocationsDowntownMontrealRoute =
     path: '/locations/downtown-montreal',
     getParentRoute: () => rootRouteImport,
   } as any)
+const FrTableauDeBordRoute = FrTableauDeBordRouteImport.update({
+  id: '/fr/tableau-de-bord',
+  path: '/fr/tableau-de-bord',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrInscriptionRoute = FrInscriptionRouteImport.update({
+  id: '/fr/inscription',
+  path: '/fr/inscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FrContactRoute = FrContactRouteImport.update({
   id: '/fr/contact',
   path: '/fr/contact',
@@ -182,6 +208,11 @@ const CoworkingSpaceMontrealQcRoute =
     path: '/coworking-space/montreal-qc',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLeadsRoute = AdminLeadsRouteImport.update({
   id: '/leads',
   path: '/leads',
@@ -250,6 +281,11 @@ const FrBureauPriveMontrealQcRoute = FrBureauPriveMontrealQcRouteImport.update({
   path: '/fr/bureau-prive/montreal-qc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FrAuthCallbackRoute = FrAuthCallbackRouteImport.update({
+  id: '/fr/auth/callback',
+  path: '/fr/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FrAbonnementsMontrealQcRoute = FrAbonnementsMontrealQcRouteImport.update({
   id: '/fr/abonnements/montreal-qc',
   path: '/fr/abonnements/montreal-qc',
@@ -262,10 +298,13 @@ export interface FileRoutesByFullPath {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -276,6 +315,8 @@ export interface FileRoutesByFullPath {
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
   '/fr/contact': typeof FrContactRoute
+  '/fr/inscription': typeof FrInscriptionRoute
+  '/fr/tableau-de-bord': typeof FrTableauDeBordRoute
   '/locations/downtown-montreal': typeof LocationsDowntownMontrealRoute
   '/locations/old-montreal': typeof LocationsOldMontrealRoute
   '/locations/place-ville-marie': typeof LocationsPlaceVilleMarieRoute
@@ -285,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
+  '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
   '/fr/bureau-virtuel/montreal-qc': typeof FrBureauVirtuelMontrealQcRoute
   '/fr/emplacements/centre-ville-montreal': typeof FrEmplacementsCentreVilleMontrealRoute
@@ -303,10 +345,13 @@ export interface FileRoutesByTo {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -317,6 +362,8 @@ export interface FileRoutesByTo {
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
   '/fr/contact': typeof FrContactRoute
+  '/fr/inscription': typeof FrInscriptionRoute
+  '/fr/tableau-de-bord': typeof FrTableauDeBordRoute
   '/locations/downtown-montreal': typeof LocationsDowntownMontrealRoute
   '/locations/old-montreal': typeof LocationsOldMontrealRoute
   '/locations/place-ville-marie': typeof LocationsPlaceVilleMarieRoute
@@ -326,6 +373,7 @@ export interface FileRoutesByTo {
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
+  '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
   '/fr/bureau-virtuel/montreal-qc': typeof FrBureauVirtuelMontrealQcRoute
   '/fr/emplacements/centre-ville-montreal': typeof FrEmplacementsCentreVilleMontrealRoute
@@ -345,10 +393,13 @@ export interface FileRoutesById {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/coworking-space/montreal-qc': typeof CoworkingSpaceMontrealQcRoute
   '/day-pass/montreal-qc': typeof DayPassMontrealQcRoute
   '/dedicated-desk/montreal-qc': typeof DedicatedDeskMontrealQcRoute
@@ -359,6 +410,8 @@ export interface FileRoutesById {
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
   '/fr/contact': typeof FrContactRoute
+  '/fr/inscription': typeof FrInscriptionRoute
+  '/fr/tableau-de-bord': typeof FrTableauDeBordRoute
   '/locations/downtown-montreal': typeof LocationsDowntownMontrealRoute
   '/locations/old-montreal': typeof LocationsOldMontrealRoute
   '/locations/place-ville-marie': typeof LocationsPlaceVilleMarieRoute
@@ -368,6 +421,7 @@ export interface FileRoutesById {
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
+  '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
   '/fr/bureau-virtuel/montreal-qc': typeof FrBureauVirtuelMontrealQcRoute
   '/fr/emplacements/centre-ville-montreal': typeof FrEmplacementsCentreVilleMontrealRoute
@@ -388,10 +442,13 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/contact'
+    | '/dashboard'
     | '/login'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/admin/leads'
+    | '/auth/callback'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -402,6 +459,8 @@ export interface FileRouteTypes {
     | '/fr/confidentialite'
     | '/fr/connexion'
     | '/fr/contact'
+    | '/fr/inscription'
+    | '/fr/tableau-de-bord'
     | '/locations/downtown-montreal'
     | '/locations/old-montreal'
     | '/locations/place-ville-marie'
@@ -411,6 +470,7 @@ export interface FileRouteTypes {
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
     | '/fr/abonnements/montreal-qc'
+    | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
     | '/fr/bureau-virtuel/montreal-qc'
     | '/fr/emplacements/centre-ville-montreal'
@@ -429,10 +489,13 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/contact'
+    | '/dashboard'
     | '/login'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/admin/leads'
+    | '/auth/callback'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -443,6 +506,8 @@ export interface FileRouteTypes {
     | '/fr/confidentialite'
     | '/fr/connexion'
     | '/fr/contact'
+    | '/fr/inscription'
+    | '/fr/tableau-de-bord'
     | '/locations/downtown-montreal'
     | '/locations/old-montreal'
     | '/locations/place-ville-marie'
@@ -452,6 +517,7 @@ export interface FileRouteTypes {
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
     | '/fr/abonnements/montreal-qc'
+    | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
     | '/fr/bureau-virtuel/montreal-qc'
     | '/fr/emplacements/centre-ville-montreal'
@@ -470,10 +536,13 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/contact'
+    | '/dashboard'
     | '/login'
     | '/privacy'
+    | '/signup'
     | '/terms'
     | '/admin/leads'
+    | '/auth/callback'
     | '/coworking-space/montreal-qc'
     | '/day-pass/montreal-qc'
     | '/dedicated-desk/montreal-qc'
@@ -484,6 +553,8 @@ export interface FileRouteTypes {
     | '/fr/confidentialite'
     | '/fr/connexion'
     | '/fr/contact'
+    | '/fr/inscription'
+    | '/fr/tableau-de-bord'
     | '/locations/downtown-montreal'
     | '/locations/old-montreal'
     | '/locations/place-ville-marie'
@@ -493,6 +564,7 @@ export interface FileRouteTypes {
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
     | '/fr/abonnements/montreal-qc'
+    | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
     | '/fr/bureau-virtuel/montreal-qc'
     | '/fr/emplacements/centre-ville-montreal'
@@ -512,9 +584,12 @@ export interface RootRouteChildren {
   AccessibilityRoute: typeof AccessibilityRoute
   AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   CoworkingSpaceMontrealQcRoute: typeof CoworkingSpaceMontrealQcRoute
   DayPassMontrealQcRoute: typeof DayPassMontrealQcRoute
   DedicatedDeskMontrealQcRoute: typeof DedicatedDeskMontrealQcRoute
@@ -525,6 +600,8 @@ export interface RootRouteChildren {
   FrConfidentialiteRoute: typeof FrConfidentialiteRoute
   FrConnexionRoute: typeof FrConnexionRoute
   FrContactRoute: typeof FrContactRoute
+  FrInscriptionRoute: typeof FrInscriptionRoute
+  FrTableauDeBordRoute: typeof FrTableauDeBordRoute
   LocationsDowntownMontrealRoute: typeof LocationsDowntownMontrealRoute
   LocationsOldMontrealRoute: typeof LocationsOldMontrealRoute
   LocationsPlaceVilleMarieRoute: typeof LocationsPlaceVilleMarieRoute
@@ -534,6 +611,7 @@ export interface RootRouteChildren {
   TeamSuiteMontrealQcRoute: typeof TeamSuiteMontrealQcRoute
   VirtualOfficeMontrealQcRoute: typeof VirtualOfficeMontrealQcRoute
   FrAbonnementsMontrealQcRoute: typeof FrAbonnementsMontrealQcRoute
+  FrAuthCallbackRoute: typeof FrAuthCallbackRoute
   FrBureauPriveMontrealQcRoute: typeof FrBureauPriveMontrealQcRoute
   FrBureauVirtuelMontrealQcRoute: typeof FrBureauVirtuelMontrealQcRoute
   FrEmplacementsCentreVilleMontrealRoute: typeof FrEmplacementsCentreVilleMontrealRoute
@@ -556,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -568,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -661,6 +753,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocationsDowntownMontrealRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fr/tableau-de-bord': {
+      id: '/fr/tableau-de-bord'
+      path: '/fr/tableau-de-bord'
+      fullPath: '/fr/tableau-de-bord'
+      preLoaderRoute: typeof FrTableauDeBordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr/inscription': {
+      id: '/fr/inscription'
+      path: '/fr/inscription'
+      fullPath: '/fr/inscription'
+      preLoaderRoute: typeof FrInscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fr/contact': {
       id: '/fr/contact'
       path: '/fr/contact'
@@ -729,6 +835,13 @@ declare module '@tanstack/react-router' {
       path: '/coworking-space/montreal-qc'
       fullPath: '/coworking-space/montreal-qc'
       preLoaderRoute: typeof CoworkingSpaceMontrealQcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/leads': {
@@ -815,6 +928,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrBureauPriveMontrealQcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fr/auth/callback': {
+      id: '/fr/auth/callback'
+      path: '/fr/auth/callback'
+      fullPath: '/fr/auth/callback'
+      preLoaderRoute: typeof FrAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fr/abonnements/montreal-qc': {
       id: '/fr/abonnements/montreal-qc'
       path: '/fr/abonnements/montreal-qc'
@@ -841,9 +961,12 @@ const rootRouteChildren: RootRouteChildren = {
   AccessibilityRoute: AccessibilityRoute,
   AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   CoworkingSpaceMontrealQcRoute: CoworkingSpaceMontrealQcRoute,
   DayPassMontrealQcRoute: DayPassMontrealQcRoute,
   DedicatedDeskMontrealQcRoute: DedicatedDeskMontrealQcRoute,
@@ -854,6 +977,8 @@ const rootRouteChildren: RootRouteChildren = {
   FrConfidentialiteRoute: FrConfidentialiteRoute,
   FrConnexionRoute: FrConnexionRoute,
   FrContactRoute: FrContactRoute,
+  FrInscriptionRoute: FrInscriptionRoute,
+  FrTableauDeBordRoute: FrTableauDeBordRoute,
   LocationsDowntownMontrealRoute: LocationsDowntownMontrealRoute,
   LocationsOldMontrealRoute: LocationsOldMontrealRoute,
   LocationsPlaceVilleMarieRoute: LocationsPlaceVilleMarieRoute,
@@ -863,6 +988,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamSuiteMontrealQcRoute: TeamSuiteMontrealQcRoute,
   VirtualOfficeMontrealQcRoute: VirtualOfficeMontrealQcRoute,
   FrAbonnementsMontrealQcRoute: FrAbonnementsMontrealQcRoute,
+  FrAuthCallbackRoute: FrAuthCallbackRoute,
   FrBureauPriveMontrealQcRoute: FrBureauPriveMontrealQcRoute,
   FrBureauVirtuelMontrealQcRoute: FrBureauVirtuelMontrealQcRoute,
   FrEmplacementsCentreVilleMontrealRoute:

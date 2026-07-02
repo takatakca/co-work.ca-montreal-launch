@@ -126,6 +126,7 @@ export default defineConfig({
       { path: "/terms", prerender: { enabled: true } },
       { path: "/accessibility", prerender: { enabled: true } },
       { path: "/login", prerender: { enabled: true } },
+      { path: "/signup", prerender: { enabled: true } },
       // Static (FR)
       { path: "/fr/a-propos", prerender: { enabled: true } },
       { path: "/fr/contact", prerender: { enabled: true } },
@@ -133,6 +134,7 @@ export default defineConfig({
       { path: "/fr/conditions", prerender: { enabled: true } },
       { path: "/fr/accessibilite", prerender: { enabled: true } },
       { path: "/fr/connexion", prerender: { enabled: true } },
+      { path: "/fr/inscription", prerender: { enabled: true } },
     ],
   },
 });

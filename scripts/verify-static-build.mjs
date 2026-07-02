@@ -50,6 +50,11 @@ const expectedPages = [
   "fr/confidentialite/index.html",
   "fr/conditions/index.html",
   "fr/accessibilite/index.html",
+  // Auth shells (noindex; SPA callback/dashboard are not prerendered)
+  "login/index.html",
+  "signup/index.html",
+  "fr/connexion/index.html",
+  "fr/inscription/index.html",
 ];
 
 function findBuildDir() {
