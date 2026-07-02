@@ -38,11 +38,8 @@ function AdminLeadsPage() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState({ status: "all", interest: "all", hood: "all" });
 
-  // Sign-in form (email/password — minimal admin entry point)
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [signingIn, setSigningIn] = useState(false);
-  const [signInError, setSignInError] = useState<string | null>(null);
+  // Admin sign-in is delegated to the shared /login OTP page (redirect back here).
+
 
   useEffect(() => {
     let active = true;
