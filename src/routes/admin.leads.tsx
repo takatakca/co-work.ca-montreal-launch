@@ -95,14 +95,8 @@ function AdminLeadsPage() {
     );
   }, [leads, filters]);
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSigningIn(true);
-    setSignInError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setSignInError(error.message);
-    setSigningIn(false);
-  };
+
+
 
   const handleSignOut = async () => { await supabase.auth.signOut(); };
 
