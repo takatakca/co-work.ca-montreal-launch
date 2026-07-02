@@ -1,3 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { makeStaticRoute } from "@/components/site/make-static-route";
-export const Route = createFileRoute("/login")(makeStaticRoute("login", "en"));
+import { LoginForm } from "@/components/site/LoginForm";
+import { buildHead } from "@/lib/seo";
+import { staticPage } from "@/data/site-pages";
+
+export const Route = createFileRoute("/login")({
+  head: () => buildHead({
+    lang: "en",
+    selfPath: "/login",
+    pair: staticPage("login").path,
+    title: "Sign in | CO WORK.CA",
+    description: "Secure passwordless sign-in to your CO WORK.CA account.",
+    noindex: true,
+  }),
+  component: () => <LoginForm lang="en" />,
+});
