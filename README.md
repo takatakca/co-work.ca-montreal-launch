@@ -145,6 +145,98 @@ Alternative: drop a small PHP script in `public_html/` and point
 
 ---
 
+## 6. Authentication (Supabase OTP / passwordless)
+
+Auth uses Supabase Auth in **passwordless (magic-link + OTP) mode**. No
+passwords are stored client-side; users receive a one-time link/code by email.
+
+### Public routes
+- `/login`, `/signup` — English forms
+- `/fr/connexion`, `/fr/inscription` — French forms
+
+### Callback / private routes (SPA shells, `noindex`, excluded from sitemap)
+- `/auth/callback`, `/fr/auth/callback` — completes the magic-link exchange
+- `/dashboard`, `/fr/tableau-de-bord` — member area (client-gated)
+- `/admin`, `/admin/leads` — staff area (Supabase auth + `has_role('admin')` RLS)
+
+All auth/private pages emit `<meta name="robots" content="noindex">` and are
+NOT listed in `public/sitemap.xml`.
+
+### Supabase Auth → URL Configuration
+
+Add **all** of these under Cloud → Auth → URL Configuration → Redirect URLs:
+
+Production:
+- `https://co-work.ca/auth/callback`
+- `https://co-work.ca/fr/auth/callback`
+
+Local dev:
+- `http://localhost:8080/auth/callback`
+- `http://localhost:8080/fr/auth/callback`
+
+Lovable preview (wildcard covers both `id-preview--*` and `project--*` hosts):
+- `https://id-preview--*.lovable.app/auth/callback`
+- `https://id-preview--*.lovable.app/fr/auth/callback`
+
+Set **Site URL** to `https://co-work.ca`.
+
+### Testing the flow
+
+1. **Signup** — go to `/signup`, fill first/last name + company + email,
+   submit. Check inbox for the magic link. Clicking it lands on
+   `/auth/callback`, which exchanges the token and redirects to `/dashboard`.
+2. **Login** — go to `/login`, enter the same email. Magic link lands on
+   `/auth/callback` → `/dashboard`.
+3. **Dashboard** — `/dashboard` (or `/fr/tableau-de-bord`) shows the member
+   shell only when a session exists; otherwise it redirects to `/login`.
+4. **Admin leads** — visit `/admin/leads`. If signed out you'll be sent to
+   `/login?redirect=/admin/leads`. If signed in but not an admin, you'll see
+   an unauthorized state (RLS blocks the read). If signed in as an admin,
+   you'll see and can update workspace leads.
+
+### Granting the first admin role
+
+Admin access is gated by the `user_roles` table + `has_role(uid, 'admin')`
+RLS policy. To promote a user:
+
+1. Have the user sign up (so they exist in `auth.users`).
+2. In Cloud → SQL editor, run:
+   ```sql
+   insert into public.user_roles (user_id, role)
+   values ('<that-user-uuid>', 'admin');
+   ```
+   Find the user's UUID under Cloud → Users.
+
+### Security reminders
+
+- The **service role key is server-only** — it must never appear in
+  browser code, `VITE_*` variables, or the `dist/client/` bundle. Only
+  `src/integrations/supabase/client.server.ts` may import it, and that
+  file is not reachable from any component.
+- Only the **publishable/anon key** ships to the browser (via
+  `VITE_SUPABASE_PUBLISHABLE_KEY`). Combined with RLS this is safe.
+- All member/admin routes are client-gated **and** protected by RLS —
+  never rely on client checks alone.
+
+---
+
+## 7. Deploying updates to MochaHost
+
+The MochaHost upload folder is still the contents of **`dist/client/`**
+(unchanged by the auth work). Rebuild, verify, then zip:
+
+```bash
+bun run build
+bun run verify:static
+```
+
+Zip the files **inside** `dist/client/` (including `.htaccess`) and extract
+into `public_html/`.
+
+---
+
+
+
 ## 6. Tech notes
 
 - Brand: **CO WORK.CA** — original copy and assets, no protected
