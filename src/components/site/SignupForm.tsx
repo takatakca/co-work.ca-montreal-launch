@@ -27,6 +27,22 @@ export function SignupForm({ lang }: { lang: Lang }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  const getRedirect = () => {
+    if (typeof window === "undefined") return null;
+    return safeRedirect(new URL(window.location.href).searchParams.get("redirect"));
+  };
+
+  const onGoogle = async () => {
+    setServerError(null);
+    setGoogleBusy(true);
+    const result = await signInWithGoogle(lang, getRedirect());
+    if (result?.error) {
+      setServerError(copy.errorGoogle);
+      setGoogleBusy(false);
+    }
+  };
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
