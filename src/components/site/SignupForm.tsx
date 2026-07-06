@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
-import { isValidEmail, loginPath, sendSignupOtp } from "@/lib/auth";
+import { isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
 import { trackEvent } from "@/lib/analytics";
 
 export function SignupForm({ lang }: { lang: Lang }) {
