@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Menu, X, LogIn, LayoutDashboard } from "lucide-react";
+import { Menu, X, LogIn, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { PAGE_URLS } from "@/lib/seo";
 import { useSession } from "@/hooks/use-session";
-import { dashboardPath, loginPath, signupPath, signOut } from "@/lib/auth";
+import { dashboardPath, loginPath, signupPath, signOut, isAdminOrStaff } from "@/lib/auth";
+import { siteConfig } from "@/config/site";
 
 const LANG_URL_MAP: Record<Lang, Record<string, string>> = {
   en: { [PAGE_URLS.frMontreal]: PAGE_URLS.enMontreal },
@@ -46,6 +47,14 @@ export function Header() {
   const session = useSession();
   const homeHref = lang === "fr" ? PAGE_URLS.frMontreal : PAGE_URLS.home;
   const authed = session.status === "authenticated";
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (session.status !== "authenticated") { setIsAdmin(false); return; }
+    let active = true;
+    isAdminOrStaff(session.session.user.id).then((r) => { if (active) setIsAdmin(r); });
+    return () => { active = false; };
+  }, [session]);
 
   const nav = [
     { label: t.nav.locations, href: "#locations" },
@@ -66,6 +75,13 @@ export function Header() {
     if (authed) {
       return (
         <>
+          {isAdmin && (
+            <Button asChild variant="ghost" size="sm" className={`gap-2 ${baseCls}`}>
+              <a href={siteConfig.adminPath}>
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" /> {t.auth.header.admin}
+              </a>
+            </Button>
+          )}
           <Button asChild variant="ghost" size="sm" className={`gap-2 ${baseCls}`}>
             <a href={dashboardPath(lang)}>
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {t.auth.header.dashboard}
