@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
-import { isValidEmail, loginPath, sendSignupOtp } from "@/lib/auth";
+import { isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
 import { trackEvent } from "@/lib/analytics";
 
 export function SignupForm({ lang }: { lang: Lang }) {
@@ -27,6 +27,22 @@ export function SignupForm({ lang }: { lang: Lang }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  const getRedirect = () => {
+    if (typeof window === "undefined") return null;
+    return safeRedirect(new URL(window.location.href).searchParams.get("redirect"));
+  };
+
+  const onGoogle = async () => {
+    setServerError(null);
+    setGoogleBusy(true);
+    const result = await signInWithGoogle(lang, getRedirect());
+    if (result?.error) {
+      setServerError(copy.errorGoogle);
+      setGoogleBusy(false);
+    }
+  };
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -79,7 +95,15 @@ export function SignupForm({ lang }: { lang: Lang }) {
       ) : (
         <>
           <p className="text-muted-foreground">{copy.sub}</p>
-          <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+          <Button type="button" variant="outline" className="mt-6 w-full" onClick={onGoogle} disabled={googleBusy}>
+            {googleBusy
+              ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />{copy.sending}</>)
+              : (<><svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.5-4.8 9.5-8.6 0-.6-.1-1-.2-1.7H12z"/></svg> {copy.google}</>)}
+          </Button>
+          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" /> {copy.or} <span className="h-px flex-1 bg-border" />
+          </div>
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
             {/* Honeypot */}
             <input
               type="text" name="website" tabIndex={-1} autoComplete="off"

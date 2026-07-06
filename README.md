@@ -145,10 +145,16 @@ Alternative: drop a small PHP script in `public_html/` and point
 
 ---
 
-## 6. Authentication (Supabase OTP / passwordless)
+## 6. Authentication (OTP + Google)
 
-Auth uses Supabase Auth in **passwordless (magic-link + OTP) mode**. No
-passwords are stored client-side; users receive a one-time link/code by email.
+Auth supports two methods, both handled through Supabase / Lovable Cloud:
+
+- **Email OTP / magic link** — passwordless, no passwords stored client-side.
+- **Google OAuth** — one-click sign-in via Lovable Cloud's managed Google provider.
+
+Both methods land on the same `/auth/callback` (or `/fr/auth/callback`) route,
+which exchanges the session and redirects to the intended destination
+(`?redirect=/admin/leads` when coming from admin, otherwise the dashboard).
 
 ### Public routes
 - `/login`, `/signup` — English forms
@@ -180,7 +186,32 @@ Lovable preview (wildcard covers both `id-preview--*` and `project--*` hosts):
 
 Set **Site URL** to `https://co-work.ca`.
 
-### Testing the flow
+### Enable Google login in Lovable Cloud / Supabase
+
+Google is enabled through Lovable Cloud's **managed** OAuth provider — no keys
+required by default. If you want to use your own Google OAuth credentials
+(recommended for production branding), follow these steps:
+
+1. Cloud dashboard → **Users → Authentication Settings → Sign In Methods → Google**.
+2. Enable the Google provider (already done by default in this project).
+3. To use your own credentials:
+   - Open [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
+   - Create an **OAuth Client ID** of type **Web application**.
+   - Under **Authorized redirect URIs**, paste the callback URL shown in the
+     Cloud Google provider panel (looks like
+     `https://<project-ref>.supabase.co/auth/v1/callback`).
+   - Copy the generated **Client ID** and **Client Secret** back into the Cloud
+     Google provider settings and save.
+4. Make sure the redirect URLs in the previous section include all of the
+   environments you sign in from (co-work.ca, Lovable preview, localhost).
+5. Test:
+   - `/login` → click **Continue with Google** → complete Google consent →
+     land on `/auth/callback` → redirect to `/dashboard`.
+   - `/signup` → **Sign up with Google** → same flow, user metadata created.
+   - `/admin/leads` (signed out) → `/login?redirect=/admin/leads` → sign in
+     with Google or OTP → return to `/admin/leads` (if admin role granted).
+
+
 
 1. **Signup** — go to `/signup`, fill first/last name + company + email,
    submit. Check inbox for the magic link. Clicking it lands on
