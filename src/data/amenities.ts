@@ -69,3 +69,78 @@ export function groupAmenities(keys: AmenityKey[]): Record<AmenityCategory, Amen
   for (const k of keys) out[amenities[k].category].push(k);
   return out;
 }
+
+// ---------- Presentation helpers ----------
+
+import {
+  Wifi, Users, PhoneCall, Printer, Coffee, Utensils, Sofa, TreePalm, Sun,
+  Building2, ConciergeBell, Mail, PartyPopper, Mic, TrainFront, CircleParking,
+  Bike, Accessibility, Clock, ShowerHead, type LucideIcon,
+} from "lucide-react";
+
+export const amenityIcons: Record<AmenityKey, LucideIcon> = {
+  wifi: Wifi,
+  meetingRooms: Users,
+  phoneBooths: PhoneCall,
+  printing: Printer,
+  coffee: Coffee,
+  kitchen: Utensils,
+  lounge: Sofa,
+  terrace: TreePalm,
+  naturalLight: Sun,
+  skylineViews: Building2,
+  reception: ConciergeBell,
+  mailHandling: Mail,
+  eventSpace: PartyPopper,
+  podcastRoom: Mic,
+  metroAccess: TrainFront,
+  parking: CircleParking,
+  bikeStorage: Bike,
+  accessible: Accessibility,
+  access247: Clock,
+  showers: ShowerHead,
+};
+
+/** Longer-form amenity explainers shown in the accordion on the homepage. */
+export const amenityDetails: { id: string; title: Record<Lang, string>; body: Record<Lang, string> }[] = [
+  {
+    id: "connectivity",
+    title: { en: "Connectivity & tech", fr: "Connectivité et technologie" },
+    body: {
+      en: "Business-grade fibre Wi-Fi across every floor, wired connections in private offices, and screens with HDMI in each meeting room.",
+      fr: "Wi-Fi fibre de calibre professionnel à chaque étage, connexions filaires dans les bureaux privés et écrans HDMI dans chaque salle de réunion.",
+    },
+  },
+  {
+    id: "meeting",
+    title: { en: "Meeting & focus space", fr: "Salles de réunion et espaces de concentration" },
+    body: {
+      en: "Bookable meeting rooms from 2 to 14 people, soundproof phone booths for calls, and quiet zones where headphones are the norm.",
+      fr: "Salles de réunion réservables de 2 à 14 personnes, cabines insonorisées pour les appels et zones silencieuses.",
+    },
+  },
+  {
+    id: "hospitality",
+    title: { en: "Hospitality", fr: "Accueil et confort" },
+    body: {
+      en: "Filter coffee, espresso and tea all day, a stocked shared kitchen, and a community team on site to greet your guests.",
+      fr: "Café filtre, espresso et thé toute la journée, cuisine commune équipée et équipe sur place pour accueillir vos invités.",
+    },
+  },
+  {
+    id: "business",
+    title: { en: "Business services", fr: "Services aux entreprises" },
+    body: {
+      en: "Mail and package handling, printing and scanning, a professional business address, and event space for launches and workshops.",
+      fr: "Gestion du courrier et des colis, impression et numérisation, adresse d'affaires professionnelle et espace pour vos événements.",
+    },
+  },
+  {
+    id: "access",
+    title: { en: "Access & getting there", fr: "Accès et déplacements" },
+    body: {
+      en: "Every location sits within walking distance of a metro station, with secure bike storage, nearby parking and step-free entry.",
+      fr: "Chaque emplacement est à distance de marche du métro, avec range-vélos sécurisé, stationnement à proximité et accès sans marches.",
+    },
+  },
+];
