@@ -26,9 +26,9 @@ export function hreflangLinks(selfPath: string, pair?: { en: string; fr: string 
   const en = pair?.en ?? PAGE_URLS.enMontreal;
   const fr = pair?.fr ?? PAGE_URLS.frMontreal;
   return [
-    { rel: "alternate", hrefLang: "en-CA", hreflang: "en-CA", href: abs(en) },
-    { rel: "alternate", hrefLang: "fr-CA", hreflang: "fr-CA", href: abs(fr) },
-    { rel: "alternate", hrefLang: "x-default", hreflang: "x-default", href: abs(en) },
+    { rel: "alternate", hrefLang: "en-CA", href: abs(en) },
+    { rel: "alternate", hrefLang: "fr-CA", href: abs(fr) },
+    { rel: "alternate", hrefLang: "x-default", href: abs(en) },
     { rel: "canonical", href: abs(selfPath) },
   ];
 }
