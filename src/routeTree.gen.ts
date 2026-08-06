@@ -19,6 +19,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as VirtualOfficeMontrealQcRouteImport } from './routes/virtual-office.montreal-qc'
 import { Route as TeamSuiteMontrealQcRouteImport } from './routes/team-suite.montreal-qc'
 import { Route as PrivateOfficeMontrealQcRouteImport } from './routes/private-office.montreal-qc'
@@ -104,6 +105,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const VirtualOfficeMontrealQcRoute = VirtualOfficeMontrealQcRouteImport.update({
   id: '/virtual-office/montreal-qc',
@@ -325,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/private-office/montreal-qc': typeof PrivateOfficeMontrealQcRoute
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
+  '/admin/': typeof AdminIndexRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
   '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
@@ -343,7 +350,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
-  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
@@ -372,6 +378,7 @@ export interface FileRoutesByTo {
   '/private-office/montreal-qc': typeof PrivateOfficeMontrealQcRoute
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
+  '/admin': typeof AdminIndexRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
   '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
@@ -420,6 +427,7 @@ export interface FileRoutesById {
   '/private-office/montreal-qc': typeof PrivateOfficeMontrealQcRoute
   '/team-suite/montreal-qc': typeof TeamSuiteMontrealQcRoute
   '/virtual-office/montreal-qc': typeof VirtualOfficeMontrealQcRoute
+  '/admin/': typeof AdminIndexRoute
   '/fr/abonnements/montreal-qc': typeof FrAbonnementsMontrealQcRoute
   '/fr/auth/callback': typeof FrAuthCallbackRoute
   '/fr/bureau-prive/montreal-qc': typeof FrBureauPriveMontrealQcRoute
@@ -469,6 +477,7 @@ export interface FileRouteTypes {
     | '/private-office/montreal-qc'
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
+    | '/admin/'
     | '/fr/abonnements/montreal-qc'
     | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
@@ -487,7 +496,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accessibility'
-    | '/admin'
     | '/contact'
     | '/dashboard'
     | '/login'
@@ -516,6 +524,7 @@ export interface FileRouteTypes {
     | '/private-office/montreal-qc'
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
+    | '/admin'
     | '/fr/abonnements/montreal-qc'
     | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
@@ -563,6 +572,7 @@ export interface FileRouteTypes {
     | '/private-office/montreal-qc'
     | '/team-suite/montreal-qc'
     | '/virtual-office/montreal-qc'
+    | '/admin/'
     | '/fr/abonnements/montreal-qc'
     | '/fr/auth/callback'
     | '/fr/bureau-prive/montreal-qc'
@@ -696,6 +706,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/virtual-office/montreal-qc': {
       id: '/virtual-office/montreal-qc'
@@ -947,10 +964,12 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminLeadsRoute: typeof AdminLeadsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminLeadsRoute: AdminLeadsRoute,
+  AdminIndexRoute: AdminIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
