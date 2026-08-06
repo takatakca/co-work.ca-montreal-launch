@@ -180,7 +180,9 @@ export function LocationCards() {
               <p className="truncate text-sm font-semibold">
                 {compare.length === 1 ? c.compare.barOne : c.compare.barMany(compare.length)}
               </p>
-              <p className="text-[11px] opacity-70">{c.compare.hint}</p>
+              <p className="text-[11px] opacity-80" aria-live="polite">
+                {limitNotice ? c.compare.maxReached : c.compare.hint}
+              </p>
             </div>
             <Button
               size="sm"
