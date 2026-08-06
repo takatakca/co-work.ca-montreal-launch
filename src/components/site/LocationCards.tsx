@@ -20,6 +20,17 @@ export function LocationCards() {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [limitNotice, setLimitNotice] = useState(false);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current); }, []);
+
+  // Keep the sticky compare bar from covering page content (e.g. lead form buttons).
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.paddingBottom = compare.length > 0 ? "6.5rem" : "";
+    return () => { document.body.style.paddingBottom = ""; };
+  }, [compare.length]);
 
   const neighborhoods = useMemo(() => {
     const seen = new Map<string, string>();
