@@ -43,9 +43,11 @@ function AdminLeadsPage() {
   useEffect(() => {
     let active = true;
     const refresh = async () => {
-      const { data: userRes } = await supabase.auth.getUser();
+      // getSession() reads the locally stored session, so a signed-out visitor is
+      // never left on an endless spinner when the auth endpoint is slow/unreachable.
+      const { data: sessionRes } = await supabase.auth.getSession();
       if (!active) return;
-      const user = userRes.user;
+      const user = sessionRes.session?.user ?? null;
       if (!user) {
         setAuth({ kind: "signed-out" });
         setLeads(null);
