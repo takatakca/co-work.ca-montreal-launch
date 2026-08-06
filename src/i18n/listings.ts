@@ -88,6 +88,7 @@ export const listingCopy = {
         bestFor: "Best for",
       },
       empty: "Pick at least two spaces to compare.",
+      maxReached: "You can compare up to 3 spaces. Remove one to add another.",
     },
     product: {
       capacity: "Capacity",
@@ -192,6 +193,7 @@ export const listingCopy = {
         bestFor: "Idéal pour",
       },
       empty: "Sélectionnez au moins deux espaces à comparer.",
+      maxReached: "Vous pouvez comparer jusqu'à 3 espaces. Retirez-en un pour en ajouter un autre.",
     },
     product: {
       capacity: "Capacité",

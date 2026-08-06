@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, X, GitCompareArrows } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { locations } from "@/data/locations";
@@ -20,6 +20,17 @@ export function LocationCards() {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [limitNotice, setLimitNotice] = useState(false);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current); }, []);
+
+  // Keep the sticky compare bar from covering page content (e.g. lead form buttons).
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.paddingBottom = compare.length > 0 ? "6.5rem" : "";
+    return () => { document.body.style.paddingBottom = ""; };
+  }, [compare.length]);
 
   const neighborhoods = useMemo(() => {
     const seen = new Map<string, string>();
@@ -71,8 +82,24 @@ export function LocationCards() {
     [compare],
   );
 
+  const showLimitNotice = () => {
+    setLimitNotice(true);
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setLimitNotice(false), 4000);
+  };
+
   const toggleCompare = (id: string) =>
-    setCompare((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id].slice(-MAX_COMPARE)));
+    setCompare((prev) => {
+      if (prev.includes(id)) {
+        setLimitNotice(false);
+        return prev.filter((i) => i !== id);
+      }
+      if (prev.length >= MAX_COMPARE) {
+        showLimitNotice();
+        return prev;
+      }
+      return [...prev, id];
+    });
 
   return (
     <section id="locations" className="scroll-mt-24 bg-surface py-16 sm:py-24">
@@ -153,7 +180,9 @@ export function LocationCards() {
               <p className="truncate text-sm font-semibold">
                 {compare.length === 1 ? c.compare.barOne : c.compare.barMany(compare.length)}
               </p>
-              <p className="text-[11px] opacity-70">{c.compare.hint}</p>
+              <p className="text-[11px] opacity-80" aria-live="polite">
+                {limitNotice ? c.compare.maxReached : c.compare.hint}
+              </p>
             </div>
             <Button
               size="sm"

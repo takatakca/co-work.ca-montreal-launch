@@ -8,13 +8,23 @@ import { PAGE_URLS } from "@/lib/seo";
 import { useSession } from "@/hooks/use-session";
 import { dashboardPath, loginPath, signupPath, signOut, isAdminOrStaff } from "@/lib/auth";
 import { siteConfig } from "@/config/site";
+import { staticPages, products as sitePageProducts, locations as sitePageLocations } from "@/data/site-pages";
+
+// Every bilingual page pair, so the toggle always lands on the translated URL.
+const LANG_PAIRS: { en: string; fr: string }[] = [
+  { en: PAGE_URLS.home, fr: PAGE_URLS.frMontreal },
+  { en: PAGE_URLS.enMontreal, fr: PAGE_URLS.frMontreal },
+  ...staticPages.map((p) => p.path),
+  ...sitePageProducts.map((p) => p.path),
+  ...sitePageLocations.map((l) => l.path),
+  { en: siteConfig.loginEnglish, fr: siteConfig.loginFrench },
+  { en: siteConfig.signupEnglish, fr: siteConfig.signupFrench },
+  { en: siteConfig.dashboardEnglish, fr: siteConfig.dashboardFrench },
+];
 
 const LANG_URL_MAP: Record<Lang, Record<string, string>> = {
-  en: { [PAGE_URLS.frMontreal]: PAGE_URLS.enMontreal },
-  fr: {
-    [PAGE_URLS.home]: PAGE_URLS.frMontreal,
-    [PAGE_URLS.enMontreal]: PAGE_URLS.frMontreal,
-  },
+  en: Object.fromEntries(LANG_PAIRS.map((p) => [p.fr, p.en])),
+  fr: Object.fromEntries(LANG_PAIRS.map((p) => [p.en, p.fr])),
 };
 
 function LangToggle({ className = "" }: { className?: string }) {
