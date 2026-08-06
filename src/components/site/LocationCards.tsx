@@ -82,8 +82,24 @@ export function LocationCards() {
     [compare],
   );
 
+  const showLimitNotice = () => {
+    setLimitNotice(true);
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setLimitNotice(false), 4000);
+  };
+
   const toggleCompare = (id: string) =>
-    setCompare((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id].slice(-MAX_COMPARE)));
+    setCompare((prev) => {
+      if (prev.includes(id)) {
+        setLimitNotice(false);
+        return prev.filter((i) => i !== id);
+      }
+      if (prev.length >= MAX_COMPARE) {
+        showLimitNotice();
+        return prev;
+      }
+      return [...prev, id];
+    });
 
   return (
     <section id="locations" className="scroll-mt-24 bg-surface py-16 sm:py-24">
