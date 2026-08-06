@@ -8,6 +8,7 @@ import { PAGE_URLS } from "@/lib/seo";
 import { useSession } from "@/hooks/use-session";
 import { dashboardPath, loginPath, signupPath, signOut, isAdminOrStaff } from "@/lib/auth";
 import { siteConfig } from "@/config/site";
+import { staticPages, products as sitePageProducts, locations as sitePageLocations } from "@/data/site-pages";
 
 // Every bilingual page pair, so the toggle always lands on the translated URL.
 const LANG_PAIRS: { en: string; fr: string }[] = [
