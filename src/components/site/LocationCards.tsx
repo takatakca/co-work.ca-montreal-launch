@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, X, GitCompareArrows } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { locations } from "@/data/locations";
