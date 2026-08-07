@@ -3,7 +3,7 @@ import { MontrealLanding } from "@/components/site/MontrealLanding";
 import { buildJsonLd, fontLinks, hreflangLinks, PAGE_URLS } from "@/lib/seo";
 
 const title = "Coworking Space in Montreal, QC | CO WORK.CA";
-const description = "Coworking, private offices, meeting rooms, and day passes in central Montreal — Downtown, Old Montreal, and Place Ville-Marie.";
+const description = "Smart workspace matching for Montreal: coworking, private offices, meeting rooms, and day passes in Downtown, Old Montreal, and Place Ville-Marie.";
 
 export const Route = createFileRoute("/coworking-space/montreal-qc")({
   head: () => ({

@@ -3,7 +3,7 @@ import { MontrealLanding } from "@/components/site/MontrealLanding";
 import { buildJsonLd, fontLinks, hreflangLinks, PAGE_URLS } from "@/lib/seo";
 
 const title = "Coworking Space in Montreal | CO WORK.CA";
-const description = "Flexible coworking spaces, private offices, meeting rooms, and day passes in Montreal. Find a workspace built for freelancers, startups, and growing teams.";
+const description = "Describe what you need and get matched instantly with coworking desks, private offices, meeting rooms, and day passes in Montreal.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
