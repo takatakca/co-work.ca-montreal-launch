@@ -67,11 +67,13 @@ export function Header() {
   }, [session]);
 
   const nav = [
+    { label: aiCopy[lang].how.navLabel, href: "#how-it-works" },
     { label: t.nav.locations, href: "#locations" },
     { label: t.nav.products, href: "#products" },
     { label: t.nav.who, href: "#who" },
     { label: t.nav.resources, href: "#faq" },
   ];
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
