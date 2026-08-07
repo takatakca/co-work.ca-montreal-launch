@@ -43,6 +43,7 @@ export type AiCopy = {
     stopSpeaking: string;
   };
   how: {
+    navLabel: string;
     title: string;
     sub: string;
     steps: { title: string; body: string }[];
@@ -103,6 +104,7 @@ export const aiCopy: Record<Lang, AiCopy> = {
       stopSpeaking: "Stop reading",
     },
     how: {
+      navLabel: "How it works",
       title: "How smart matching works",
       sub: "No forms to fight with. Describe the workspace, get a shortlist, then talk to a human.",
       steps: [
@@ -165,6 +167,7 @@ export const aiCopy: Record<Lang, AiCopy> = {
       stopSpeaking: "Arrêter la lecture",
     },
     how: {
+      navLabel: "Comment ça marche",
       title: "Comment fonctionne la recherche intelligente",
       sub: "Pas de formulaire interminable. Décrivez l'espace, obtenez une sélection, puis parlez à un humain.",
       steps: [
