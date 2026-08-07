@@ -1,5 +1,6 @@
 // Site-wide configuration for CO WORK.CA.
 export type LeadFormMode = "demo" | "external" | "supabase";
+export type AiSearchMode = "local" | "cloud" | "hybrid";
 
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
