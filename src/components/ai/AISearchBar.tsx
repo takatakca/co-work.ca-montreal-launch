@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles, Search, Info, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,13 @@ export function AISearchBar() {
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 220);
   }, [lang]);
+
+  // Support deep links like /?q=private+office+for+6 (also used by the sitelinks search action).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q && q.trim()) { setQuery(q); run(q); }
+  }, [run]);
 
   const bestProductScore = result?.products[0]?.score ?? 0;
   const bestLocationScore = result?.locations[0]?.score ?? 0;

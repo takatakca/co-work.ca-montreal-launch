@@ -60,6 +60,11 @@ export function buildJsonLd(lang: Lang, selfPath: string) {
     name: "CO WORK.CA",
     inLanguage: ["en-CA", "fr-CA"],
     publisher: { "@id": orgId },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
   };
 
   const breadcrumb = {
