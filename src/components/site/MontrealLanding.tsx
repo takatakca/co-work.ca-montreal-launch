@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Header } from "@/components/site/Header";
-import { Hero } from "@/components/site/Hero";
+import { AIHero } from "@/components/site/AIHero";
+import { HowMatchingWorks } from "@/components/site/HowMatchingWorks";
 import { LocationCards } from "@/components/site/LocationCards";
 import { LeadForm } from "@/components/site/LeadForm";
 import { Amenities } from "@/components/site/Amenities";
@@ -21,7 +22,8 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main>
-        <Hero />
+        <AIHero />
+        <HowMatchingWorks />
         <LocationCards />
         <WorkspaceProducts />
         <Amenities />
@@ -34,3 +36,4 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
     </div>
   );
 }
+

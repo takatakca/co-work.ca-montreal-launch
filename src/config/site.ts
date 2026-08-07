@@ -1,5 +1,6 @@
 // Site-wide configuration for CO WORK.CA.
 export type LeadFormMode = "demo" | "external" | "supabase";
+export type AiSearchMode = "local" | "cloud" | "hybrid";
 
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
@@ -27,4 +28,15 @@ export const siteConfig = {
 
   adminPath: "/admin/leads",
   adminLoginPath: "/login?redirect=/admin/leads",
+
+  // ---- Smart workspace search (Phase 2A) ----
+  // "local"  = deterministic knowledgebase matching (no API key, static-export safe)
+  // "cloud"  = server function backed by an AI provider
+  // "hybrid" = try cloud, fall back to local
+  aiSearchEnabled: true,
+  aiSearchMode: "local" as AiSearchMode,
+  aiSearchFunctionName: "ai-workspace-search",
+  voiceSearchEnabled: true,
+  voiceResponseEnabled: true,
 };
+

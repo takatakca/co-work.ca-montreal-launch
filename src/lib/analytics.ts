@@ -27,4 +27,11 @@ export function trackEvent(name: string, props: EventProps = {}) {
 
 export const analyticsEvents = {
   leadFormSubmit: "lead_form_submit",
+  aiSearchSubmitted: "ai_search_submitted",
+  aiSearchResult: "ai_search_result",
+  aiSearchRequestClicked: "ai_search_request_clicked",
+  voiceSearchStarted: "voice_search_started",
+  voiceSearchTranscript: "voice_search_transcript",
+  voiceResponsePlayed: "voice_response_played",
 } as const;
+

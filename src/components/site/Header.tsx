@@ -3,6 +3,7 @@ import { Menu, X, LogIn, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
+import { aiCopy } from "@/i18n/ai";
 import type { Lang } from "@/i18n/translations";
 import { PAGE_URLS } from "@/lib/seo";
 import { useSession } from "@/hooks/use-session";
@@ -67,11 +68,13 @@ export function Header() {
   }, [session]);
 
   const nav = [
+    { label: aiCopy[lang].how.navLabel, href: "#how-it-works" },
     { label: t.nav.locations, href: "#locations" },
     { label: t.nav.products, href: "#products" },
     { label: t.nav.who, href: "#who" },
     { label: t.nav.resources, href: "#faq" },
   ];
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
