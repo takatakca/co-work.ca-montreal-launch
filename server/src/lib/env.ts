@@ -1,0 +1,44 @@
+// Environment access + derived feature flags. Never expose secret values.
+export const env = {
+  nodeEnv: process.env['NODE_ENV'] ?? 'development',
+  port: Number(process.env['PORT'] ?? 8787),
+  databaseUrl: process.env['DATABASE_URL'] ?? '',
+  supabaseUrl: process.env['SUPABASE_URL'] ?? '',
+  supabaseAnonKey: process.env['SUPABASE_ANON_KEY'] ?? '',
+  supabaseJwt: process.env['SUPABASE_JWT_SECRET_OR_JWKS_URL'] ?? '',
+  frontendUrl: process.env['FRONTEND_URL'] ?? 'https://co-work.ca',
+  extraOrigins: (process.env['EXTRA_ALLOWED_ORIGINS'] ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+  adminEmails: (process.env['ADMIN_EMAILS'] ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
+  openaiApiKey: process.env['OPENAI_API_KEY'] ?? '',
+  resendApiKey: process.env['RESEND_API_KEY'] ?? '',
+  notificationFrom: process.env['NOTIFICATION_FROM_EMAIL'] ?? '',
+  googleCalendarClientId: process.env['GOOGLE_CALENDAR_CLIENT_ID'] ?? '',
+  crmWebhookUrl: process.env['CRM_WEBHOOK_URL'] ?? '',
+  stripeSecretKey: process.env['STRIPE_SECRET_KEY'] ?? '',
+};
+
+export const isProd = env.nodeEnv === 'production';
+
+export const featureFlags = () => ({
+  aiSearchEnabled: true,
+  voiceSearchEnabled: true,
+  bookingRequestsEnabled: Boolean(env.databaseUrl),
+  leadCaptureEnabled: Boolean(env.databaseUrl),
+  emailNotificationsEnabled: Boolean(env.resendApiKey),
+  calendarIntegrationEnabled: Boolean(env.googleCalendarClientId),
+  crmIntegrationEnabled: Boolean(env.crmWebhookUrl),
+  paymentsEnabled: false,
+  aiProviderConfigured: Boolean(env.openaiApiKey),
+});
+
+export const allowedOrigins = () => {
+  const base = [env.frontendUrl, ...env.extraOrigins];
+  if (!isProd) base.push('http://localhost:8080', 'http://localhost:3000');
+  return base.filter(Boolean);
+};
