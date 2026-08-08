@@ -9,6 +9,8 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { trackEvent, analyticsEvents } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
+import { apiFetch, hasBackend } from "@/lib/api";
+
 import { useT } from "@/i18n/LanguageProvider";
 
 export function LeadForm() {
