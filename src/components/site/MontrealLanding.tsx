@@ -28,13 +28,17 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
       <main>
         <AIHero />
         <HowMatchingWorks />
+        <PlatformFeatures />
+        <ConnectedTools />
         <LocationCards />
         <WorkspaceProducts />
         <Amenities />
+        <RequestWorkflow />
         <LeadForm />
         <Testimonials />
         <LocalContent />
         <FAQ />
+
       </main>
       <Footer />
     </div>
