@@ -279,3 +279,17 @@ into `public_html/`.
   and baked into `index.html` at build time by the prerenderer.
 - The Lovable in-editor preview keeps using TanStack Start's dev server —
   prerendering only kicks in at `npm run build`.
+
+## Backend API (Phase 2B)
+
+The Node/Fastify + Prisma API lives in `server/` and deploys **separately** from
+the static frontend. See `server/README.md`.
+
+- Frontend static build: `bun run build` → upload `dist/client/*` to MochaHost `public_html/`.
+- Backend: deploy `server/` to a Node-capable host, set `DATABASE_URL`, run
+  `npm run prisma:deploy`, start with `npm start`. Static Apache hosting cannot run it.
+- Connect the two: build the frontend with `VITE_API_BASE_URL=https://api.co-work.ca`
+  and set `FRONTEND_URL=https://co-work.ca` on the API for CORS.
+- Fallback modes: with no `VITE_API_BASE_URL`, AI search stays on the local
+  knowledgebase, leads go to the managed database, and booking/CRM/calendar/payment
+  cards show "Setup required" or "Coming soon". Nothing is faked as confirmed or paid.
