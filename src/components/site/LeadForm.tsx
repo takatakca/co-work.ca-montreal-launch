@@ -9,6 +9,8 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { trackEvent, analyticsEvents } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
+import { apiFetch, hasBackend } from "@/lib/api";
+
 import { useT } from "@/i18n/LanguageProvider";
 
 export function LeadForm() {
@@ -51,9 +53,33 @@ export function LeadForm() {
     });
 
     setSubmitting(true);
+    const sourcePath = typeof window !== "undefined" ? window.location.pathname : null;
     try {
-      if (siteConfig.leadFormMode === "supabase") {
-        const sourcePath = typeof window !== "undefined" ? window.location.pathname : null;
+      // Priority: backend API → managed database → external endpoint → demo.
+      let handled = false;
+
+      if (siteConfig.leadFormMode === "backend" && hasBackend()) {
+        const res = await apiFetch("/api/leads", {
+          method: "POST",
+          body: JSON.stringify({
+            firstName: String(fd.get("firstName")),
+            lastName: String(fd.get("lastName")),
+            email,
+            phone: String(fd.get("phone") || "") || null,
+            company: String(fd.get("company") || "") || null,
+            teamSize: teamSize || null,
+            workspaceInterest: interest || null,
+            preferredNeighborhood: hood || null,
+            message: String(fd.get("message") || "") || null,
+            language: lang,
+            sourcePage: sourcePath,
+          }),
+        });
+        handled = res.ok;
+        if (!res.ok && res.status && res.status < 500) throw new Error(res.error);
+      }
+
+      if (!handled && (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
         const { error } = await supabase.from("workspace_leads").insert({
           first_name: String(fd.get("firstName")),
           last_name: String(fd.get("lastName")),
@@ -78,6 +104,7 @@ export function LeadForm() {
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
       }
+
       setSubmitted(true);
       trackSuccess();
     } catch (err) {

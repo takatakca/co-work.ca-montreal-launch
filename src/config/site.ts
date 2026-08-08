@@ -1,13 +1,25 @@
 // Site-wide configuration for CO WORK.CA.
-export type LeadFormMode = "demo" | "external" | "supabase";
-export type AiSearchMode = "local" | "cloud" | "hybrid";
+export type LeadFormMode = "backend" | "supabase" | "external" | "demo";
+export type AiSearchMode = "local" | "backend" | "hybrid";
+export type BackendMode = "local" | "remote" | "hybrid";
+export type BookingRequestMode = "backend" | "supabase" | "demo";
+
+// Set at build time (e.g. VITE_API_BASE_URL=https://api.co-work.ca bun run build).
+// Empty means "no backend deployed yet" and every feature falls back safely.
+const apiBaseUrl =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "";
 
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
   notificationEmail: "hello@co-work.ca",
 
-  leadFormMode: "supabase" as LeadFormMode,
+  // ---- Backend (Phase 2B) ----
+  apiBaseUrl,
+  backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
+
+  leadFormMode: (apiBaseUrl ? "backend" : "supabase") as LeadFormMode,
   leadFormEndpoint: "",
+  bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
   // Auth (Supabase OTP + Google via Lovable Cloud managed OAuth).
   authEnabled: true,
@@ -29,14 +41,13 @@ export const siteConfig = {
   adminPath: "/admin/leads",
   adminLoginPath: "/login?redirect=/admin/leads",
 
-  // ---- Smart workspace search (Phase 2A) ----
-  // "local"  = deterministic knowledgebase matching (no API key, static-export safe)
-  // "cloud"  = server function backed by an AI provider
-  // "hybrid" = try cloud, fall back to local
+  // ---- Smart workspace search ----
+  // "local"   = deterministic knowledgebase matching (no API key, static-export safe)
+  // "backend" = Node/Prisma API only
+  // "hybrid"  = try backend, fall back to local
   aiSearchEnabled: true,
-  aiSearchMode: "local" as AiSearchMode,
+  aiSearchMode: (apiBaseUrl ? "hybrid" : "local") as AiSearchMode,
   aiSearchFunctionName: "ai-workspace-search",
   voiceSearchEnabled: true,
   voiceResponseEnabled: true,
 };
-

@@ -1,0 +1,185 @@
+// Client-facing feature + integration status model.
+// Statuses reflect what is actually wired up, never aspirational marketing.
+import { siteConfig } from "@/config/site";
+import type { Lang } from "@/i18n/translations";
+
+export type FeatureStatus = "active" | "request_based" | "setup_required" | "coming_soon";
+
+export type PlatformFeature = {
+  key: string;
+  icon: string;
+  status: FeatureStatus;
+  title: Record<Lang, string>;
+  description: Record<Lang, string>;
+  cta: Record<Lang, string>;
+  href: Record<Lang, string>;
+  disabled?: boolean;
+};
+
+export const statusLabel: Record<FeatureStatus, Record<Lang, string>> = {
+  active: { en: "Active", fr: "Actif" },
+  request_based: { en: "Request-based", fr: "Sur demande" },
+  setup_required: { en: "Setup required", fr: "Configuration requise" },
+  coming_soon: { en: "Coming soon", fr: "Bientôt" },
+};
+
+export const statusClass: Record<FeatureStatus, string> = {
+  active: "bg-brand/10 text-brand border-brand/30",
+  request_based: "bg-secondary text-foreground/80 border-border",
+  setup_required: "bg-muted text-muted-foreground border-border",
+  coming_soon: "bg-muted text-muted-foreground border-border",
+};
+
+const backend = Boolean(siteConfig.apiBaseUrl);
+
+export function platformFeatures(): PlatformFeature[] {
+  return [
+    {
+      key: "ai-match",
+      icon: "sparkles",
+      status: "active",
+      title: { en: "AI workspace match", fr: "Jumelage IA" },
+      description: {
+        en: backend
+          ? "Plain-language matching served by our API, with an offline fallback."
+          : "Plain-language matching running on the local knowledgebase.",
+        fr: backend
+          ? "Jumelage en langage naturel via notre API, avec repli hors ligne."
+          : "Jumelage en langage naturel via la base de connaissances locale.",
+      },
+      cta: { en: "Start AI search", fr: "Lancer la recherche IA" },
+      href: { en: "/#top", fr: "/fr/espace-coworking/montreal-qc#top" },
+    },
+    {
+      key: "voice",
+      icon: "mic",
+      status: "active",
+      title: { en: "Voice workspace search", fr: "Recherche vocale" },
+      description: {
+        en: "Speak your requirements in English or French where your browser supports it.",
+        fr: "Exprimez vos besoins en français ou en anglais si votre navigateur le permet.",
+      },
+      cta: { en: "Try voice search", fr: "Essayer la recherche vocale" },
+      href: { en: "/#top", fr: "/fr/espace-coworking/montreal-qc#top" },
+    },
+    {
+      key: "meeting-room",
+      icon: "users",
+      status: "request_based",
+      title: { en: "Meeting room requests", fr: "Demandes de salle de réunion" },
+      description: {
+        en: "Send your date and headcount. Our team confirms availability before anything is finalized.",
+        fr: "Envoyez la date et le nombre de personnes. Notre équipe confirme la disponibilité.",
+      },
+      cta: { en: "Request meeting room", fr: "Demander une salle" },
+      href: { en: "/meeting-rooms/montreal-qc", fr: "/fr/salles-reunion/montreal-qc" },
+    },
+    {
+      key: "day-pass",
+      icon: "ticket",
+      status: "request_based",
+      title: { en: "Day pass requests", fr: "Demandes de laissez-passer" },
+      description: {
+        en: "Ask for a drop-in day at a Montreal location; we reply with availability.",
+        fr: "Demandez une journée d'accès à Montréal; nous répondons avec les disponibilités.",
+      },
+      cta: { en: "Request day pass", fr: "Demander un laissez-passer" },
+      href: { en: "/day-pass/montreal-qc", fr: "/fr/laissez-passer-journalier/montreal-qc" },
+    },
+    {
+      key: "private-office",
+      icon: "building",
+      status: "request_based",
+      title: { en: "Private office pricing", fr: "Tarifs de bureau privé" },
+      description: {
+        en: "Sales-assisted pricing based on team size, term, and neighborhood.",
+        fr: "Tarification assistée selon la taille de l'équipe, la durée et le quartier.",
+      },
+      cta: { en: "Request pricing", fr: "Demander les tarifs" },
+      href: { en: "/private-office/montreal-qc", fr: "/fr/bureau-prive/montreal-qc" },
+    },
+    {
+      key: "tour",
+      icon: "calendar",
+      status: "request_based",
+      title: { en: "Tour scheduling", fr: "Visites guidées" },
+      description: {
+        en: "Request a walkthrough. Automatic calendar booking is not enabled yet.",
+        fr: "Demandez une visite. La réservation automatique au calendrier n'est pas activée.",
+      },
+      cta: { en: "Book a tour", fr: "Planifier une visite" },
+      href: { en: "/contact", fr: "/fr/contact" },
+    },
+    {
+      key: "dashboard",
+      icon: "layout",
+      status: "active",
+      title: { en: "Member dashboard", fr: "Tableau de bord membre" },
+      description: {
+        en: "Sign in with a one-time code or Google to see your account area.",
+        fr: "Connectez-vous par code à usage unique ou Google pour accéder à votre espace.",
+      },
+      cta: { en: "Open dashboard", fr: "Ouvrir le tableau de bord" },
+      href: { en: siteConfig.dashboardEnglish, fr: siteConfig.dashboardFrench },
+    },
+    {
+      key: "admin",
+      icon: "shield",
+      status: "active",
+      title: { en: "Admin lead pipeline", fr: "Pipeline de prospects" },
+      description: {
+        en: "Staff-only pipeline with server-side role checks. Members never see lead data.",
+        fr: "Pipeline réservé au personnel avec vérification des rôles côté serveur.",
+      },
+      cta: { en: "Admin login", fr: "Connexion admin" },
+      href: { en: siteConfig.adminLoginPath, fr: siteConfig.adminLoginPath },
+    },
+    {
+      key: "crm",
+      icon: "webhook",
+      status: backend ? "setup_required" : "setup_required",
+      title: { en: "CRM notifications", fr: "Notifications CRM" },
+      description: {
+        en: "Forward new leads to your CRM webhook. Requires backend configuration.",
+        fr: "Transférez les prospects vers votre CRM. Nécessite une configuration du backend.",
+      },
+      cta: { en: "Contact support", fr: "Contacter le soutien" },
+      href: { en: "/contact", fr: "/fr/contact" },
+    },
+    {
+      key: "calendar",
+      icon: "calendar-clock",
+      status: "setup_required",
+      title: { en: "Calendar scheduling", fr: "Synchronisation calendrier" },
+      description: {
+        en: "Google Calendar sync for tours and rooms once credentials are configured.",
+        fr: "Synchronisation Google Calendar une fois les identifiants configurés.",
+      },
+      cta: { en: "Request tour", fr: "Demander une visite" },
+      href: { en: "/contact", fr: "/fr/contact" },
+    },
+  ];
+}
+
+export type ConnectedTool = {
+  key: string;
+  icon: string;
+  status: FeatureStatus;
+  title: Record<Lang, string>;
+  description: Record<Lang, string>;
+};
+
+export function connectedTools(): ConnectedTool[] {
+  return [
+    { key: "ai", icon: "sparkles", status: "active", title: { en: "AI search", fr: "Recherche IA" }, description: { en: backend ? "Backend matching with local fallback." : "Local knowledgebase matching.", fr: backend ? "Jumelage backend avec repli local." : "Jumelage local." } },
+    { key: "voice", icon: "mic", status: "active", title: { en: "Voice search", fr: "Recherche vocale" }, description: { en: "Browser speech-to-text, EN and FR.", fr: "Reconnaissance vocale du navigateur, EN et FR." } },
+    { key: "google", icon: "log-in", status: "active", title: { en: "Google login", fr: "Connexion Google" }, description: { en: "OAuth sign-in for members and staff.", fr: "Connexion OAuth pour membres et personnel." } },
+    { key: "otp", icon: "key-round", status: "active", title: { en: "OTP login", fr: "Connexion par code" }, description: { en: "Passwordless one-time email codes.", fr: "Codes à usage unique sans mot de passe." } },
+    { key: "leads", icon: "inbox", status: "active", title: { en: "Lead capture", fr: "Capture de prospects" }, description: { en: backend ? "Stored through the API with spam protection." : "Stored securely in the managed database.", fr: backend ? "Enregistré via l'API avec protection anti-pourriel." : "Enregistré dans la base de données gérée." } },
+    { key: "crm-admin", icon: "shield", status: "active", title: { en: "Admin CRM", fr: "CRM admin" }, description: { en: "Role-gated lead pipeline.", fr: "Pipeline protégé par rôles." } },
+    { key: "booking", icon: "calendar", status: backend ? "request_based" : "setup_required", title: { en: "Booking requests", fr: "Demandes de réservation" }, description: { en: backend ? "Requests reach the API; staff confirm manually." : "Backend required for stored requests — the form still reaches our team.", fr: backend ? "Les demandes arrivent à l'API; confirmation manuelle." : "Backend requis pour enregistrer les demandes." } },
+    { key: "email", icon: "mail", status: "setup_required", title: { en: "Email notifications", fr: "Notifications courriel" }, description: { en: "Staff alerts once an email provider key is configured.", fr: "Alertes au personnel une fois la clé du fournisseur configurée." } },
+    { key: "calendar", icon: "calendar-clock", status: "setup_required", title: { en: "Calendar scheduling", fr: "Calendrier" }, description: { en: "Google Calendar sync is not connected yet.", fr: "La synchronisation Google Calendar n'est pas connectée." } },
+    { key: "payments", icon: "credit-card", status: "coming_soon", title: { en: "Payments", fr: "Paiements" }, description: { en: "No online payments today. Nothing is charged through this site.", fr: "Aucun paiement en ligne. Rien n'est facturé via ce site." } },
+  ];
+}

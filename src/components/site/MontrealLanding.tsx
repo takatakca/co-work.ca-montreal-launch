@@ -2,6 +2,9 @@ import { useEffect } from "react";
 import { Header } from "@/components/site/Header";
 import { AIHero } from "@/components/site/AIHero";
 import { HowMatchingWorks } from "@/components/site/HowMatchingWorks";
+import { PlatformFeatures } from "@/components/site/PlatformFeatures";
+import { ConnectedTools } from "@/components/site/ConnectedTools";
+import { RequestWorkflow } from "@/components/site/RequestWorkflow";
 import { LocationCards } from "@/components/site/LocationCards";
 import { LeadForm } from "@/components/site/LeadForm";
 import { Amenities } from "@/components/site/Amenities";
@@ -10,6 +13,7 @@ import { Testimonials } from "@/components/site/Testimonials";
 import { LocalContent } from "@/components/site/LocalContent";
 import { FAQ } from "@/components/site/FAQ";
 import { Footer } from "@/components/site/Footer";
+
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 
@@ -24,13 +28,17 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
       <main>
         <AIHero />
         <HowMatchingWorks />
+        <PlatformFeatures />
+        <ConnectedTools />
         <LocationCards />
         <WorkspaceProducts />
         <Amenities />
+        <RequestWorkflow />
         <LeadForm />
         <Testimonials />
         <LocalContent />
         <FAQ />
+
       </main>
       <Footer />
     </div>
