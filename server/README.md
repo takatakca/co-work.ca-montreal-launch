@@ -86,3 +86,9 @@ Deploy to any Node-capable host (Render, Railway, Fly, a MochaHost Node app —
 **not** static Apache hosting). Set env vars, run `npm run prisma:deploy`,
 start with `npm start`, and set `FRONTEND_URL=https://co-work.ca` so CORS
 allows the static frontend.
+
+## CORS
+
+Set `FRONTEND_URL=https://co-work.ca` (and `EXTRA_ALLOWED_ORIGINS` for preview
+or localhost origins, comma separated). Requests from other origins are
+rejected. Allowed methods: GET, POST, PATCH, OPTIONS.
