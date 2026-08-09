@@ -1,14 +1,19 @@
 # CO WORK.CA API (Node + Fastify + Prisma)
 
-Backend scaffold for leads, booking requests, AI search, admin pipeline and
-integration status. **Not deployed yet** — deploy it and set the environment
-variables before enabling backend mode in the frontend.
+Backend for leads, booking requests, AI search, admin pipeline and integration
+status. **Not deployed yet** — deploy it and set the environment variables
+before enabling backend mode in the frontend (`VITE_API_BASE_URL`).
+
+Verified locally: `npm install` → `npm run prisma:generate` → `npm run build`
+(TypeScript build passes) → `npm start` → `GET /api/health` returns
+`{"status":"ok","version":"0.1.0","database":"unconfigured",...}` when
+`DATABASE_URL` is not set. Database-backed routes require `DATABASE_URL`.
 
 ## Install
 
 ```bash
 cd server
-npm install
+npm install            # creates/updates package-lock.json
 cp .env.example .env   # fill in DATABASE_URL + Supabase values
 ```
 
@@ -18,23 +23,31 @@ See `.env.example`. Required: `DATABASE_URL`, `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET_OR_JWKS_URL`, `FRONTEND_URL`.
 Optional keys (`OPENAI_API_KEY`, `RESEND_API_KEY`, `CRM_WEBHOOK_URL`,
 Google Calendar, Stripe) simply flip the matching feature to
-`setup_required` when missing. Never commit real secrets.
+`setup_required` when missing. Never commit real secrets — only
+`.env.example` is tracked. `OPENAI_API_KEY` is read server-side only and is
+never exposed to the browser.
 
 ## Prisma
 
 ```bash
-npm run prisma:generate     # generate client
+npm run prisma:generate     # generate client (required before build/start)
 npm run prisma:migrate      # create/apply a migration in development
 npm run prisma:deploy       # production: prisma migrate deploy
 ```
+
+`DATABASE_URL` must be set before `prisma:migrate` / `prisma:deploy`.
+`prisma generate` works without a live database.
 
 ## Run
 
 ```bash
 npm run dev      # tsx watch, http://localhost:8787
 npm run build    # tsc -> dist
-npm start        # node dist/server.js
+npm start        # node dist/server.js  (production)
 ```
+
+Health check: `curl http://localhost:8787/api/health`.
+
 
 ## API routes
 
