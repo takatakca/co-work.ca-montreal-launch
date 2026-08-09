@@ -36,6 +36,8 @@ export type AiCopy = {
     viewDetails: string;
     requestThis: string;
     compare: string;
+    askAnother: string;
+
 
   };
   voice: {
