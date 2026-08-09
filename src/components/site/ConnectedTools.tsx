@@ -41,7 +41,7 @@ export function ConnectedTools() {
     fetchIntegrationStatus().then((res) => {
       if (cancelled || !res.ok) return;
       const next: Record<string, FeatureStatus> = {};
-      for (const item of res.data.items) next[item.key] = remoteToLocal[item.status] ?? "setup_required";
+      for (const item of res.data.items) next[remoteKeyToCard[item.key] ?? item.key] = remoteToLocal[item.status] ?? "setup_required";
       setOverrides(next);
       setLive(true);
     });
