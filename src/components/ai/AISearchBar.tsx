@@ -114,7 +114,7 @@ export function AISearchBar() {
           {siteConfig.voiceSearchEnabled && (
             <VoiceSearchButton
               onTranscript={setQuery}
-              onFinalTranscript={(text) => { setQuery(text); run(text); }}
+              onFinalTranscript={(text) => { setQuery(text); void run(text); }}
             />
           )}
           <Button type="submit" size="lg" disabled={searching || !query.trim()}
@@ -129,7 +129,7 @@ export function AISearchBar() {
         <span className="text-xs text-muted-foreground">{copy.suggestionsTitle}:</span>
         {copy.suggestions.map((s) => (
           <button key={s} type="button"
-            onClick={() => { setQuery(s); run(s); }}
+            onClick={() => { setQuery(s); void run(s); }}
             className="rounded-full border border-border bg-background px-3 py-1 text-xs text-foreground/75 hover:text-foreground hover:border-brand transition-colors">
             {s}
           </button>
