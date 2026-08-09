@@ -27,10 +27,16 @@ export type AiCopy = {
     disclaimer: string;
     errorTitle: string;
     errorBody: string;
+    retry: string;
+    sourceBackend: string;
+    sourceLocal: string;
+    sourceFallback: string;
+    localNote: string;
+    fallbackNote: string;
     viewDetails: string;
     requestThis: string;
     compare: string;
-    askAnother: string;
+
   };
   voice: {
     start: string;
