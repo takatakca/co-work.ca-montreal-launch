@@ -85,12 +85,19 @@ export function AISearchBar() {
     [lang],
   );
 
+  const sourceLabel =
+    source === "backend" ? copy.sourceBackend : source === "fallback" ? copy.sourceFallback : copy.sourceLocal;
+  const SourceIcon = source === "backend" ? Server : Database;
+  const sourceNote =
+    source === "fallback" ? copy.fallbackNote : source === "local" ? copy.localNote : null;
+
   if (!siteConfig.aiSearchEnabled) return null;
 
   return (
     <div className="w-full">
       <form
-        onSubmit={(e) => { e.preventDefault(); run(query); }}
+        onSubmit={(e) => { e.preventDefault(); void run(query); }}
+
         className="rounded-2xl border border-border bg-card/90 backdrop-blur p-3 shadow-[0_20px_50px_-30px_rgba(20,30,60,0.55)]"
       >
         <label htmlFor="ai-search" className="sr-only">{copy.label}</label>
@@ -130,6 +137,22 @@ export function AISearchBar() {
       </div>
 
       <div ref={resultsRef} aria-live="polite">
+        {error && (
+          <div className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 text-destructive shrink-0" aria-hidden="true" />
+              <div>
+                <h3 className="text-base font-semibold">{copy.errorTitle}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{copy.errorBody}</p>
+                <Button type="button" size="sm" variant="outline" className="mt-3 rounded-full gap-2"
+                  onClick={() => { void run(lastQuery); }}>
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {copy.retry}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {result && (
           <div className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -144,6 +167,12 @@ export function AISearchBar() {
                   <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
                     {result.confident ? result.answer : copy.noResultBody}
                   </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                      <SourceIcon className="h-3 w-3" aria-hidden="true" /> {sourceLabel}
+                    </span>
+                    {sourceNote && <span className="text-[11px] text-muted-foreground">{sourceNote}</span>}
+                  </div>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -151,11 +180,12 @@ export function AISearchBar() {
                   <VoiceResponse text={result.answer} />
                 )}
                 <Button type="button" variant="ghost" size="sm" className="gap-2 rounded-full"
-                  onClick={() => { setResult(null); setQuery(""); }}>
+                  onClick={() => { setResult(null); setQuery(""); setError(null); }}>
                   <RotateCcw className="h-4 w-4" aria-hidden="true" /> {copy.askAnother}
                 </Button>
               </div>
             </div>
+
 
             {result.confident && (
               <div className="mt-6 grid gap-4 md:grid-cols-2">
