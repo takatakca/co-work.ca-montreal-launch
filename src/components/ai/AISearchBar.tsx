@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Search, Info, RotateCcw } from "lucide-react";
+import { ArrowRight, Sparkles, Search, Info, RotateCcw, AlertTriangle, Server, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VoiceSearchButton } from "@/components/ai/VoiceSearchButton";
@@ -8,9 +8,11 @@ import { VoiceResponse } from "@/components/ai/VoiceResponse";
 import { useT } from "@/i18n/LanguageProvider";
 import { aiCopy } from "@/i18n/ai";
 import { siteConfig } from "@/config/site";
-import { matchPercent, smartSearch, type SearchResult } from "@/lib/aiSearch";
+import { matchPercent, type SearchResult } from "@/lib/aiSearch";
+import { runWorkspaceSearch, type SearchSource } from "@/lib/backendAiSearch";
 import { products as productPages, locations as locationPages } from "@/data/site-pages";
 import { trackEvent } from "@/lib/analytics";
+
 
 function Pill({ children }: { children: React.ReactNode }) {
   return (
@@ -25,35 +27,51 @@ export function AISearchBar() {
   const copy = aiCopy[lang].search;
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
+  const [source, setSource] = useState<SearchSource>("local");
+  const [error, setError] = useState<string | null>(null);
+  const [lastQuery, setLastQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
-  const run = useCallback((value: string) => {
+  const run = useCallback(async (value: string) => {
     const text = value.trim();
     if (!text) return;
     setSearching(true);
-    trackEvent("ai_search_submitted", { lang, length: text.length });
-    // Local matching is synchronous; the short delay keeps the UI state readable.
-    window.setTimeout(() => {
-      const next = smartSearch(text, lang);
-      setResult(next);
+    setError(null);
+    setLastQuery(text);
+    trackEvent("ai_search_submitted", { lang, length: text.length, mode: siteConfig.aiSearchMode });
+
+    const outcome = await runWorkspaceSearch(text, lang);
+
+    // Backend-only mode surfaces a real error instead of silently degrading.
+    if (outcome.source === "fallback" && siteConfig.aiSearchMode === "backend") {
+      setResult(null);
+      setError(outcome.backendError ?? "backend_unavailable");
       setSearching(false);
-      trackEvent("ai_search_result", {
-        lang,
-        confident: next.confident,
-        product: next.products[0]?.product.id ?? "none",
-        location: next.locations[0]?.location.slug ?? "none",
-      });
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 220);
+      trackEvent("ai_search_error", { lang, reason: outcome.backendError ?? "unknown" });
+      return;
+    }
+
+    setResult(outcome.result);
+    setSource(outcome.source);
+    setSearching(false);
+    trackEvent("ai_search_result", {
+      lang,
+      source: outcome.source,
+      confident: outcome.result.confident,
+      product: outcome.result.products[0]?.product.id ?? "none",
+      location: outcome.result.locations[0]?.location.slug ?? "none",
+    });
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [lang]);
 
   // Support deep links like /?q=private+office+for+6 (also used by the sitelinks search action).
   useEffect(() => {
     if (typeof window === "undefined") return;
     const q = new URLSearchParams(window.location.search).get("q");
-    if (q && q.trim()) { setQuery(q); run(q); }
+    if (q && q.trim()) { setQuery(q); void run(q); }
   }, [run]);
+
 
   const bestProductScore = result?.products[0]?.score ?? 0;
   const bestLocationScore = result?.locations[0]?.score ?? 0;
