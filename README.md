@@ -288,8 +288,38 @@ the static frontend. See `server/README.md`.
 - Frontend static build: `bun run build` → upload `dist/client/*` to MochaHost `public_html/`.
 - Backend: deploy `server/` to a Node-capable host, set `DATABASE_URL`, run
   `npm run prisma:deploy`, start with `npm start`. Static Apache hosting cannot run it.
-- Connect the two: build the frontend with `VITE_API_BASE_URL=https://api.co-work.ca`
-  and set `FRONTEND_URL=https://co-work.ca` on the API for CORS.
-- Fallback modes: with no `VITE_API_BASE_URL`, AI search stays on the local
-  knowledgebase, leads go to the managed database, and booking/CRM/calendar/payment
-  cards show "Setup required" or "Coming soon". Nothing is faked as confirmed or paid.
+
+### `VITE_API_BASE_URL`
+
+`VITE_API_BASE_URL` is a **build-time** frontend variable pointing at the deployed
+API, e.g. `https://api.co-work.ca`. It is baked into the bundle at build time:
+
+```bash
+VITE_API_BASE_URL=https://api.co-work.ca bun run build
+bun run verify:static
+```
+
+Leave it unset for a pure static deployment. Only public URLs belong here —
+never put API keys, OpenAI keys, or service-role keys in `VITE_*` variables.
+Also set `FRONTEND_URL=https://co-work.ca` on the API so CORS allows the site.
+
+### AI search modes
+
+`src/config/site.ts` derives `aiSearchMode` from `VITE_API_BASE_URL`:
+
+| Mode | When | Behaviour | Badge |
+|---|---|---|---|
+| `local` | no `VITE_API_BASE_URL` | deterministic offline matcher only, works on static MochaHost with no backend | Local knowledgebase |
+| `backend` | force in `site.ts` | calls `POST /api/ai/search`; a failure shows a polished error with a retry button | Backend AI |
+| `hybrid` | default when `VITE_API_BASE_URL` is set | calls the API first (8s timeout) and automatically falls back to the local matcher | Backend AI / Fallback result |
+
+Only the submitted query text is sent to the API — never audio, never keys.
+The local matcher is always retained as the fallback path.
+
+### Front page status cards
+
+`PlatformFeatures` and `ConnectedTools` read the same config, so the "Backend API"
+card shows **Setup required** until `VITE_API_BASE_URL` is configured, and the
+integration board switches to live API statuses only when the API answers
+`/api/public/integrations/status`. Nothing is claimed as live that isn't.
+

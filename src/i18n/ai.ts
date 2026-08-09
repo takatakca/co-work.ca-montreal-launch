@@ -27,10 +27,18 @@ export type AiCopy = {
     disclaimer: string;
     errorTitle: string;
     errorBody: string;
+    retry: string;
+    sourceBackend: string;
+    sourceLocal: string;
+    sourceFallback: string;
+    localNote: string;
+    fallbackNote: string;
     viewDetails: string;
     requestThis: string;
     compare: string;
     askAnother: string;
+
+
   };
   voice: {
     start: string;
@@ -88,6 +96,13 @@ export const aiCopy: Record<Lang, AiCopy> = {
       disclaimer: "Recommendations are suggestions based on your description. Availability and pricing are confirmed by our team — nothing is booked automatically.",
       errorTitle: "Search unavailable",
       errorBody: "We couldn't run the smart match. Please try again or use the contact form below.",
+      retry: "Try again",
+      sourceBackend: "Backend AI",
+      sourceLocal: "Local knowledgebase",
+      sourceFallback: "Fallback result",
+      localNote: "Using local workspace knowledgebase.",
+      fallbackNote: "Backend unavailable — showing local recommendations.",
+
       viewDetails: "View details",
       requestThis: "Request this workspace",
       compare: "Compare locations",
@@ -151,6 +166,13 @@ export const aiCopy: Record<Lang, AiCopy> = {
       disclaimer: "Les recommandations sont des suggestions basées sur votre description. La disponibilité et les prix sont confirmés par notre équipe — rien n'est réservé automatiquement.",
       errorTitle: "Recherche indisponible",
       errorBody: "Impossible de lancer la recherche intelligente. Réessayez ou utilisez le formulaire ci-dessous.",
+      retry: "Réessayer",
+      sourceBackend: "IA backend",
+      sourceLocal: "Base de connaissances locale",
+      sourceFallback: "Résultat de repli",
+      localNote: "Recherche dans la base de connaissances locale.",
+      fallbackNote: "Backend indisponible — recommandations locales affichées.",
+
       viewDetails: "Voir les détails",
       requestThis: "Demander cet espace",
       compare: "Comparer les emplacements",

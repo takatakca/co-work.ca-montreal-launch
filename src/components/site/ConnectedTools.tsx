@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  Sparkles, Mic, LogIn, KeyRound, Inbox, ShieldCheck, Calendar, Mail, CalendarClock, CreditCard,
+  Sparkles, Mic, LogIn, KeyRound, Inbox, ShieldCheck, Calendar, Mail, CalendarClock, CreditCard, Server,
 } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 import { connectedTools, statusClass, statusLabel, type FeatureStatus } from "@/lib/features";
@@ -9,7 +9,7 @@ import { fetchIntegrationStatus, hasBackend } from "@/lib/api";
 const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   sparkles: Sparkles, mic: Mic, "log-in": LogIn, "key-round": KeyRound, inbox: Inbox,
   shield: ShieldCheck, calendar: Calendar, mail: Mail, "calendar-clock": CalendarClock,
-  "credit-card": CreditCard,
+  "credit-card": CreditCard, server: Server,
 };
 
 const remoteToLocal: Record<string, FeatureStatus> = {
@@ -18,6 +18,16 @@ const remoteToLocal: Record<string, FeatureStatus> = {
   disabled: "setup_required",
   coming_soon: "coming_soon",
 };
+
+// API integration keys -> card keys used on this page.
+const remoteKeyToCard: Record<string, string> = {
+  leadCapture: "leads",
+  bookingRequests: "booking",
+  emailNotifications: "emailNotifications",
+  adminDashboard: "crm-admin",
+  crm: "crm-admin",
+};
+
 
 /** Plugin-style status board. When the API is reachable it reports live statuses. */
 export function ConnectedTools() {
@@ -31,7 +41,7 @@ export function ConnectedTools() {
     fetchIntegrationStatus().then((res) => {
       if (cancelled || !res.ok) return;
       const next: Record<string, FeatureStatus> = {};
-      for (const item of res.data.items) next[item.key] = remoteToLocal[item.status] ?? "setup_required";
+      for (const item of res.data.items) next[remoteKeyToCard[item.key] ?? item.key] = remoteToLocal[item.status] ?? "setup_required";
       setOverrides(next);
       setLive(true);
     });
