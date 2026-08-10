@@ -13,6 +13,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ListYourSpaceRouteImport } from './routes/list-your-space'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -34,6 +35,7 @@ import { Route as FrContactRouteImport } from './routes/fr.contact'
 import { Route as FrConnexionRouteImport } from './routes/fr.connexion'
 import { Route as FrConfidentialiteRouteImport } from './routes/fr.confidentialite'
 import { Route as FrConditionsRouteImport } from './routes/fr.conditions'
+import { Route as FrAjouterUnEspaceRouteImport } from './routes/fr.ajouter-un-espace'
 import { Route as FrAccessibiliteRouteImport } from './routes/fr.accessibilite'
 import { Route as FrAProposRouteImport } from './routes/fr.a-propos'
 import { Route as EventSpaceMontrealQcRouteImport } from './routes/event-space.montreal-qc'
@@ -74,6 +76,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListYourSpaceRoute = ListYourSpaceRouteImport.update({
+  id: '/list-your-space',
+  path: '/list-your-space',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -181,6 +188,11 @@ const FrConfidentialiteRoute = FrConfidentialiteRouteImport.update({
 const FrConditionsRoute = FrConditionsRouteImport.update({
   id: '/fr/conditions',
   path: '/fr/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrAjouterUnEspaceRoute = FrAjouterUnEspaceRouteImport.update({
+  id: '/fr/ajouter-un-espace',
+  path: '/fr/ajouter-un-espace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FrAccessibiliteRoute = FrAccessibiliteRouteImport.update({
@@ -305,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/list-your-space': typeof ListYourSpaceRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
@@ -317,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -352,6 +366,7 @@ export interface FileRoutesByTo {
   '/accessibility': typeof AccessibilityRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/list-your-space': typeof ListYourSpaceRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
@@ -364,6 +379,7 @@ export interface FileRoutesByTo {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -401,6 +417,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/list-your-space': typeof ListYourSpaceRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
@@ -413,6 +430,7 @@ export interface FileRoutesById {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -451,6 +469,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/contact'
     | '/dashboard'
+    | '/list-your-space'
     | '/login'
     | '/privacy'
     | '/signup'
@@ -463,6 +482,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -498,6 +518,7 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/contact'
     | '/dashboard'
+    | '/list-your-space'
     | '/login'
     | '/privacy'
     | '/signup'
@@ -510,6 +531,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -546,6 +568,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/contact'
     | '/dashboard'
+    | '/list-your-space'
     | '/login'
     | '/privacy'
     | '/signup'
@@ -558,6 +581,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -595,6 +619,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
+  ListYourSpaceRoute: typeof ListYourSpaceRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   SignupRoute: typeof SignupRoute
@@ -606,6 +631,7 @@ export interface RootRouteChildren {
   EventSpaceMontrealQcRoute: typeof EventSpaceMontrealQcRoute
   FrAProposRoute: typeof FrAProposRoute
   FrAccessibiliteRoute: typeof FrAccessibiliteRoute
+  FrAjouterUnEspaceRoute: typeof FrAjouterUnEspaceRoute
   FrConditionsRoute: typeof FrConditionsRoute
   FrConfidentialiteRoute: typeof FrConfidentialiteRoute
   FrConnexionRoute: typeof FrConnexionRoute
@@ -663,6 +689,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list-your-space': {
+      id: '/list-your-space'
+      path: '/list-your-space'
+      fullPath: '/list-your-space'
+      preLoaderRoute: typeof ListYourSpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -810,6 +843,13 @@ declare module '@tanstack/react-router' {
       path: '/fr/conditions'
       fullPath: '/fr/conditions'
       preLoaderRoute: typeof FrConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr/ajouter-un-espace': {
+      id: '/fr/ajouter-un-espace'
+      path: '/fr/ajouter-un-espace'
+      fullPath: '/fr/ajouter-un-espace'
+      preLoaderRoute: typeof FrAjouterUnEspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fr/accessibilite': {
@@ -981,6 +1021,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
+  ListYourSpaceRoute: ListYourSpaceRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   SignupRoute: SignupRoute,
@@ -992,6 +1033,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventSpaceMontrealQcRoute: EventSpaceMontrealQcRoute,
   FrAProposRoute: FrAProposRoute,
   FrAccessibiliteRoute: FrAccessibiliteRoute,
+  FrAjouterUnEspaceRoute: FrAjouterUnEspaceRoute,
   FrConditionsRoute: FrConditionsRoute,
   FrConfidentialiteRoute: FrConfidentialiteRoute,
   FrConnexionRoute: FrConnexionRoute,

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Header } from "@/components/site/Header";
-import { AIHero } from "@/components/site/AIHero";
+import { PremiumHeader } from "@/components/home/PremiumHeader";
+import { MarketplaceHero } from "@/components/home/MarketplaceHero";
 import { HowMatchingWorks } from "@/components/site/HowMatchingWorks";
 import { PlatformFeatures } from "@/components/site/PlatformFeatures";
 import { ConnectedTools } from "@/components/site/ConnectedTools";
@@ -24,9 +24,9 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
+      <PremiumHeader />
       <main>
-        <AIHero />
+        <MarketplaceHero />
         <HowMatchingWorks />
         <PlatformFeatures />
         <ConnectedTools />

@@ -119,6 +119,8 @@ export default defineConfig({
       { path: "/fr/emplacements/centre-ville-montreal", prerender: { enabled: true } },
       { path: "/fr/emplacements/vieux-montreal", prerender: { enabled: true } },
       { path: "/fr/emplacements/place-ville-marie", prerender: { enabled: true } },
+      { path: "/list-your-space", prerender: { enabled: true } },
+      { path: "/fr/ajouter-un-espace", prerender: { enabled: true } },
       // Static (EN)
       { path: "/about", prerender: { enabled: true } },
       { path: "/contact", prerender: { enabled: true } },
