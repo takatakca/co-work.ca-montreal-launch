@@ -107,4 +107,6 @@
   <url><loc>https://co-work.ca/fr/conditions</loc><priority>0.3</priority></url>
   <url><loc>https://co-work.ca/accessibility</loc><priority>0.3</priority></url>
   <url><loc>https://co-work.ca/fr/accessibilite</loc><priority>0.3</priority></url>
+  <url><loc>https://co-work.ca/list-your-space</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://co-work.ca/fr/ajouter-un-espace</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
