@@ -35,6 +35,7 @@ import { Route as FrContactRouteImport } from './routes/fr.contact'
 import { Route as FrConnexionRouteImport } from './routes/fr.connexion'
 import { Route as FrConfidentialiteRouteImport } from './routes/fr.confidentialite'
 import { Route as FrConditionsRouteImport } from './routes/fr.conditions'
+import { Route as FrAjouterUnEspaceRouteImport } from './routes/fr.ajouter-un-espace'
 import { Route as FrAccessibiliteRouteImport } from './routes/fr.accessibilite'
 import { Route as FrAProposRouteImport } from './routes/fr.a-propos'
 import { Route as EventSpaceMontrealQcRouteImport } from './routes/event-space.montreal-qc'
@@ -189,6 +190,11 @@ const FrConditionsRoute = FrConditionsRouteImport.update({
   path: '/fr/conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FrAjouterUnEspaceRoute = FrAjouterUnEspaceRouteImport.update({
+  id: '/fr/ajouter-un-espace',
+  path: '/fr/ajouter-un-espace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FrAccessibiliteRoute = FrAccessibiliteRouteImport.update({
   id: '/fr/accessibilite',
   path: '/fr/accessibilite',
@@ -324,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -372,6 +379,7 @@ export interface FileRoutesByTo {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -422,6 +430,7 @@ export interface FileRoutesById {
   '/event-space/montreal-qc': typeof EventSpaceMontrealQcRoute
   '/fr/a-propos': typeof FrAProposRoute
   '/fr/accessibilite': typeof FrAccessibiliteRoute
+  '/fr/ajouter-un-espace': typeof FrAjouterUnEspaceRoute
   '/fr/conditions': typeof FrConditionsRoute
   '/fr/confidentialite': typeof FrConfidentialiteRoute
   '/fr/connexion': typeof FrConnexionRoute
@@ -473,6 +482,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -570,6 +581,7 @@ export interface FileRouteTypes {
     | '/event-space/montreal-qc'
     | '/fr/a-propos'
     | '/fr/accessibilite'
+    | '/fr/ajouter-un-espace'
     | '/fr/conditions'
     | '/fr/confidentialite'
     | '/fr/connexion'
@@ -619,6 +631,7 @@ export interface RootRouteChildren {
   EventSpaceMontrealQcRoute: typeof EventSpaceMontrealQcRoute
   FrAProposRoute: typeof FrAProposRoute
   FrAccessibiliteRoute: typeof FrAccessibiliteRoute
+  FrAjouterUnEspaceRoute: typeof FrAjouterUnEspaceRoute
   FrConditionsRoute: typeof FrConditionsRoute
   FrConfidentialiteRoute: typeof FrConfidentialiteRoute
   FrConnexionRoute: typeof FrConnexionRoute
@@ -832,6 +845,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fr/ajouter-un-espace': {
+      id: '/fr/ajouter-un-espace'
+      path: '/fr/ajouter-un-espace'
+      fullPath: '/fr/ajouter-un-espace'
+      preLoaderRoute: typeof FrAjouterUnEspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fr/accessibilite': {
       id: '/fr/accessibilite'
       path: '/fr/accessibilite'
@@ -1013,6 +1033,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventSpaceMontrealQcRoute: EventSpaceMontrealQcRoute,
   FrAProposRoute: FrAProposRoute,
   FrAccessibiliteRoute: FrAccessibiliteRoute,
+  FrAjouterUnEspaceRoute: FrAjouterUnEspaceRoute,
   FrConditionsRoute: FrConditionsRoute,
   FrConfidentialiteRoute: FrConfidentialiteRoute,
   FrConnexionRoute: FrConnexionRoute,
