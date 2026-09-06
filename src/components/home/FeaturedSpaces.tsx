@@ -6,7 +6,7 @@ import { useT } from "@/i18n/LanguageProvider";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
 import { locations, locationBadgeLabels } from "@/data/locations";
 import { products } from "@/data/products";
-import { amenityLabels } from "@/data/amenities";
+import { amenityLabel } from "@/data/amenities";
 import { trackEvent } from "@/lib/analytics";
 
 /** Premium featured Montreal listings. Request-based only — no confirmed availability. */
@@ -98,7 +98,7 @@ export function FeaturedSpaces() {
                     {loc.amenities.slice(0, 3).map((a) => (
                       <li key={a} className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Check className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                        {amenityLabels[a][lang]}
+                        {amenityLabel(a, lang)}
                       </li>
                     ))}
                   </ul>
