@@ -18,7 +18,7 @@ export function FeaturedSpaces() {
   const toggle = (list: string[], set: (v: string[]) => void, slug: string) =>
     set(list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
 
-  const typeName = (slug: string) => products.find((p) => p.slug === slug)?.name[lang] ?? slug;
+  const typeName = (slug: string) => products.find((p) => p.id === slug)?.name[lang] ?? slug;
 
   return (
     <section id="featured" className="border-b border-border bg-surface/60 py-16 sm:py-24">
