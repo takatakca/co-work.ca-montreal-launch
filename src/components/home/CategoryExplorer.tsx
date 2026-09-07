@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
 import { categories, categoryStatusClass, categoryStatusLabel, roadmapCategories } from "@/data/categories";
-import { products } from "@/data/products";
+import { products } from "@/data/site-pages";
 import { operatorPath } from "@/data/marketplace-routes";
 
 export function CategoryExplorer() {
