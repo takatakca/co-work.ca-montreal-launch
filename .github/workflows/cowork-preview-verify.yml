@@ -24,6 +24,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Verify same-origin auth redirects
+        run: node --experimental-strip-types scripts/verify-auth-redirects.mjs
       - run: npm run build
       - run: npm run verify:static
       - name: Check production static image build
