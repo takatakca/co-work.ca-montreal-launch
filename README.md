@@ -117,7 +117,7 @@ dist/
 ```ts
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
-  notificationEmail: "hello@co-work.ca",
+  notificationEmail: "", // no public mailbox: contact goes through form
   leadFormMode: "demo",      // "demo" | "external"
   leadFormEndpoint: "",      // e.g. "https://formspree.io/f/abc123"
 };
