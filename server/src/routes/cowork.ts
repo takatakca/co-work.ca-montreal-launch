@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
-import { requireUser } from '../lib/auth.js';
+import { requireCoworkIdentity } from '../lib/cowork-auth.js';
 import { ApiError } from '../lib/errors.js';
 import { env, allowedOrigins } from '../lib/env.js';
 import { coworkConfig, coworkDb, requireCoworkConfig } from '../lib/cowork-db.js';
@@ -58,7 +58,7 @@ async function inTenant<T>(callback: (tx: DbTx, tenantId: string) => Promise<T>)
 
 async function requireCoworkStaff(request: FastifyRequest) {
   requireCoworkConfig();
-  const identity = await requireUser(request); // verified against chosen TAKATAK V1 Auth
+  const identity = await requireCoworkIdentity(request); // validated by exact TAKATAK V1 Auth API
   const access = await inTenant((tx, tenantId) => tx.$queryRaw<Array<{ role: string }>>`
     SELECT role FROM cowork.staff_memberships
     WHERE tenant_id = ${tenantId}::uuid AND user_id = ${identity.id}::uuid LIMIT 1
