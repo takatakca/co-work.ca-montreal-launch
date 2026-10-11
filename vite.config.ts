@@ -74,7 +74,10 @@ function staticHostingPostBuildPlugin() {
   };
 }
 
+// Static CO-WORK deployment: disable Nitro's standalone Cloudflare/Node output.
+// The TanStack Start Vite prerenderer must build dist/server/server.js and dist/client HTML.
 export default defineConfig({
+  nitro: false,
   vite: {
     plugins: [staticHostingPostBuildPlugin()],
   },
