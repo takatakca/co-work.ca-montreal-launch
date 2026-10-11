@@ -8,7 +8,6 @@ import { LocationCards } from "@/components/site/LocationCards";
 import { LeadForm } from "@/components/site/LeadForm";
 import { Amenities } from "@/components/site/Amenities";
 import { WorkspaceProducts } from "@/components/site/WorkspaceProducts";
-import { Testimonials } from "@/components/site/Testimonials";
 import { FAQ } from "@/components/site/FAQ";
 import { Footer } from "@/components/site/Footer";
 
@@ -31,7 +30,6 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
         <LocationCards />
         <WorkspaceProducts />
         <Amenities />
-        <Testimonials />
         <FAQ />
         <LeadForm />
       </main>
