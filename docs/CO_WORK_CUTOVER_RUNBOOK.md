@@ -59,6 +59,15 @@ For each archive record private asset name, timestamp, byte size, SHA-256, encry
 
 ## Gate D — DNS and mail inventory, rollback
 
+### Email Accounts evidence and application recipient check (2026-10-11)
+
+- Owner cPanel screenshot shows **10 ordinary mailboxes plus one system account**, with **no address at `@co-work.ca`**. This is *not* proof that no incoming email is being forwarded or caught by cPanel's default address, nor that an external provider has no mailboxes.
+- cPanel Email Routing screenshot previously showed **Automatically Detect Configuration: Local**. Leave it unchanged until the authoritative mail route is decided.
+- **Next read-only checks:** cPanel → **Forwarders** (address and domain forwarders for `co-work.ca`) and cPanel → **Default Address** (select `co-work.ca`, identify catch-all policy). Do not change these settings while investigating.
+- `src/config/site.ts` sets public `notificationEmail: "hello@co-work.ca"`. `server/src/lib/notify.ts` also falls back to `hello@co-work.ca` as an admin recipient, and may record `setup_required` without sending if Resend is unconfigured. Its API is separately undeployed; do **not** assume front-end contact or booking notifications are functional.
+- Before launch, owner must confirm an actual tested contact inbox or forwarder and the authorized receiving user, or choose a verified alternate address; test inquiries end to end and do not advertise an unreachable inbox.
+- If no `@co-work.ca` mail service or aliases are needed, **do not create a new MX target automatically**. Instead first confirm the absence of external recipients/forwarders/catch-all and agree on the explicit mail policy. If mail is required, set up provider, independent MX routing, SPF/DKIM/DMARC and send/receive tests *before* web cutover.
+
 ### D1. **CRITICAL LIVE DNS FINDING — email depends on the apex**
 
 A read-only GitHub Actions audit on **2026-10-11 12:40 UTC** confirmed:
