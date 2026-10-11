@@ -4,6 +4,21 @@ Status: **PREPARATION ONLY — no production deployment or DNS change verified**
 
 This is domain **01** of the GROUPE TAKATAK one-domain-at-a-time migration. Preserve the current working site and its data. Continue from the latest approved main branch; review AGENTS.md and WORKLOG.md first.
 
+## October 11, 2026 — Operator verification request after SSH-key repair
+
+GitHub source, static Vite build, route export verification and Docker build have passed on the migration branch. Additional automated **running-container smoke checks** are being added to CI. An operator has reported that Coolify is now running the CO-WORK deployment, but **container readiness and the preview's public response have not yet been independently confirmed**.
+
+**Action required from authorized Coolify operator** (share nonsecret status only):
+
+1. On `CO-WORK → production → co-work-web-production`, capture the final deployment status (`Running`, `Healthy` or failure), image/commit when visible, and the tail of **Deployment Logs** with credentials redacted.
+2. Open the **temporary Coolify preview URL** before touching `co-work.ca`; validate homepage, a French route, direct navigation, assets, `/robots.txt`, `/sitemap.xml`, and `/healthz`. Record exact HTTP status codes and a screenshot for the review.
+3. The original preview generated a plain HTTP address under `sslip.io`; do not enter passwords, real credentials, payment information or live sessions into a non-HTTPS preview. Configure TLS and optional access restriction in Coolify first. Proxy-level authentication can protect review routes while allowing internal container health checks.
+4. Inspect Coolify **Environment Variables** without displaying values: frontend compile-time public variables are `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and only if separately approved `VITE_API_BASE_URL`. Correcting build-time values requires a rebuild; do not copy Supabase service-role or other private keys into `VITE_*` variables.
+5. Before switching the live hostname, obtain the **DNS zone, current A/AAAA/CNAME for root + www, MX/TXT/SPF/DKIM/DMARC records, provider name and TTL**; preserve mail and record rollback values.
+6. Keep PR #1 unmerged and the public DNS unchanged until the final preview acceptance is signed off. The existing `main` branch is distinct from the migration branch.
+
+**Owner's next checkpoint:** report Coolify application status and the exact working preview URL (or error log if it did not reach Running). Do not make a DNS change or delete another CO-WORK resource before that checkpoint.
+
 ## Observed code state (GitHub)
 
 - Domain: `co-work.ca` (repository's canonical site URL).
