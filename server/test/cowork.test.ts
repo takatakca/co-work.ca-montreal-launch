@@ -45,6 +45,17 @@ test('unconfigured CO-WORK API fails closed without touching other products', as
 
     const noAdmin = await app.inject({ method: 'GET', url: '/api/v1/cowork/admin/leads' });
     assert.equal(noAdmin.statusCode, 503);
+    // Forged forwarded IPs must not defeat the per-route abuse limit when
+    // an explicit Coolify proxy allowlist has not been configured.
+    const spamStatuses: number[] = [];
+    for (let i = 0; i < 10; i++) {
+      const response = await app.inject({
+        method: 'POST', url: '/api/v1/cowork/leads',
+        headers: { 'x-forwarded-for': `198.51.100.${i + 1}` }, payload: body,
+      });
+      spamStatuses.push(response.statusCode);
+    }
+    assert.ok(spamStatuses.includes(429), `Expected rate limit despite spoofed forwarded IPs: ${spamStatuses}`);
   } finally {
     await app.close();
   }
