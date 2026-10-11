@@ -40,6 +40,7 @@ This does NOT establish production auth, tenant registration, Cloudflare/DNS, cu
 | Variable | Required purpose |
 |---|---|
 | `COWORK_DATABASE_URL` | New restricted `cowork_app_...` PostgreSQL login; never service role |
+| `COWORK_API_ONLY` | Set `true` in dedicated tenant API service to disable legacy Prisma/customer endpoints |
 | `COWORK_TENANT_ID` | Approved real tenant UUID from `cowork.tenants` |
 | `COWORK_AUTH_PROJECT_REF` | Exact ref for **TAKATAK User Official Dashboard V1** |
 | `SUPABASE_URL` | HTTPS URL of that exact Auth project |
