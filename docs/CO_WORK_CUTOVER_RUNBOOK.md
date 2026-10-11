@@ -57,6 +57,16 @@ For each archive record private asset name, timestamp, byte size, SHA-256, encry
 - New business type in SEO / canonical tags and sitemap; avoid pretense that old restaurant amenities/offers remain active.
 - Do not take real money or accept bookings for unsupported physical inventory.
 
+## Owner no-email decision (2026-10-11)
+
+**There is no requirement to activate an email mailbox, forwarder, or catch-all for CO-WORK.** Owner explicitly declined email contact. An earlier recommendation to provision `hello@co-work.ca` has been superseded and must not be executed.
+
+- Public web pages (Contact, Privacy, Accessibility) should route inquiries to the website form without claiming a working mailbox. Online forms, including privacy-rights requests and accessibility reports, are **NOT YET VERIFIED** and remain mandatory go-live checks.
+- The API notification fallback previously pointed to nonexistent `hello@co-work.ca`; this was removed in the migration branch. A separate server feature may support optional notifications later; it is not a dependency for the static website.
+- If the domain will accept **no inbound email**, approve a no-mail MX strategy: RFC 7505 null MX (`MX 0 .`) is a conventional way to say mail should not be delivered. Confirm no legitimate inboxes, forwarders, Supabase/auth or outbound email use the domain, and confirm the authoritative DNS provider supports a null MX. Do **not** make this DNS change until the mail inventory and release authorization are complete.
+- A regular MX pointed to the old apex A must **not** be left to follow the new web-server A address. Existing `mail.co-work.ca CNAME co-work.ca` must also be reviewed to avoid accidental mail client connections to the new webserver. Preserve FTP/cPanel/calendar/other domains.
+- Validate legal and privacy contacts accessible through the online system; do not declare forms functional based solely on a successful build.
+
 ## Gate D — DNS and mail inventory, rollback
 
 ### CPanel Default Address verified (2026-10-11)
