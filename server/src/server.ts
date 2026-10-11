@@ -7,6 +7,7 @@ import { sendError } from './lib/errors.js';
 import { publicRoutes } from './routes/public.js';
 import { adminRoutes } from './routes/admin.js';
 import { memberRoutes } from './routes/me.js';
+import { coworkRoutes } from './routes/cowork.js';
 
 const VERSION = '0.1.0';
 
@@ -19,7 +20,7 @@ export async function buildServer() {
       cb(null, allowedOrigins().includes(origin));
     },
     methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
     credentials: false,
   });
 
@@ -45,6 +46,7 @@ export async function buildServer() {
   await app.register(publicRoutes);
   await app.register(adminRoutes);
   await app.register(memberRoutes);
+  await app.register(coworkRoutes);
 
   return app;
 }
