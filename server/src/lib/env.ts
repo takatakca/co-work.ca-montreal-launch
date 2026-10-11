@@ -7,6 +7,8 @@ export const env = {
   coworkDatabaseUrl: process.env['COWORK_DATABASE_URL'] ?? '',
   coworkTenantId: process.env['COWORK_TENANT_ID'] ?? '',
   coworkAuthProjectRef: process.env['COWORK_AUTH_PROJECT_REF'] ?? '',
+  // When true, expose ONLY isolated CO-WORK tenant API routes.
+  coworkApiOnly: process.env['COWORK_API_ONLY'] === 'true',
   supabaseUrl: process.env['SUPABASE_URL'] ?? '',
   supabaseAnonKey: process.env['SUPABASE_ANON_KEY'] ?? '',
   supabaseJwt: process.env['SUPABASE_JWT_SECRET_OR_JWKS_URL'] ?? '',
