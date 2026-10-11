@@ -131,3 +131,23 @@ jobs:
         run: npx tsx --test test/cowork.test.ts
       - name: Build independent Fastify API
         run: npm run build
+      - name: Build isolated tenant-only API Docker image
+        working-directory: .
+        run: docker build --file Dockerfile.cowork-api --tag cowork-api:ci .
+      - name: Smoke test API container without secrets or database
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-api-ci -p 127.0.0.1:18787:8787 cowork-api:ci
+          trap 'docker logs --tail 50 cowork-api-ci || true; docker rm -f cowork-api-ci || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:18787/healthz > /tmp/cowork-api-healthz.json 2>/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18787/healthz | grep -q '"ready":false'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18787/api/leads)" = "404"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' -d '{"firstName":"Test","lastName":"User","email":"test@example.invalid","consent":true}' \
+            http://127.0.0.1:18787/api/v1/cowork/leads)" = "503"
+          echo "Isolated API image is live, old routes are absent, and writes fail closed."
