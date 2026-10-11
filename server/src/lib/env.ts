@@ -3,6 +3,10 @@ export const env = {
   nodeEnv: process.env['NODE_ENV'] ?? 'development',
   port: Number(process.env['PORT'] ?? 8787),
   databaseUrl: process.env['DATABASE_URL'] ?? '',
+  // Opt-in, server-only, dedicated limited-privilege TAKATAK V1 CO-WORK role.
+  coworkDatabaseUrl: process.env['COWORK_DATABASE_URL'] ?? '',
+  coworkTenantId: process.env['COWORK_TENANT_ID'] ?? '',
+  coworkAuthProjectRef: process.env['COWORK_AUTH_PROJECT_REF'] ?? '',
   supabaseUrl: process.env['SUPABASE_URL'] ?? '',
   supabaseAnonKey: process.env['SUPABASE_ANON_KEY'] ?? '',
   supabaseJwt: process.env['SUPABASE_JWT_SECRET_OR_JWKS_URL'] ?? '',
