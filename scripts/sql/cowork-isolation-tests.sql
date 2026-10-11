@@ -1,0 +1,89 @@
+-- Verify new CO-WORK schema in a throwaway PostgreSQL database.
+-- This test MUST NOT be used with any actual TAKATAK Supabase project.
+insert into auth.users(id) values
+  ('11111111-1111-4111-8111-111111111111'),
+  ('22222222-2222-4222-8222-222222222222'),
+  ('33333333-3333-4333-8333-333333333333');
+insert into public.clients(id) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+insert into cowork.tenants(id,slug,master_client_id,display_name) values
+  ('aaaaaaaa-0000-4000-8000-000000000001','co-work','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','CO-WORK Test A'),
+  ('bbbbbbbb-0000-4000-8000-000000000002','other-tenant','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Other Test Tenant');
+insert into cowork.staff_memberships(tenant_id,user_id,role) values
+  ('aaaaaaaa-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','admin'),
+  ('bbbbbbbb-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','staff');
+insert into cowork.workspace_leads(id,tenant_id,first_name,last_name,email) values
+  ('aaaaaaaa-0000-4000-8000-000000000011','aaaaaaaa-0000-4000-8000-000000000001','Synthetic','A','a@example.invalid'),
+  ('bbbbbbbb-0000-4000-8000-000000000022','bbbbbbbb-0000-4000-8000-000000000002','Synthetic','B','b@example.invalid');
+
+-- Anonymous clients do not have direct access to customer data.
+do $$
+begin
+  if has_schema_privilege('anon','cowork','USAGE') then
+    raise exception 'anonymous role has access to cowork schema';
+  end if;
+  if has_table_privilege('anon','cowork.workspace_leads','SELECT') or
+     has_table_privilege('anon','cowork.workspace_leads','INSERT') then
+    raise exception 'anonymous direct lead table access is forbidden';
+  end if;
+  if has_table_privilege('authenticated','cowork.workspace_leads','INSERT') or
+     has_table_privilege('authenticated','cowork.staff_memberships','UPDATE') then
+    raise exception 'browser is not allowed to write leads/roles directly';
+  end if;
+  if has_column_privilege('authenticated','cowork.workspace_leads','email','UPDATE') then
+    raise exception 'browser could rewrite customer email';
+  end if;
+  if not has_column_privilege('authenticated','cowork.workspace_leads','status','UPDATE') then
+    raise exception 'authorized staff must have status update grant';
+  end if;
+end
+$$;
+
+-- Staff A sees only tenant A, not B.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$
+begin
+  if (select count(*) from cowork.workspace_leads) <> 1
+     or (select count(*) from cowork.workspace_leads where tenant_id='aaaaaaaa-0000-4000-8000-000000000001') <> 1
+     or (select count(*) from cowork.tenants) <> 1
+     or (select count(*) from cowork.staff_memberships) <> 1 then
+    raise exception 'tenant A isolation failed';
+  end if;
+end
+$$;
+update cowork.workspace_leads set status='contacted'
+where id='aaaaaaaa-0000-4000-8000-000000000011';
+rollback;
+
+-- Staff B sees only tenant B.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+do $$
+begin
+  if (select count(*) from cowork.workspace_leads) <> 1
+     or (select count(*) from cowork.workspace_leads where tenant_id='bbbbbbbb-0000-4000-8000-000000000002') <> 1 then
+    raise exception 'tenant B isolation failed';
+  end if;
+end
+$$;
+rollback;
+
+-- Authenticated without membership gets zero CO-WORK leads.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
+do $$
+begin
+  if (select count(*) from cowork.workspace_leads) <> 0
+     or (select count(*) from cowork.tenants) <> 0 then
+    raise exception 'unentitled auth user gained a CO-WORK tenant';
+  end if;
+end
+$$;
+rollback;
+
+select 'CO-WORK isolated schema / RLS fixture: PASS' as result;
