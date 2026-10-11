@@ -25,6 +25,15 @@ Owner identified **TAKATAK User Official Dashboard V1** as the Supabase project 
 - Existing `server/` Fastify API still writes into its own Prisma models and is not wired to the new `cowork` schema. The React admin still reads `public.user_roles` and `public.workspace_leads`. Simply applying the SQL does not make it functional.
 - Before deployment: verified database backup, legacy account mapping, tenant registration/entitlements, reviewed server-side ingress, RLS/role tests, authorized admin E2E. Never point the live frontend to V1 or another tenant until these tasks are done.
 
+## 2026-10-11 — Tenant API security and standalone image follow-up
+
+- Created `server/src/lib/cowork-auth.ts`: CO-WORK staff identity is verified against the **exact configured TAKATAK V1 Auth API** (`GET /auth/v1/user`), rather than merely accepting JWT claims or the older global admin email/Prisma role paths. Identity provider outages return a safe 503; invalid tokens fail 401; actual CO-WORK staff membership remains mandatory.
+- Extended disposable database Fastify HTTP tests to cover synthetic authorized staff, cross-tenant denial, unentitled identity, foreign token, Auth outage, staff status edit limited to own tenant and forged forwarded-IP rate limiting. Mocked Auth responses prove the server's verification/authorization flow, not real provider E2E.
+- `COWORK_TRUSTED_PROXY_CIDRS` is an explicit verified trusted-proxy allowlist. If absent, the dedicated API does NOT blindly trust X-Forwarded-For. The Fastify rate-limit error handler now preserves HTTP 429 rather than misleading 500.
+- Created `Dockerfile.cowork-api`: isolated Node 22 Fastify API on 8787, non-root runtime, OpenSSL for Prisma, `COWORK_API_ONLY=true`, liveness-only `/healthz`. Separate container build and unconfigured HTTP smoke checks added to CI.
+- Updated `server/.env.example` and `docs/CO_WORK_TENANT_API_ROLLOUT.md` with safe operator setup. **No server credentials, production schema, DNS changes or live Coolify API deployment** occurred.
+- **Review latest GitHub Actions run before saying the exact current commit passes.** Last staging / DNS / legacy backups / office data blockers remain unchanged.
+
 ## Completed code changes on PR #1
 
 - Fixed npm lockfile and static prerender.
