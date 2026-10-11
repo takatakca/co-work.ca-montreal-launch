@@ -23,6 +23,7 @@ Read `AGENTS.md` and `WORKLOG.md` **before touching code**. Do not restart the w
 - Removed unsupported public testimonials/review counts/ratings pending real evidence; **listed locations, pricing, photos and availability still unverified**.
 - Hardened post-auth redirect validation against absolute URLs, protocol-relative paths, backslash reinterpretation, encoded slashes and control characters; added `scripts/verify-auth-redirects.mjs` and GitHub CI gate.
 - Added visible callback errors instead of permanent loading on identity-provider exceptions.
+- Hardened OTP login/signup and Google OAuth failure handling: no permanent Sending state after exceptions, and a non-redirecting Google success only navigates after a real session check. Live provider E2E still pending.
 - Upgraded CI with `npx tsc --noEmit`. Confirm latest run conclusion; never report the running image is same as PR HEAD without checking Coolify deployment revision.
 - Audited TAKATAK `/api/v1` endpoints: existing generic-looking master endpoints are **1LV-authenticated only**; REVERS endpoint is also product-specific. No CO-WORK contract verified, therefore no master data integration activated.
 
