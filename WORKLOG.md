@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-11 | ChatGPT (CO-WORK auth UX) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Prevent indefinite login/signup loading and Google OAuth false status on provider failures, without changing auth provider | patch forms, run CI, hand off
+
 - 2026-10-11 | ChatGPT (CO-WORK integration/security) | ops/coolify-co-work-pilot-20261011 → PR #1 | done, release BLOCKED | Applied tailored ecosystem/agent-handoff docs; verified master 1LV/REVERS-only contracts; fixed open-redirect patterns and callback error handling, added 16 regression cases and TypeScript CI; README truthfulness corrected; vendor-exit issue #4 opened | verify latest CI and Coolify commit; owner provide existing CO-WORK database, verified legacy backup, HTTPS preview and office facts before cutover
 
 - 2026-10-11 | ChatGPT (infrastructure) | ops/coolify-co-work-pilot-20261011 → PR #1 | blocked: database/backup/preview approval | Fixed false newsletter, customer/operator submission success and removed unsupported testimonials/reviews; CI passed for code; created read-only Supabase RLS audit; existing CO-WORK Supabase project not accessible in connected account | owner provide authorized existing CO-WORK Supabase connection, old-site backup/restore and HTTPS preview; verify physical office info before DNS cutover
