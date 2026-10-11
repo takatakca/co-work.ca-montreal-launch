@@ -9,6 +9,7 @@ process.env.COWORK_API_ONLY = 'true';
 process.env.COWORK_AUTH_PROJECT_REF = 'pcjfahhlozsseqqevimi';
 process.env.SUPABASE_URL = 'https://pcjfahhlozsseqqevimi.supabase.co';
 process.env.COWORK_TENANT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
+process.env.SUPABASE_ANON_KEY = 'ci-public-anon-key';
 // Supplied only by CI for the local disposable database.
 assert.match(process.env.COWORK_DATABASE_URL ?? '', /cowork_app_test/);
 
@@ -63,6 +64,78 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       method: 'GET', url: '/api/v1/cowork/admin/leads',
     });
     assert.equal(unauthenticatedAdmin.statusCode, 401);
+
+    // Identity trust is explicitly anchored to TAKATAK V1's Auth API.
+    // The mocked provider below simulates verification of tokens by the
+    // actual configured Supabase project, never a caller-provided project.
+    const originalFetch = globalThis.fetch;
+    let verifiedAgainstExpectedProvider = false;
+    globalThis.fetch = async (input, init) => {
+      assert.equal(String(input), 'https://pcjfahhlozsseqqevimi.supabase.co/auth/v1/user');
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get('apikey'), 'ci-public-anon-key');
+      verifiedAgainstExpectedProvider = true;
+      switch (headers.get('authorization')) {
+        case 'Bearer synthetic-staff-A':
+          return Response.json({ id: '11111111-1111-4111-8111-111111111111' });
+        case 'Bearer synthetic-staff-B':
+          return Response.json({ id: '22222222-2222-4222-8222-222222222222' });
+        case 'Bearer synthetic-unentitled':
+          return Response.json({ id: '33333333-3333-4333-8333-333333333333' });
+        case 'Bearer synthetic-auth-outage':
+          throw new Error('Simulated identity outage');
+        default:
+          return Response.json({ msg: 'Invalid JWT' }, { status: 401 });
+      }
+    };
+    try {
+      const admin = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/admin/leads',
+        headers: { authorization: 'Bearer synthetic-staff-A' },
+      });
+      assert.equal(admin.statusCode, 200, admin.body);
+      assert.equal(verifiedAgainstExpectedProvider, true);
+      assert.ok(admin.json().items.some((lead: { email: string }) => lead.email === request.email));
+      assert.ok(admin.json().items.every((lead: { email: string }) => lead.email !== 'b@example.invalid'));
+
+      for (const deniedToken of ['synthetic-staff-B', 'synthetic-unentitled']) {
+        const forbidden = await app.inject({
+          method: 'GET', url: '/api/v1/cowork/admin/leads',
+          headers: { authorization: `Bearer ${deniedToken}` },
+        });
+        assert.equal(forbidden.statusCode, 403, forbidden.body);
+      }
+      const rejectedToken = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/admin/leads',
+        headers: { authorization: 'Bearer synthetic-foreign-project' },
+      });
+      assert.equal(rejectedToken.statusCode, 401);
+
+      const authDown = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/admin/leads',
+        headers: { authorization: 'Bearer synthetic-auth-outage' },
+      });
+      assert.equal(authDown.statusCode, 503);
+
+      const updateOwn = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/cowork/admin/leads/${saved.json().id}/status`,
+        headers: { authorization: 'Bearer synthetic-staff-A', origin: 'http://localhost:8080' },
+        payload: { status: 'contacted' },
+      });
+      assert.equal(updateOwn.statusCode, 200, updateOwn.body);
+      assert.equal(updateOwn.json().status, 'contacted');
+
+      const updateOtherTenant = await app.inject({
+        method: 'PATCH',
+        url: '/api/v1/cowork/admin/leads/bbbbbbbb-0000-4000-8000-000000000022/status',
+        headers: { authorization: 'Bearer synthetic-staff-A', origin: 'http://localhost:8080' },
+        payload: { status: 'contacted' },
+      });
+      assert.equal(updateOtherTenant.statusCode, 404);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
 
     const badOrigin = await app.inject({
       method: 'POST', url: '/api/v1/cowork/leads',
