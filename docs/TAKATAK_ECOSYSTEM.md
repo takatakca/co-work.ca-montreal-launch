@@ -20,7 +20,7 @@
 | Admin leads, roles | `src/routes/admin.leads.tsx`; `user_roles` policies | CODE PRESENT; live identity, permissions and role policy NOT verified |
 | Auth | Supabase OTP + Lovable-managed Google OAuth in current source | PARTIALLY CODED; correct existing Supabase project inaccessible in connected account; OAuth and callbacks NOT production verified |
 | Separate Fastify/Prisma API | `server/` and `server/README.md` | NOT DEPLOYED / NOT VERIFIED; never advertise as live |
-| TAKATAK master integration | Inspected `takatak-v1/src/app/api/v1` | **NOT IMPLEMENTED** for CO-WORK |
+| TAKATAK master integration | Read-only audit of existing TAKATAK User Official Dashboard V1 Supabase + `takatak-v1/src/app/api/v1` | **INTEGRATION TARGET VERIFIED; no CO-WORK schema/client mapping/API contract applied** |
 | CO-WORK Coolify container | Owner screenshot: Running | RUNNING at screenshot time; last live code revision and HTTPS preview tests NOT VERIFIED |
 | DNS/email | cPanel Zone Editor and routing screenshots | Apex MX follows web A, no CO-WORK mailbox/forwarder, default rejects unknown recipients; no-mail DNS cutover requires careful approval |
 | Legacy backup | Awaiting operator evidence | **BLOCKED** until off-server backup AND restore tested |
@@ -61,6 +61,14 @@ Do not claim anything beyond this evidence.
 Public: home/discovery → listings and factual location pages → workspace products → FAQ / about → online contact → legal/privacy/accessibility.
 Account: login/signup/callbacks (only once external provider is verified) → customer dashboard.
 Private: role-gated CO-WORK admin/leads; no unapproved TAKATAK central management menus.
+
+## Supabase location and migration gate (2026-10-11)
+
+The owner identified **TAKATAK User Official Dashboard V1** as CO-WORK's intended Supabase project. A read-only inspection confirmed the project is active and already has isolated product schemas, but there is **no CO-WORK-specific schema, workspace lead or role table, or exact CO-WORK master client/brand/domain record**. The historical CO-WORK frontend points to a *different* Supabase project, so changing its URL in Coolify without data/auth migration would break existing flows.
+
+A proposed tenant-scoped `cowork` schema lives in `docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql`. **It has not been applied to the live TAKATAK database.** GitHub CI runs it against disposable PostgreSQL and tests tenant A/B isolation, unaffiliated users, anonymous table denial and limited role permissions. This verifies the migration contract only, not production authentication.
+
+The existing CO-WORK Fastify Prisma API and browser Supabase queries are *not yet connected* to the new schema. Complete issue #5 before enabling forms and admin functions; do not use the existing 1LV-only master API key or REVERS-specific event endpoint. A dedicated rate-limited server-side submission interface and explicit CO-WORK entitlements are required.
 
 ## Master API integration matrix (observed, not projected)
 
