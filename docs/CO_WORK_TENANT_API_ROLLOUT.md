@@ -51,6 +51,19 @@ This does NOT establish production auth, tenant registration, Cloudflare/DNS, cu
 
 The new API refuses CO-WORK lead writes if its project/tenant/limited-login checks are missing. Do not print connection values into GitHub logs. Protect API behind HTTPS and configured rate limits; log no customer PII.
 
+## Standalone Coolify API image (CI build only; no production deploy yet)
+
+- Repository `takatakca/co-work.ca-montreal-launch`, branch `ops/coolify-co-work-pilot-20261011`.
+- Independent Dockerfile `/Dockerfile.cowork-api`, build context/base directory `/`, internal port `8787`.
+- Create a **separate Coolify API application** when authorized. Never replace the existing `co-work-web-production` static resource with this Fastify container.
+- The image sets `COWORK_API_ONLY=true`; the legacy `/api/leads`, `/api/admin/*` and other Prisma endpoints are not registered.
+- `GET /healthz` is **process liveness only**. Its payload explicitly says `ready:false`. `GET /api/v1/cowork/status` reports configuration but **does not claim production readiness** or test authentication. Don't treat a successful HTTP 200 as proof customer submissions work.
+- Docker build includes OpenSSL/CA support for Prisma's PostgreSQL engine and runs unprivileged as Node's built-in `node` user. CI builds/runs this image without secrets and ensures unconfigured lead POSTs return HTTP 503.
+- For dedicated API `COWORK_TRUSTED_PROXY_CIDRS`, use verified narrow Coolify reverse-proxy addresses/CIDRs only. Leave it blank until the proxy IP/network is established. **Never** use `0.0.0.0/0` or trust unrestricted `X-Forwarded-For`, which can bypass public form rate limits.
+- The staff bearer is verified directly against the **exact configured TAKATAK V1 Supabase Auth `/auth/v1/user` service** and then checked against CO-WORK's tenant-specific `cowork.staff_memberships`. Identity-service outages fail closed; legacy global admin email allowlists are not used.
+- Do not configure real DB credentials, provider tokens or test customer information over an HTTP-only `sslip.io` preview. Secure TLS, Auth redirect allowlists and restricted SQL first.
+- Only after all isolation, provider, backup, legal inventory and application E2E checks pass should the operator set the public `VITE_API_BASE_URL`, `VITE_COWORK_LEADS_API_ENABLED=true` and approved TAKATAK Auth build-time publishable values for a **controlled preview deployment**. Production DNS remains an independent later approval.
+
 ## Frontend deployment — opt-in after actual Auth/DB/API verification
 
 Only after authorized end-to-end testing set **build-time**:
