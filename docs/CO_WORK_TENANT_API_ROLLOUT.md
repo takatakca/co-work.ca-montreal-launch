@@ -1,0 +1,77 @@
+# CO-WORK.CA — Existing TAKATAK V1 tenant integration rollout
+**Status (2026-10-11): code prepared; production Supabase schema NOT APPLIED; actual Coolify API NOT DEPLOYED.**
+
+## Evidence and backup checkpoint
+
+Owner supplied a screenshot of **TAKATAK User Official Dashboard V1 → main PRODUCTION → Database → Backups → Scheduled backups**. The visible PHYSICAL backups run daily; latest shown **2026-10-11 02:30:45 UTC**, with preceding snapshots October 10–4.
+
+The Supabase console expressly warns that backups **exclude Storage API objects** (only Storage metadata is present). No restoration or point-in-time test has been performed. The original MochaHost CO-WORK restaurant site must be separately backed up and restore-tested; it is **not** part of the Supabase screenshot.
+
+**Stop before production DDL or DNS changes:** confirm usable protected database recovery, Storage object copy where necessary, legacy app/web recovery and an authorized migration window. Never click Restore on `main` to "test" it.
+
+## What is actually built
+
+- `docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql`: dedicated `cowork` schema, tenant mapping to existing `public.clients`, staff memberships referencing central `auth.users`, leads and request idempotency, RLS. **Proposal only; no live mutation.**
+- `server/src/lib/cowork-db.ts`: separate restricted DB client, fails closed unless all required settings are present.
+- `server/src/routes/cowork.ts`: `POST /api/v1/cowork/leads`, `GET /api/v1/cowork/admin/leads`, `PATCH /api/v1/cowork/admin/leads/:id/status`, status endpoint. Anonymous requests are validated/rate-limited. Staff actions require an Auth token verified against the configured project and explicit `cowork.staff_memberships`. Every DB operation sets transaction-local tenant context.
+- The existing CO-WORK forms and admin UI use these routes **only** with explicit build-time opt-in `VITE_COWORK_LEADS_API_ENABLED=true`. Without it, current historical paths are preserved.
+- GitHub CI: frontend+Docker smoke, Fastify typecheck/build/fail-closed HTTP tests, and disposable PostgreSQL migration + tenant A/B isolation tests.
+
+This does NOT establish production auth, tenant registration, Cloudflare/DNS, customer data, or Coolify deployment.
+
+## Operator prerequisite: owner-approved tenant registration
+
+1. Verify the exact lawful CO-WORK business entity and registered client in the TAKATAK control plane. **No exact CO-WORK `clients` or `business_brands` entry was found** in the read-only inspection. Do not reuse a similarly named unrelated client or invent a `master_client_id`.
+2. Approve or provision one canonical TAKATAK `public.clients.id` and CO-WORK tenant mapping through the authorized master app workflow, not a browser signup.
+3. Approve exact staff membership user IDs. Signing into TAKATAK is *not* equivalent to entitlement for CO-WORK.
+4. Identify old CO-WORK Supabase Auth and lead source, currently referenced by historical `VITE_SUPABASE_URL`; do not reset or abandon its users until an identity/data mapping has been validated.
+
+## After database backup and DDL approval — migration process
+
+1. Review the proposed SQL with a Postgres security reviewer, including role creation, RLS and tenant id settings.
+2. CI already runs the migration in a disposable PostgreSQL database, **not production**. Validate against a compatible isolated recovery environment before shared `main`.
+3. During an approved change window, apply the reviewed migration to TAKATAK V1, record migration/checksum in release log, and validate the final schema/RLS metadata.
+4. Provision a dedicated, least-privilege login named `cowork_app_...` and grant it membership in NOLOGIN `cowork_api`; **do not use** the default `postgres`, `service_role`, Supabase admin or the TAKATAK master application connection as the API's database credential. Install its password only in Coolify's secret manager. Confirm the login cannot read `public.clients`, `auth.users`, unrelated product schemas, or other tenants.
+5. Insert the real, approved `cowork.tenants` mapping and separately authorize only actual CO-WORK staff in `cowork.staff_memberships`. Keep `auth.users` and master identity authoritative.
+6. Test anonymous clients cannot access `cowork` tables directly and authenticated users without membership see no CO-WORK leads.
+
+## Coolify API environment — server only, after migration
+
+| Variable | Required purpose |
+|---|---|
+| `COWORK_DATABASE_URL` | New restricted `cowork_app_...` PostgreSQL login; never service role |
+| `COWORK_TENANT_ID` | Approved real tenant UUID from `cowork.tenants` |
+| `COWORK_AUTH_PROJECT_REF` | Exact ref for **TAKATAK User Official Dashboard V1** |
+| `SUPABASE_URL` | HTTPS URL of that exact Auth project |
+| `SUPABASE_ANON_KEY` | Public Auth client key to verify legacy JWT using provider API fallback |
+| `FRONTEND_URL` | Verified HTTPS CO-WORK site or HTTPS preview |
+| `EXTRA_ALLOWED_ORIGINS` | Explicit additional HTTPS preview origins, only as necessary |
+| `DATABASE_URL` | Existing legacy Prisma DB setting; do not repoint to the shared TAKATAK master automatically |
+
+The new API refuses CO-WORK lead writes if its project/tenant/limited-login checks are missing. Do not print connection values into GitHub logs. Protect API behind HTTPS and configured rate limits; log no customer PII.
+
+## Frontend deployment — opt-in after actual Auth/DB/API verification
+
+Only after authorized end-to-end testing set **build-time**:
+- `VITE_API_BASE_URL=https://<approved CO-WORK API host>`
+- `VITE_COWORK_LEADS_API_ENABLED=true`
+- `VITE_SUPABASE_URL=https://<verified Auth project>.supabase.co` and only its public publishable key, **after** old account migration or identity broker readiness.
+
+The public form sends `requestKind`, consent and stable `X-Request-Id` for retries. An API failure **never silently falls back** into the unrelated legacy Supabase database. The admin view uses server-verified tenant membership and a Bearer Auth token when opted in. No CO-WORK domain mailbox or forwarder is required.
+
+## Mandatory E2E acceptance before web cutover
+
+- [ ] Health/status is honest; unconfigured tenant API returns HTTP 503 for submissions.
+- [ ] Correct client/tenant and dedicated DB login exist and have verified minimum grants.
+- [ ] Test workspace lead and operator lead each persist once (idempotent retry returns same result).
+- [ ] Test staff with correct CO-WORK membership can list/update only their tenant's leads.
+- [ ] Test signed-in TAKATAK user without entitlement gets 403, other tenant cannot read/write CO-WORK data, anonymous direct table access blocked.
+- [ ] Test browser signup/login/Google, OTP callback and session expiration with approved identity source.
+- [ ] Test privacy/accessibility online requests and operational review workflow, without nonexistent CO-WORK mailbox.
+- [ ] Confirm genuine locations/prices, terms and inventory; don't accept paid or guaranteed bookings before verified fulfillment.
+- [ ] Verify production HTTPS, mobile/desktop flows, logs, backups and separately tested restore, DNS no-mail records and rollback.
+- [ ] Owner approves exact production deployment, DNS change and legacy-site retention.
+
+**Rollback:** disable `VITE_COWORK_LEADS_API_ENABLED` and redeploy prior verified frontend artifact if needed; revert API deployment independently. Do not drop `cowork` data or overwrite shared V1 schemas as a rollback shortcut. Restore live DB only under supervised incident response.
+
+See [issue #3](https://github.com/takatakca/co-work.ca-montreal-launch/issues/3) and [issue #5](https://github.com/takatakca/co-work.ca-montreal-launch/issues/5).
