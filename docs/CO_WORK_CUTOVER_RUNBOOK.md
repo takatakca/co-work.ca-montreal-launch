@@ -59,6 +59,10 @@ For each archive record private asset name, timestamp, byte size, SHA-256, encry
 
 ## Gate D — DNS and mail inventory, rollback
 
+### CPanel Default Address verified (2026-10-11)
+
+cPanel screenshot for `co-work.ca` shows **`:fail: No Such User Here`** and the reject-at-SMTP-time option. There is no catch-all forwarding. Prior owner screenshots showed no mailboxes or forwarders for `@co-work.ca`. **Preserve this reject policy.** New public `hello@co-work.ca` cannot be relied upon until an explicitly selected single-address forwarder or mailbox has been provisioned and externally tested. Obtain the destination inbox approval; never assume it can go to an existing TAKATAK mailbox without authorization. Mail and DNS independence is still a hard stop before changing apex A.
+
 ### Email Accounts evidence and application recipient check (2026-10-11)
 
 - Owner cPanel screenshot shows **10 ordinary mailboxes plus one system account**, with **no address at `@co-work.ca`**. This is *not* proof that no incoming email is being forwarded or caught by cPanel's default address, nor that an external provider has no mailboxes.
