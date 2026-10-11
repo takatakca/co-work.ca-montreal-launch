@@ -10,7 +10,7 @@ import { listingCopy } from "@/i18n/listings";
 
 export type TeamSize = "any" | "solo" | "small" | "medium" | "large";
 export type Budget = "any" | "low" | "mid" | "quote";
-export type SortKey = "recommended" | "priceAsc" | "ratingDesc" | "nameAsc";
+export type SortKey = "recommended" | "priceAsc" | "nameAsc";
 
 export type FilterState = {
   query: string;
@@ -179,7 +179,6 @@ export function ListingFilters({ lang, value, onChange, neighborhoods, amenityOp
             <SelectContent>
               <SelectItem value="recommended">{f.sortOptions.recommended}</SelectItem>
               <SelectItem value="priceAsc">{f.sortOptions.priceAsc}</SelectItem>
-              <SelectItem value="ratingDesc">{f.sortOptions.ratingDesc}</SelectItem>
               <SelectItem value="nameAsc">{f.sortOptions.nameAsc}</SelectItem>
             </SelectContent>
           </Select>
