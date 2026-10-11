@@ -1,0 +1,30 @@
+name: CO WORK static preview verification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block potentially sensitive tracked env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -Ev '(^|/)\.env\.example$' >/dev/null; then
+            echo "::error::A tracked .env file exists. Audit it privately, remove it from tracking and rotate affected secrets before building."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run verify:static
+      - name: Check production static image build
+        run: docker build --file Dockerfile.coolify --tag cowork-static:ci .
