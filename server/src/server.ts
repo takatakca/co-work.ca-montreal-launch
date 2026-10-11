@@ -12,7 +12,15 @@ import { coworkRoutes } from './routes/cowork.js';
 const VERSION = '0.1.0';
 
 export async function buildServer() {
-  const app = Fastify({ logger: !isProd, trustProxy: true });
+  const app = Fastify({
+    logger: !isProd,
+    // Never trust arbitrary X-Forwarded-For on the tenant API; otherwise an
+    // attacker can spoof their IP to bypass public lead rate limits. Keep the
+    // previous trustProxy behavior for the unrelated legacy service.
+    trustProxy: env.coworkApiOnly
+      ? (env.coworkTrustedProxyCidrs.length > 0 ? env.coworkTrustedProxyCidrs : false)
+      : true,
+  });
 
   await app.register(cors, {
     origin: (origin, cb) => {
