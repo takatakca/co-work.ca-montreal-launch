@@ -57,17 +57,15 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
       <>
         <h2>Joindre notre équipe</h2>
         <p>
-          La façon la plus rapide d'obtenir une réponse est notre formulaire de demande
-          — notre équipe répond en un jour ouvrable.
+          Utilisez le formulaire en ligne pour transmettre votre demande à notre équipe.
         </p>
         <p>
           <a href="/fr/espace-coworking/montreal-qc#lead">Demander des options d'espace →</a>
         </p>
-        <h2>Courriel</h2>
+        <h2>Demandes générales</h2>
         <p>
-          Pour les partenariats, la presse ou les questions générales&nbsp;:
-          <br />
-          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>
+          Pour les partenariats, la presse ou les questions générales, utilisez
+          le <a href="/fr/espace-coworking/montreal-qc#lead">formulaire de demande en ligne</a>.
         </p>
         <h2>Emplacements</h2>
         <p>
@@ -80,17 +78,15 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
       <>
         <h2>Reach our team</h2>
         <p>
-          The fastest way to get a real answer is our request form — our team replies
-          within one business day.
+          Use the online request form to send your inquiry to our team.
         </p>
         <p>
           <a href="/coworking-space/montreal-qc#lead">Request workspace options →</a>
         </p>
-        <h2>Email</h2>
+        <h2>General inquiries</h2>
         <p>
-          For partnerships, press, or general questions:
-          <br />
-          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>
+          For partnerships, press, or general questions, use the
+          <a href="/coworking-space/montreal-qc#lead"> online request form</a>.
         </p>
         <h2>Locations</h2>
         <p>
@@ -122,7 +118,8 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         <h2>Vos droits</h2>
         <p>
           Vous pouvez en tout temps demander l'accès, la correction ou la suppression
-          de vos données en écrivant à <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>.
+          de vos données à l'aide du <a href="/fr/espace-coworking/montreal-qc#lead">formulaire en ligne</a>.
+          Précisez «&nbsp;Confidentialité&nbsp;» dans votre demande.
         </p>
       </>
     ) : (
@@ -145,8 +142,9 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         </ul>
         <h2>Your rights</h2>
         <p>
-          You may request access, correction, or deletion of your data at any time by
-          emailing <a href="mailto:hello@co-work.ca">hello@co-work.ca</a>.
+          You may request access, correction, or deletion of your data using the
+          <a href="/coworking-space/montreal-qc#lead"> online request form</a>.
+          Specify "Privacy request" in your message.
         </p>
       </>
     ),
@@ -219,9 +217,9 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         </p>
         <h2>Signaler un obstacle</h2>
         <p>
-          Vous rencontrez un obstacle&nbsp;? Écrivez-nous à
-          {" "}<a href="mailto:hello@co-work.ca">hello@co-work.ca</a> et nous nous engageons à
-          répondre en un jour ouvrable.
+          Vous rencontrez un obstacle&nbsp;? Signalez-le au moyen de notre
+          <a href="/fr/espace-coworking/montreal-qc#lead"> formulaire en ligne</a>
+          en précisant «&nbsp;Accessibilité&nbsp;».
         </p>
       </>
     ) : (
@@ -244,9 +242,9 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         </p>
         <h2>Report a barrier</h2>
         <p>
-          Run into a barrier? Email us at{" "}
-          <a href="mailto:hello@co-work.ca">hello@co-work.ca</a> and we will respond
-          within one business day.
+          Run into a barrier? Report it using our
+          <a href="/coworking-space/montreal-qc#lead"> online request form</a>,
+          specifying "Accessibility" in your message.
         </p>
       </>
     ),
