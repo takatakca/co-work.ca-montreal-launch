@@ -36,6 +36,10 @@ export async function buildServer() {
     reply.status(404).send({ error: { code: 'not_found', message: 'Route not found', details: null } }),
   );
 
+  // Pure process liveness for Docker/Coolify only. This does NOT mean the
+  // external Auth service, database, tenant mapping or lead flows are ready.
+  app.get('/healthz', async () => ({ ok: true, service: 'cowork-api', ready: false }));
+
   app.get('/api/health', async () => ({
     status: env.coworkApiOnly ? 'configuration_only' : 'ok',
     version: VERSION,
