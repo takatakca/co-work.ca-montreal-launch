@@ -59,18 +59,17 @@ jobs:
 
   verify-db-isolation:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
-      - name: Run CO-WORK migration and RLS tests in disposable PostgreSQL 17
+      - name: Start disposable PostgreSQL 17 and verify SQL RLS
         shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name cowork-schema-ci \
+          docker run -d --name cowork-schema-ci -p 127.0.0.1:15432:5432 \
             -e POSTGRES_PASSWORD=cowork-local-only \
             -e POSTGRES_DB=cowork_ci \
             postgres:17-alpine
-          trap 'docker logs --tail 30 cowork-schema-ci || true; docker rm -f cowork-schema-ci || true' EXIT
           for attempt in $(seq 1 40); do
             if docker exec cowork-schema-ci pg_isready -U postgres -d cowork_ci >/dev/null 2>&1; then
               break
@@ -81,6 +80,27 @@ jobs:
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install backend and generate Prisma client
+        working-directory: server
+        run: |
+          npm ci --no-audit --no-fund
+          npm run prisma:generate
+      - name: Test HTTP ingress with restricted local DB credentials
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://cowork_app_test:local-ci-only@127.0.0.1:15432/cowork_ci
+          COWORK_DATABASE_URL: postgresql://cowork_app_test:local-ci-only@127.0.0.1:15432/cowork_ci
+        run: npx tsx --test test/cowork.integration.test.ts
+      - name: Remove disposable database
+        if: always()
+        run: docker rm -f cowork-schema-ci || true
 
   verify-api:
     runs-on: ubuntu-latest
