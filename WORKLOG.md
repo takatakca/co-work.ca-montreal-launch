@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-11 | ChatGPT (CO-WORK database) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Verify TAKATAK User Official Dashboard V1 Supabase and prepare strictly isolated CO-WORK schema without mutating master DB | write staged schema/RLS and tests, update release gate
+- 2026-10-11 | ChatGPT (CO-WORK database) | ops/coolify-co-work-pilot-20261011 → PR #1 | done, production schema NOT APPLIED | Verified correct TAKATAK V1 project but no CO-WORK tables/tenant link and historical app URL points elsewhere; prepared cowork schema and CI static SQL checks, tested tenant A/B RLS in disposable PostgreSQL; Fastify backend CI build passed; issue #5 covers protected API integration | owner verify TAKATAK V1 backup/restore and old CO-WORK identity/data mapping; approve tenant and schema rollout before any production DB write
 
 - 2026-10-11 | ChatGPT (CO-WORK auth UX) | ops/coolify-co-work-pilot-20261011 → PR #1 | done; provider E2E BLOCKED | Hardened OTP login, signup and OAuth error paths; nonredirecting Google session checked before navigation; TypeScript CI passed | verify final Docker CI, then test against authorized existing CO-WORK Supabase provider before enabling live auth
 
