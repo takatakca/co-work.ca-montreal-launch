@@ -1,0 +1,31 @@
+name: CO WORK public pre-cutover baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ops/coolify-co-work-pilot-20261011
+    paths:
+      - scripts/ops/co-work-public-baseline.mjs
+      - .github/workflows/cowork-public-baseline.yml
+
+permissions:
+  contents: read
+
+jobs:
+  public-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Inspect public DNS, TLS and legacy HTTP responses (read-only)
+        run: node scripts/ops/co-work-public-baseline.mjs
+      - name: Preserve public-only record for DNS rollback planning
+        uses: actions/upload-artifact@v4
+        with:
+          name: co-work-public-baseline
+          path: artifacts/co-work-public-baseline.json
+          retention-days: 7
