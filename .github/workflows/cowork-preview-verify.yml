@@ -28,3 +28,23 @@ jobs:
       - run: npm run verify:static
       - name: Check production static image build
         run: docker build --file Dockerfile.coolify --tag cowork-static:ci .
+      - name: Smoke test actual production container (temporary local port)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-static-ci -p 127.0.0.1:18080:8080 cowork-static:ci
+          trap 'docker logs --tail 80 cowork-static-ci || true; docker rm -f cowork-static-ci || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:18080/healthz >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          test "$(curl -fsS http://127.0.0.1:18080/healthz)" = "ok"
+          for route in / /fr/contact/ /coworking-space/montreal-qc/ /login/ /auth/callback /robots.txt /sitemap.xml; do
+            echo "Checking $route"
+            curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:18080$route"
+          done
+          curl -fsS http://127.0.0.1:18080/ | grep -iq "<html"
+          curl -fsS http://127.0.0.1:18080/fr/contact/ | grep -iq "<html"
+          echo "Static web server smoke test passed."
