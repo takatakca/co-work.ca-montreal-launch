@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,8 @@ export function LeadForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Reuse the same idempotency key after a transient retry.
+  const requestId = useRef<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,27 +61,45 @@ export function LeadForm() {
       let handled = false;
 
       if (siteConfig.leadFormMode === "backend" && hasBackend()) {
-        const res = await apiFetch("/api/leads", {
-          method: "POST",
-          body: JSON.stringify({
-            firstName: String(fd.get("firstName")),
-            lastName: String(fd.get("lastName")),
-            email,
-            phone: String(fd.get("phone") || "") || null,
-            company: String(fd.get("company") || "") || null,
-            teamSize: teamSize || null,
-            workspaceInterest: interest || null,
-            preferredNeighborhood: hood || null,
-            message: String(fd.get("message") || "") || null,
-            language: lang,
-            sourcePage: sourcePath,
-          }),
-        });
+        if (siteConfig.coworkTenantApiEnabled && !requestId.current) {
+          requestId.current = typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : null;
+        }
+        const res = await apiFetch(
+          siteConfig.coworkTenantApiEnabled ? "/api/v1/cowork/leads" : "/api/leads",
+          {
+            method: "POST",
+            headers: siteConfig.coworkTenantApiEnabled && requestId.current
+              ? { "X-Request-Id": requestId.current }
+              : undefined,
+            body: JSON.stringify({
+              firstName: String(fd.get("firstName")),
+              lastName: String(fd.get("lastName")),
+              email,
+              phone: String(fd.get("phone") || "") || null,
+              company: String(fd.get("company") || "") || null,
+              teamSize: teamSize || null,
+              workspaceInterest: interest || null,
+              preferredNeighborhood: hood || null,
+              message: String(fd.get("message") || "") || null,
+              language: lang,
+              sourcePage: sourcePath,
+              ...(siteConfig.coworkTenantApiEnabled ? { requestKind: "workspace", consent: true } : {}),
+            }),
+          },
+        );
         handled = res.ok;
+        // Never fall back to another project or a stale Supabase table after
+        // an opted-in tenant API error; this can duplicate or misroute PII.
+        if (siteConfig.coworkTenantApiEnabled && !res.ok) {
+          throw new Error(res.error || "Unable to save your request");
+        }
         if (!res.ok && res.status && res.status < 500) throw new Error(res.error);
       }
 
-      if (!handled && (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
+      if (!handled && !siteConfig.coworkTenantApiEnabled &&
+        (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
         const { error } = await supabase.from("workspace_leads").insert({
           first_name: String(fd.get("firstName")),
           last_name: String(fd.get("lastName")),
