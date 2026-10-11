@@ -45,6 +45,8 @@ jobs:
             echo "Checking $route"
             curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:18080$route"
           done
-          curl -fsS http://127.0.0.1:18080/ | grep -iq "<html"
-          curl -fsS http://127.0.0.1:18080/fr/contact/ | grep -iq "<html"
+          curl -fsS --output /tmp/cowork-index.html http://127.0.0.1:18080/
+          curl -fsS --output /tmp/cowork-fr-contact.html http://127.0.0.1:18080/fr/contact/
+          grep -iq "<html" /tmp/cowork-index.html
+          grep -iq "<html" /tmp/cowork-fr-contact.html
           echo "Static web server smoke test passed."
