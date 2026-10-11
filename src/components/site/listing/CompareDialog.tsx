@@ -1,4 +1,4 @@
-import { Star, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { amenityLabel } from "@/data/amenities";
@@ -19,14 +19,6 @@ export function CompareDialog({ open, onOpenChange, items, lang, onRemove }: Pro
 
   const rows: { label: string; render: (l: Location) => React.ReactNode }[] = [
     { label: c.rows.neighborhood, render: (l) => l.neighborhood[lang] },
-    {
-      label: c.rows.rating,
-      render: (l) => (
-        <span className="inline-flex items-center gap-1 font-semibold">
-          <Star className="h-3.5 w-3.5 fill-accent text-accent" aria-hidden /> {l.rating.toFixed(1)}
-        </span>
-      ),
-    },
     { label: c.rows.dayPass, render: (l) => l.prices.dayPass[lang] },
     { label: c.rows.membership, render: (l) => l.prices.membership[lang] },
     { label: c.rows.dedicatedDesk, render: (l) => l.prices.dedicatedDesk[lang] },
