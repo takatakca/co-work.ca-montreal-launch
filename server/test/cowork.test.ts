@@ -1,0 +1,44 @@
+// Uses Fastify.inject against the app only; no provider token or DB access.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+// server.ts must not auto-listen when imported in an integration test.
+process.env.VITEST = '1';
+delete process.env.COWORK_DATABASE_URL;
+delete process.env.COWORK_TENANT_ID;
+delete process.env.COWORK_AUTH_PROJECT_REF;
+
+const { buildServer } = await import('../src/server.ts');
+
+test('unconfigured CO-WORK API fails closed without touching other products', async () => {
+  const app = await buildServer();
+  await app.ready();
+  try {
+    const status = await app.inject({ method: 'GET', url: '/api/v1/cowork/status' });
+    assert.equal(status.statusCode, 200);
+    assert.deepEqual(status.json(), { configured: false, ready: false, status: 'unverified' });
+
+    const body = {
+      firstName: 'Synthetic', lastName: 'Visitor', email: 'test@example.invalid',
+      consent: true, language: 'en', requestKind: 'workspace',
+    };
+    const notReady = await app.inject({ method: 'POST', url: '/api/v1/cowork/leads', payload: body });
+    assert.equal(notReady.statusCode, 503);
+    assert.equal(notReady.json().error.code, 'cowork_not_configured');
+    assert.ok(!notReady.json().id);
+
+    const bot = await app.inject({ method: 'POST', url: '/api/v1/cowork/leads', payload: { ...body, website: 'spam.example' } });
+    assert.equal(bot.statusCode, 503, 'No false success for honeypot when database unavailable');
+
+    const origin = await app.inject({
+      method: 'POST', url: '/api/v1/cowork/leads',
+      headers: { origin: 'https://untrusted.example' }, payload: body,
+    });
+    assert.equal(origin.statusCode, 403);
+
+    const noAdmin = await app.inject({ method: 'GET', url: '/api/v1/cowork/admin/leads' });
+    assert.equal(noAdmin.statusCode, 503);
+  } finally {
+    await app.close();
+  }
+});
