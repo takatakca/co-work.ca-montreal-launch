@@ -59,6 +59,24 @@ For each archive record private asset name, timestamp, byte size, SHA-256, encry
 
 ## Gate D — DNS and mail inventory, rollback
 
+### D1. **CRITICAL LIVE DNS FINDING — email depends on the apex**
+
+A read-only GitHub Actions audit on **2026-10-11 12:40 UTC** confirmed:
+- Apex `co-work.ca` A: `209.42.24.127` (current observed web/mail destination; may change).
+- `www.co-work.ca` CNAME: `co-work.ca`, resolving to the same IP.
+- Authoritative NS: `ns1` through `ns4.mysecurecloudhost.com`.
+- Apex MX: **priority 0, `co-work.ca` itself**. Thus MX delivery depends on the apex A/AAAA target.
+- TLS certificate verified for the observed public hostnames at audit time; observed homepage `403` and historical paths `404` from the GitHub runner. Do not rely on the old site being accessible from automated requests.
+- Evidence: https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/38140123487 (download public-only baseline JSON artifact).
+
+**DO NOT just leave MX unchanged while changing the apex A record.** This could silently route incoming mail to the wrong server and cause lost delivery. Before changing website DNS:
+1. Identify real current mailbox provider, mail transport host/IP, active mailboxes, and whether cPanel currently handles `hello@co-work.ca` or other addresses.
+2. Check `mail.co-work.ca` DNS (separately captured in updated baseline tool). Do not assume the old webserver IP is necessarily the correct mail target until the provider confirms.
+3. Arrange with the mail administrator to move MX **to a stable mail-specific hostname** (for example `mail.co-work.ca` **only if** it resolves to the verified mail server), with required A/AAAA, TLS/SMTP, SPF/DKIM/DMARC, DNSSEC/MTA-STS considerations. Make and verify that mail change **in advance** of moving apex/web A, allowing TTL propagation.
+4. Send/receive real external test emails and confirm webmail/IMAP/SMTP authentication work before and after cutover. Protect mail service during rollback.
+5. Copy existing full DNS zone/export privately and preserve email aliases and credentials in the mail provider, not in the web repo.
+6. Record exactly which record changed, who approved it, TTL and the verified rollback record. If mail continuity cannot be established, **block web DNS cutover**.
+
 Before any DNS edit, operator records in a private ticket:
 
 - DNS registrar/authoritative NS and existing web `@` and `www` A/AAAA/CNAME values, proxy/CDN and TTL.
@@ -70,7 +88,7 @@ Before any DNS edit, operator records in a private ticket:
 **Release procedure after Gates A–C and explicit owner go-live sign-off:**
 1. Confirm recovery assets and old DNS snapshots. Check new Coolify resource uses validated production code and approved public build variables.
 2. In Coolify, add `co-work.ca` and `www.co-work.ca` to the approved application; verify reverse-proxy routes and HTTPS issuance sequence.
-3. Change *only* the exact required A/AAAA/CNAME at the current DNS provider. Do not change NS, MX, DKIM, SPF or mail records.
+3. Change *only* the exact required A/AAAA/CNAME at the current DNS provider. Do not change NS, DKIM, SPF or unrelated mail records as part of the web cutover. The MX **must already be safely decoupled from the apex A/AAAA** and verified by the mail administrator before web DNS changes.
 4. Validate both hostnames, HTTPS renewal, intended canonical host, 200/redirect routes and forms on multiple networks.
 5. Migrate legacy URLs **case by case**: use 301 only for true equivalents. Old kitchen/order pages that have no appropriate replacement may intentionally return 410 or 404, or link to an approved retained brand site. Do not redirect every old restaurant page to office membership.
 6. Monitor error rate, login, mail, site availability and search console during stabilization period. Revert DNS and/or image if business-critical failures occur.
