@@ -56,3 +56,28 @@ jobs:
           grep -iq "<html" /tmp/cowork-index.html
           grep -iq "<html" /tmp/cowork-fr-contact.html
           echo "Static web server smoke test passed."
+
+  verify-db-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run CO-WORK migration and RLS tests in disposable PostgreSQL 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-schema-ci \
+            -e POSTGRES_PASSWORD=cowork-local-only \
+            -e POSTGRES_DB=cowork_ci \
+            postgres:17-alpine
+          trap 'docker logs --tail 30 cowork-schema-ci || true; docker rm -f cowork-schema-ci || true' EXIT
+          for attempt in $(seq 1 40); do
+            if docker exec cowork-schema-ci pg_isready -U postgres -d cowork_ci >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec cowork-schema-ci pg_isready -U postgres -d cowork_ci
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
