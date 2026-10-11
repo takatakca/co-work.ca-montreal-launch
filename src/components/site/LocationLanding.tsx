@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MapPin, Train, Clock, ArrowRight, Star, Compass, Users } from "lucide-react";
+import { MapPin, Train, Clock, ArrowRight, Compass, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LeadForm } from "@/components/site/LeadForm";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -64,13 +64,6 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
 
               <h1 className="mt-5 font-display text-4xl font-medium leading-[1.05] sm:text-5xl">{t("name")}</h1>
 
-              {detail && (
-                <p className="mt-4 inline-flex items-center gap-2 text-sm">
-                  <Star className="h-4 w-4 fill-accent text-accent" aria-hidden />
-                  <span className="font-semibold">{detail.rating.toFixed(1)}</span>
-                  <span className="text-muted-foreground">· {c.card.reviews(detail.reviewCount)}</span>
-                </p>
-              )}
 
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("intro")}</p>
 
