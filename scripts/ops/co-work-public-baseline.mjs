@@ -98,6 +98,14 @@ for (const host of hosts) {
   }
   report.tls[host] = await tlsCertificate(host);
 }
+// Mail may be delivered to the apex itself; inspect a separate mail hostname
+// before anyone changes the A record. Never assume it is configured or usable.
+report.mailHostDns = {
+  hostname: `mail.${rootDomain}`,
+  A: await resolveSafe(`mail.${rootDomain}`, 'A'),
+  AAAA: await resolveSafe(`mail.${rootDomain}`, 'AAAA'),
+  CNAME: await resolveSafe(`mail.${rootDomain}`, 'CNAME'),
+};
 for (const path of requests) report.http.push(await observePage(`https://${rootDomain}${path}`));
 report.http.push(await observePage(`https://www.${rootDomain}/`));
 
