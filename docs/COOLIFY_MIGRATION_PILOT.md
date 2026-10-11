@@ -16,6 +16,22 @@ This is domain **01** of the GROUPE TAKATAK one-domain-at-a-time migration. Pres
 - Frontend OTP/Google OAuth callback URLs include `/auth/callback` and `/fr/auth/callback`. Test direct navigation, redirects, sessions and admin authorization after hosting changes.
 - Root of repository contains a committed `.env` file (contents **not inspected** in this audit). Treat as a potentially exposed configuration until safely audited. Adding ignore patterns does **not** untrack historic versions or rotate any credentials. Inspect privately and rotate any secrets if present, then remove from version control under separate, reviewed remediation (and history as appropriate). Keep `.env.example` for placeholders.
 
+## Coolify v4 frontend resource settings (after private env audit)
+
+The owner's 2026-10-11 Coolify screenshots show **six existing projects** (ALKAO, FOOD HUB, GROUPE TAKATAK, ISEXY, MIMT, takatak-server) and a single server named `localhost`, showing **Ready** with Ubuntu 24.04.5, six CPU cores, ~11.7 GB RAM, Docker 29.8.2. **CO-WORK was not in the visible project list**. These screenshots are not proof of current disk headroom, proxy health or backup readiness.
+
+1. Create `CO-WORK` as a separate project if it remains absent. Prepare a `staging` environment.
+2. Select `+ New` → **Private Repository (with GitHub App)** if an existing Coolify GitHub App has access to `takatakca/co-work.ca-montreal-launch`. Confirm access under **Sources** before adding a new GitHub App. Do not change credentials/access on unrelated projects.
+3. Select server `localhost` only after confirming this is the validated Contabo deployment server, not a second host. Use repository `takatakca/co-work.ca-montreal-launch`, initial branch `ops/coolify-co-work-pilot-20261011` (preview only).
+4. **Build pack: Dockerfile**. Base Directory `/`. Dockerfile Location: `Dockerfile.coolify`. Dockerfile uses a Node 22 builder, the repository's verified static checks, and an unprivileged Nginx runtime.
+5. **Ports Exposes: `8080`**. Health path `/healthz` (200 `ok`). Do **not** expose host port 8080 directly to the Internet.
+6. Use a non-production preview URL controlled by Coolify; restrict outside access. Do not set `co-work.ca` or `www.co-work.ca` on this resource yet.
+7. Keep auto-production deployment disabled. Deploy only after the private security check of the currently tracked `.env` has finished. The workflow `.github/workflows/cowork-preview-verify.yml` **intentionally blocks verification** while a potentially sensitive tracked `.env` remains present, even though Docker's `.dockerignore` prevents it from entering image build context.
+8. Check build and deployment logs, then `GET /healthz` and prerendered routes including `/fr/contact`. Treat a failed build as a code/build issue, never as permission to bypass CI.
+9. Do not enable backend URL, Prisma migrations, live lead/booking processing, DNS switching or OAuth preview callbacks until separate approval and tests.
+
+This configuration is a **candidate to test**, not a claim that the Dockerfile has already passed CI or has deployed successfully.
+
 ## Mandatory access (share via authorized account invitations, not chat)
 
 1. **Coolify**: designated infrastructure operator/team account with access to the existing Coolify server and project creation; provide resource inventory first. Do not create a second Coolify installation. A read-only tour is sufficient for initial verification; deployment permissions later.
