@@ -11,7 +11,8 @@ const apiBaseUrl =
 
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
-  notificationEmail: "hello@co-work.ca",
+  // No public contact mailbox is provided: customer inquiries use the online form.
+  notificationEmail: "",
 
   // ---- Backend (Phase 2B) ----
   apiBaseUrl,
