@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-11 | ChatGPT (infrastructure) | ops/coolify-co-work-pilot-20261011 → PR #1 | pending: CI and contact-form validation | Owner declined @co-work.ca mailboxes/forwarders; removed unconfigured hello@ address from public, server fallback and docs; no DNS changes | confirm GitHub CI and prove contact/privacy/accessibility form persistence and no-email DNS disposition before cutover
+
 - 2026-10-11 | ChatGPT (infrastructure) | ops/coolify-co-work-pilot-20261011 → PR #1 | blocked: backups/mail/preview/release sign-off | Owner approved office-replacement B; CI and container checks passed, public DNS baseline captured; MX points apex and mail subdomain CNAME follows apex; release issue #3 opened and runbook/data sheet prepared | owner obtain verified MochaHost backup, cPanel Email Routing/DNS zone, HTTPS preview URL and physical-office facts; then perform controlled mail and web DNS cutover
 
 - 2026-10-11 | ChatGPT (infrastructure) | ops/coolify-co-work-pilot-20261011 → PR #1 | blocked: live Coolify verification | CI npm/build/static/Docker/runtime smoke checks passed; operator reports running | operator provide final Coolify status and safe preview URL, then verify DNS/mail/rollback before production cutover
