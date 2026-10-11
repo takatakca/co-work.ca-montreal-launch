@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 // server.ts must not auto-listen when imported in an integration test.
 process.env.VITEST = '1';
+process.env.COWORK_API_ONLY = 'true';
 delete process.env.COWORK_DATABASE_URL;
 delete process.env.COWORK_TENANT_ID;
 delete process.env.COWORK_AUTH_PROJECT_REF;
@@ -14,6 +15,12 @@ test('unconfigured CO-WORK API fails closed without touching other products', as
   const app = await buildServer();
   await app.ready();
   try {
+    // Dedicated tenant service must not expose the legacy Prisma routes.
+    const legacyPublic = await app.inject({ method: 'POST', url: '/api/leads', payload: {} });
+    const legacyAdmin = await app.inject({ method: 'GET', url: '/api/admin/leads' });
+    assert.equal(legacyPublic.statusCode, 404);
+    assert.equal(legacyAdmin.statusCode, 404);
+
     const status = await app.inject({ method: 'GET', url: '/api/v1/cowork/status' });
     assert.equal(status.statusCode, 200);
     assert.deepEqual(status.json(), { configured: false, ready: false, status: 'unverified' });
