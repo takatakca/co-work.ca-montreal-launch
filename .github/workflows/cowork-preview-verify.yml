@@ -26,6 +26,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Verify same-origin auth redirects
         run: node --experimental-strip-types scripts/verify-auth-redirects.mjs
+      - name: Verify isolated CO-WORK / TAKATAK V1 SQL boundary
+        run: node scripts/verify-takatak-v1-boundary.mjs
       - name: TypeScript typecheck
         run: npx tsc --noEmit
       - run: npm run build
