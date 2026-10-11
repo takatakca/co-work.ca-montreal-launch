@@ -1,7 +1,4 @@
-import { useState } from "react";
 import { Linkedin, Instagram, Twitter, Facebook } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/LanguageProvider";
 import { products, locations, staticPage } from "@/data/site-pages";
 
@@ -14,15 +11,14 @@ const socials = [
 
 export function Footer() {
   const { lang } = useT();
-  const [subscribed, setSubscribed] = useState(false);
 
   const tagline = lang === "fr"
-    ? "Espaces de travail flexibles, bureaux privés et salles de réunion partout au Canada — pensés pour les pigistes, les fondateurs et les équipes en croissance."
-    : "Flexible workspaces, private offices, and meeting rooms across Canada — built for freelancers, founders, and growing teams.";
+    ? "Découvrez des options de bureaux, salles de réunion et espaces de travail flexibles à Montréal."
+    : "Explore workspace and meeting-room options in Montréal.";
 
   const labels = lang === "fr"
-    ? { company: "Entreprise", workspace: "Espaces", locations: "Emplacements", support: "Soutien", subscribe: "S'abonner", placeholder: "vous@entreprise.com", subscribed: "Merci !", made: "Conçu à Montréal · Tiré à quatre épingles", rights: "Tous droits réservés." }
-    : { company: "Company", workspace: "Workspace", locations: "Locations", support: "Support", subscribe: "Subscribe", placeholder: "you@company.com", subscribed: "Thanks!", made: "Made in Montreal · Tiré à quatre épingles", rights: "All rights reserved." };
+    ? { company: "Entreprise", workspace: "Espaces", locations: "Emplacements", support: "Soutien", made: "Conçu à Montréal · Tiré à quatre épingles", rights: "Tous droits réservés." }
+    : { company: "Company", workspace: "Workspace", locations: "Locations", support: "Support", made: "Made in Montreal · Tiré à quatre épingles", rights: "All rights reserved." };
 
   const pickProduct = (slug: string) => products.find((p) => p.slug === slug);
   const dayPass = pickProduct("day-pass")!;
@@ -37,17 +33,6 @@ export function Footer() {
         <div className="lg:col-span-4">
           <div className="font-display text-2xl font-semibold">CO WORK<span className="text-accent">.CA</span></div>
           <p className="mt-4 text-sm text-primary-foreground/75 max-w-sm leading-relaxed">{tagline}</p>
-          <form
-            className="mt-6 flex gap-2 max-w-sm"
-            onSubmit={(e) => { e.preventDefault(); setSubscribed(true); }}
-            aria-label={labels.subscribe}
-          >
-            <label htmlFor="footer-newsletter" className="sr-only">Email</label>
-            <Input id="footer-newsletter" type="email" required placeholder={labels.placeholder} className="bg-white/10 border-white/15 placeholder:text-primary-foreground/50 text-primary-foreground" />
-            <Button type="submit" className="bg-accent text-accent-foreground hover:opacity-90 rounded-md">
-              {subscribed ? labels.subscribed : labels.subscribe}
-            </Button>
-          </form>
           <div className="mt-6 flex gap-3">
             {socials.map(({ Icon, label }) => (
               <span
