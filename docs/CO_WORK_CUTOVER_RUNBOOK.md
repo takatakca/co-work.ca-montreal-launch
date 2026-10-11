@@ -1,0 +1,96 @@
+# CO-WORK.CA — Office coworking production cutover runbook
+
+**Status:** Planning/preparation only. Owner confirmed business **Decision B on 2026-10-11**: repurpose `co-work.ca` from the prior kitchen/restaurant website to the office coworking platform.
+
+**Do NOT assume technical go-live approval.** Do not modify DNS, delete the current MochaHost installation, publish unverified office locations/prices/reviews, or run production database migrations until all gates below are signed off. Keep PR #1 in review, and track release in issue #3.
+
+## Assets and release boundaries
+
+| Asset | Current known state | Action |
+|---|---|---|
+| Existing `co-work.ca` public site | Indexes commercial kitchens, restaurant-brand links, order buttons and old About/Contact/FAQ | Archive before cutover; preserve commitments and third-party order links |
+| Coolify resource | `CO-WORK / production / co-work-web-production` shown Running in 2026-10-11 screenshot | Preview validation needed; Running alone is not health/functionality |
+| New static site | React/TanStack prerender, Dockerfile.coolify + Nginx on internal 8080 | CI passed Docker build and in-container smoke tests |
+| Optional Node API | `server/` Fastify/Prisma, port 8787, documented undeployed | **Exclude** from static frontend cutover until separately verified |
+| Identity/data | Supabase OTP/Google, admin/lead features | Test test-user login, RLS, submission and callbacks without production secrets |
+| Email | `hello@co-work.ca` referenced in new repo | Preserve MX/SPF/DKIM/DMARC; verify recipient mailbox ownership |
+
+## Gate A — Save the ORIGINAL WEBSITE (MochaHost operator)
+
+### A1. Identify the source and external dependencies
+
+Record (privately) the cPanel account, the correct document root of `co-work.ca`, active CMS or framework, database association, current web hosting IP and PHP/application runtime. Confirm if old kitchen content is hosted in WordPress or a separate builder; do not assume WordPress until verified. Identify the specific order service and restaurant brands in the current page. Inventory old URL routes and sitemaps.
+
+### A2. Make two independent recovery copies
+
+**Full cPanel account backup** where available:
+- cPanel → Files → Backup / Backup Wizard → Full Backup.
+- Select secure off-server delivery (or download once generated). Export may include *all* sites and mail within the account; treat it as highly confidential.
+- Check completion and archive off-server with encryption. A full backup is **not** a replacement for direct SQL and webroot recovery exports.
+
+**Website-specific files and databases:**
+- cPanel → File Manager → correct domain document root → compress/download files including hidden `.htaccess` and media/uploads. Verify archive can be extracted.
+- cPanel → phpMyAdmin or approved backup tool → export *the database(s) actually used by this domain* in SQL form, including tables, structure and data. Include any independent application/lead/order data stores.
+- Export plugin/theme configurations, redirects, cron jobs and integrations. Do not expose database credentials, customer data or backups to GitHub.
+- Note hosting/systems where orders, leads and payments are actually stored; preserve contracts, restaurant brand order links and customer records **regardless** of site retirement.
+
+### A3. Prove recovery works
+
+For each archive record private asset name, timestamp, byte size, SHA-256, encrypted storage location and restore procedure. **Test a restore** in isolated non-public hosting to verify media, database and customer data. Never claim backup complete from a progress indicator alone. Retain the original live site until release sign-off.
+
+## Gate B — Prove NEW WEBSITE works (Coolify operator)
+
+1. Check `co-work-web-production` is Running with the intended commit; record screenshot of resource and last successful deployment logs.
+2. Record exact temporary preview URL. Require **HTTPS** for authentication; if the preview is HTTP-only, view only non-sensitive public pages and no real user sessions.
+3. Validate via HTTPS preview: `/healthz`, `/`, `/fr/contact/`, `/coworking-space/montreal-qc/`, `/login/`, `/signup/`, `/robots.txt`, `/sitemap.xml` and direct route refresh. Capture HTTP codes, assets, language correctness and mobile screenshots.
+4. Verify all `VITE_*` runtime **build-time** public URL/anon variables with authorized developer only; rebuild after changes. Do not copy server private keys into public build environment.
+5. Test form submission, inquiries, booking, OTP, Google callback and admin RLS with approved test accounts (when using a secure origin). Deactivate or label incomplete features before live use.
+6. Confirm no unrelated project resource, shared Docker proxy or existing customer data is changed.
+
+## Gate C — Verify NEW BUSINESS CLAIMS (owner)
+
+**CRITICAL:** new office site currently hardcodes specific locations, office pricing and review numbers, which have not been independently validated. Owner/development team must approve each data item or remove/hide it before publishing as fact.
+
+- `src/data/locations.ts`: Downtown Sainte-Catherine, Old Montréal Saint-Antoine, Place Ville Marie (actual operator, address and business rights not yet verified).
+- `src/data/products.ts`: prices and availability (including day passes, memberships, meeting rooms, dedicated desks).
+- Ratings/review counts, photography/attribution, business hours, contact email, company and legal pages.
+- New business type in SEO / canonical tags and sitemap; avoid pretense that old restaurant amenities/offers remain active.
+- Do not take real money or accept bookings for unsupported physical inventory.
+
+## Gate D — DNS and mail inventory, rollback
+
+Before any DNS edit, operator records in a private ticket:
+
+- DNS registrar/authoritative NS and existing web `@` and `www` A/AAAA/CNAME values, proxy/CDN and TTL.
+- All mail MX/TXT/SPF/DKIM/DMARC, CAA, SRV and domain validation records; preserve them exactly.
+- Existing origin/hosting and rollback via old DNS, previous Coolify image and restored backup.
+- Current mail and brand domains independent from `co-work.ca` web service.
+- A low TTL may be prepared ahead of time **only with owner permission** and understanding that existing TTL caches must expire.
+
+**Release procedure after Gates A–C and explicit owner go-live sign-off:**
+1. Confirm recovery assets and old DNS snapshots. Check new Coolify resource uses validated production code and approved public build variables.
+2. In Coolify, add `co-work.ca` and `www.co-work.ca` to the approved application; verify reverse-proxy routes and HTTPS issuance sequence.
+3. Change *only* the exact required A/AAAA/CNAME at the current DNS provider. Do not change NS, MX, DKIM, SPF or mail records.
+4. Validate both hostnames, HTTPS renewal, intended canonical host, 200/redirect routes and forms on multiple networks.
+5. Migrate legacy URLs **case by case**: use 301 only for true equivalents. Old kitchen/order pages that have no appropriate replacement may intentionally return 410 or 404, or link to an approved retained brand site. Do not redirect every old restaurant page to office membership.
+6. Monitor error rate, login, mail, site availability and search console during stabilization period. Revert DNS and/or image if business-critical failures occur.
+7. Archive/retire original MochaHost web files only after release completion; leave other hosted sites and email untouched.
+
+## Current release gate
+
+- [x] Business identity decision B approved by owner
+- [x] Code and GitHub Docker/container-smoke CI passed
+- [x] Coolify screenshot showed resource Running
+- [ ] Website and database/files recovery copies created and **restore tested**
+- [ ] Old DNS/web/email zone captured
+- [ ] New HTTPS preview + actual auth/forms and redirects verified
+- [ ] Office locations, pricing, ratings, legal/contact claims verified by owner
+- [ ] Explicit technical release approval and cutover window
+- [ ] New public host and SSL tested
+- [ ] Post-cutover production acceptance signed off
+
+Release issue: https://github.com/takatakca/co-work.ca-montreal-launch/issues/3
+
+## Optional read-only DNS evidence
+
+`node scripts/ops/co-work-public-baseline.mjs` collects public DNS answers and public HTTP response codes **without modifying** any network resource. CI has a separate workflow running this and attaching sanitized JSON evidence. It does **not** replace a provider zone export or certified full-site backup.
