@@ -5,6 +5,8 @@ import { lovable } from "@/integrations/lovable";
 import { siteConfig } from "@/config/site";
 import { trackEvent as track } from "@/lib/analytics";
 import type { Lang } from "@/i18n/translations";
+import { safeRedirect } from "@/lib/safe-redirect";
+export { safeRedirect } from "@/lib/safe-redirect";
 
 export type ProfileMetadata = {
   first_name?: string;
@@ -40,13 +42,6 @@ export function adminLoginPath(): string {
 
 export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-/** Only permit same-origin relative paths (prevents open-redirect). */
-export function safeRedirect(param: string | null | undefined): string | null {
-  if (!param) return null;
-  if (!param.startsWith("/") || param.startsWith("//")) return null;
-  return param;
 }
 
 /** Send passwordless magic link + OTP code to an existing user. */
