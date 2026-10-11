@@ -55,6 +55,7 @@ export function OperatorForm({ lang }: { lang: Lang }) {
     setSubmitting(true);
     setError(null);
     try {
+      let saved = false;
       if (hasBackend()) {
         const res = await apiFetch("/api/leads", {
           method: "POST",
@@ -70,6 +71,7 @@ export function OperatorForm({ lang }: { lang: Lang }) {
           }),
         });
         if (!res.ok) throw new Error(res.error ?? "request_failed");
+        saved = true;
       } else if (siteConfig.authEnabled) {
         const { error: dbError } = await supabase.from("workspace_leads").insert({
           first_name: firstName,
@@ -85,7 +87,13 @@ export function OperatorForm({ lang }: { lang: Lang }) {
           language: lang,
         });
         if (dbError) throw dbError;
+        saved = true;
       }
+      if (!saved) throw new Error(
+        lang === "fr"
+          ? "Le formulaire n'est pas encore connecté. Veuillez réessayer plus tard."
+          : "The form is not connected yet. Please try again later."
+      );
       setDone(true);
       trackEvent("operator_onboarding_submit", { lang, spaceType, role });
     } catch (err) {
