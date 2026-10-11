@@ -87,7 +87,7 @@ $$;
 rollback;
 
 -- Dedicated API role is tenant-scoped and cannot touch shared master data.
-do $
+do $$
 begin
   if not has_table_privilege('cowork_api','cowork.workspace_leads','INSERT')
      or has_table_privilege('cowork_api','public.clients','SELECT') then
@@ -97,19 +97,19 @@ begin
     raise exception 'scoped API must not get auth schema access';
   end if;
 end
-$;
+$$;
 
 begin;
 set local role cowork_api;
 set local app.cowork_tenant_id = 'aaaaaaaa-0000-4000-8000-000000000001';
-do $
+do $$
 begin
   if (select count(*) from cowork.workspace_leads) <> 1
      or (select count(*) from cowork.staff_memberships) <> 1 then
     raise exception 'dedicated role can see another tenant';
   end if;
 end
-$;
+$$;
 update cowork.workspace_leads set status='contacted'
 where tenant_id='aaaaaaaa-0000-4000-8000-000000000001';
 rollback;
@@ -117,14 +117,14 @@ rollback;
 begin;
 set local role cowork_api;
 set local app.cowork_tenant_id = 'bbbbbbbb-0000-4000-8000-000000000002';
-do $
+do $$
 begin
   if (select count(*) from cowork.workspace_leads) <> 1
      or (select count(*) from cowork.staff_memberships) <> 1 then
     raise exception 'dedicated role B isolation failed';
   end if;
 end
-$;
+$$;
 rollback;
 
 select 'CO-WORK isolated schema / RLS fixture: PASS' as result;
