@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-11 | ChatGPT (CO-WORK auth UX) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Prevent indefinite login/signup loading and Google OAuth false status on provider failures, without changing auth provider | patch forms, run CI, hand off
+- 2026-10-11 | ChatGPT (CO-WORK auth UX) | ops/coolify-co-work-pilot-20261011 → PR #1 | done; provider E2E BLOCKED | Hardened OTP login, signup and OAuth error paths; nonredirecting Google session checked before navigation; TypeScript CI passed | verify final Docker CI, then test against authorized existing CO-WORK Supabase provider before enabling live auth
 
 - 2026-10-11 | ChatGPT (CO-WORK integration/security) | ops/coolify-co-work-pilot-20261011 → PR #1 | done, release BLOCKED | Applied tailored ecosystem/agent-handoff docs; verified master 1LV/REVERS-only contracts; fixed open-redirect patterns and callback error handling, added 16 regression cases and TypeScript CI; README truthfulness corrected; vendor-exit issue #4 opened | verify latest CI and Coolify commit; owner provide existing CO-WORK database, verified legacy backup, HTTPS preview and office facts before cutover
 
