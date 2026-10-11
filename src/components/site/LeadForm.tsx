@@ -94,6 +94,7 @@ export function LeadForm() {
           language: lang,
         });
         if (error) throw error;
+        handled = true;
       } else if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
         const payload: Record<string, string> = {};
         fd.forEach((v, k) => { if (k !== "website") payload[k] = String(v); });
@@ -103,7 +104,16 @@ export function LeadForm() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        handled = true;
       }
+
+      // "demo" mode or a missing external endpoint cannot persist any request.
+      // Never tell a real customer that an unconfigured form was received.
+      if (!handled) throw new Error(
+        lang === "fr"
+          ? "Le formulaire n'est pas encore connecté. Veuillez réessayer plus tard."
+          : "This form is not connected yet. Please try again later."
+      );
 
       setSubmitted(true);
       trackSuccess();
@@ -133,8 +143,8 @@ export function LeadForm() {
               <h3 className="mt-3 text-2xl">{lang === "fr" ? "Merci — nous vous contacterons bientôt." : "Thanks — we'll be in touch."}</h3>
               <p className="mt-2 text-muted-foreground">
                 {lang === "fr"
-                  ? "Un membre de notre équipe à Montréal vous contactera d'ici un jour ouvrable."
-                  : "A member of our Montreal team will reach out within one business day with workspace options that match your needs."}
+                  ? "Votre demande a été enregistrée. Notre équipe pourra la consulter."
+                  : "Your request was saved for review by our team."}
               </p>
             </div>
           ) : (
