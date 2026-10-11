@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-11 | ChatGPT (CO-WORK protected API) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Integrate fail-closed and tenant-scoped Fastify lead endpoints for proposed cowork schema; no TAKATAK V1 production writes | implement and test with isolated fixture, update release gate
+- 2026-10-11 | ChatGPT (CO-WORK protected API) | ops/coolify-co-work-pilot-20261011 → PR #1 | code/test done; production NOT ENABLED | Built fail-closed tenant API, dedicated DB role and transaction scope, idempotent lead/consent/rate limits, membership-gated admin list/status; wired lead/operator/admin behind explicit opt-in; disposable PostgreSQL restricted-login HTTP/RLS tests and frontend/backend CI passed | owner verify independent DB/storage restoration, exact CO-WORK tenant mapping + old Auth source and office facts; approve schema rollout and HTTPS Coolify test before any cutover
 
 - 2026-10-11 | ChatGPT (CO-WORK database) | ops/coolify-co-work-pilot-20261011 → PR #1 | done, production schema NOT APPLIED | Verified correct TAKATAK V1 project but no CO-WORK tables/tenant link and historical app URL points elsewhere; prepared cowork schema and CI static SQL checks, tested tenant A/B RLS in disposable PostgreSQL; Fastify backend CI build passed; issue #5 covers protected API integration | owner verify TAKATAK V1 backup/restore and old CO-WORK identity/data mapping; approve tenant and schema rollout before any production DB write
 
