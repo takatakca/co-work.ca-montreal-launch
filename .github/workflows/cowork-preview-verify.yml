@@ -105,5 +105,7 @@ jobs:
         run: npm run prisma:generate
       - name: Typecheck independent Fastify API
         run: npm run typecheck
+      - name: Verify unconfigured tenant API fails closed
+        run: npx tsx --test test/cowork.test.ts
       - name: Build independent Fastify API
         run: npm run build
