@@ -1,6 +1,6 @@
 # CO WORK.CA — Montreal Coworking Site
 
-Production-ready landing page for **CO WORK.CA**, a Montreal coworking brand.
+CO-WORK office marketplace application. **Public production cutover is still gated** by verified office inventory, a restorable legacy-site backup, authentic database and authorization checks, and a safe DNS/no-mail plan.
 Built with React 19 + TypeScript + Tailwind v4 on TanStack Start (Vite 7),
 configured to **prerender to fully static HTML** for upload to any
 shared hosting (MochaHost, cPanel, Apache, Nginx, S3, etc.).
@@ -110,40 +110,25 @@ dist/
 | Header nav & top banner | `src/components/site/Header.tsx` |
 | Footer columns & social | `src/components/site/Footer.tsx` |
 
-### Wiring up the lead form
+### Lead submission (the currently implemented workflow)
 
-`src/components/site/LeadForm.tsx` is configurable from `src/config/site.ts`:
+CO-WORK does **not** require an email mailbox or newsletter service. In `src/config/site.ts`, `leadFormMode` resolves to `supabase` when no verified API is configured and `backend` only when a public `VITE_API_BASE_URL` is set.
 
-```ts
-export const siteConfig = {
-  siteUrl: "https://co-work.ca",
-  notificationEmail: "", // no public mailbox: contact goes through form
-  leadFormMode: "demo",      // "demo" | "external"
-  leadFormEndpoint: "",      // e.g. "https://formspree.io/f/abc123"
-};
-```
+- `src/components/site/LeadForm.tsx` inserts into `public.workspace_leads` using the approved existing Supabase project, subject to RLS.
+- `src/components/site/OperatorForm.tsx` submits to its approved API or database table only when configured.
+- Both forms display **success only after an actual save**. Unconfigured or failed submissions show an error; demonstration mode must never pretend an inquiry was accepted.
+- An authorized CO-WORK staff user must confirm receiving the inquiry through the independent admin dashboard and audit role-based data access.
+- The CO-WORK Supabase project referenced by the historical public config has **not** been verified in the currently connected Supabase account. Do not create a duplicate project or use TAKATAK's master database instead.
+- The independent `server/` API is not verified deployed. Do not set `VITE_API_BASE_URL` before it is ready.
 
-- **Demo mode** (default) — validates client-side and shows the success state.
-  Use this until you've picked a form provider.
-- **External mode** — set `leadFormMode: "external"` and paste your endpoint
-  into `leadFormEndpoint`. The form will `POST` JSON to that URL and show
-  loading / success / error states.
+See `docs/CO_WORK_SUPABASE_READONLY_CHECKS.sql` for read-only RLS/schema checks and `docs/TAKATAK_ECOSYSTEM.md` for the authorized master-platform boundary.
 
-Recommended providers (free tiers, no backend needed, work perfectly with the
-static `dist/` upload on MochaHost):
+## Coolify deployment (in progress)
 
-- **Formspree** — https://formspree.io → create form → copy the
-  `https://formspree.io/f/XXXX` endpoint.
-- **Getform** — https://getform.io → new endpoint → copy the URL.
-- **Web3Forms** — https://web3forms.com → free key, endpoint is
-  `https://api.web3forms.com/submit` (you'll also need to include the
-  `access_key` field — add it as a hidden input in `LeadForm.tsx`).
-
-Alternative: drop a small PHP script in `public_html/` and point
-`leadFormEndpoint` at it; use cPanel's `mail()` to deliver.
-
-
----
+- Resource: `CO-WORK / production / co-work-web-production`; image built using `Dockerfile.coolify`, internal Nginx port `8080`, health endpoint `/healthz`.
+- Migration branch: `ops/coolify-co-work-pilot-20261011`; PR #1. CI validates npm install, TypeScript, auth redirects, static routes, Docker image and container HTTP requests.
+- Owner's screenshot showed **Running**, but this does not verify the latest commit or customer database/auth flows.
+- **Keep `co-work.ca` DNS at the original host** until release issue #3 is resolved and the operator approves cutover. Back up the legacy site and all data, test restore, verify preview and office facts, and preserve other domains' mail/hosting.
 
 ## 6. Authentication (OTP + Google)
 
