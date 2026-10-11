@@ -32,6 +32,29 @@ The owner's 2026-10-11 Coolify screenshots show **six existing projects** (ALKAO
 
 This configuration is a **candidate to test**, not a claim that the Dockerfile has already passed CI or has deployed successfully.
 
+## 2026-10-11 — Coolify Git SSH authentication blocker (operator action)
+
+Observed production-environment preview attempt at 07:48 UTC:
+
+- `git ls-remote <private-SSH-remote> refs/heads/ops/coolify-co-work-pilot-20261011`
+- `Permission denied (publickey)` / exit 128, before source checkout, build or container startup.
+- This is a **Coolify Git authentication mismatch**, not an npm, Dockerfile or application-build failure. The source branch exists and its GitHub Actions CI passed install, production build, prerender verification and Docker-image build.
+- The previously attached Coolify SSH key may be a GitHub App-generated/private key instead of a repository-authorized SSH deploy key. **Do not repurpose or replace the shared server SSH key**.
+
+**Preferred operator resolution for the existing SSH-based Coolify resource:**
+
+1. In Coolify **Keys & Tokens → Private Keys**, create a **dedicated** read-only repository deploy key such as `coolify-co-work-github-readonly` and copy only its **public** key.
+2. In GitHub repo **Settings → Deploy keys → Add deploy key**, paste the matching public key; **Allow write access OFF**.
+3. Select the corresponding dedicated Coolify private key on the **CO-WORK → co-work-web-production → Git Source** screen, then save.
+4. Recheck the SSH repository location and branch and retry a protected preview deployment. Never expose a private key, Coolify token, or credentials in chat or logs.
+5. If the existing resource was actually created through the GitHub App integration, first ensure it is installed for this repository via **Coolify → Sources → [GitHub App] → General → Repositories**, and recreate the resource using **Private Repository (with GitHub App)** only if the initial resource type cannot be corrected. Do not create a duplicate live hostname.
+
+Keep production DNS and current MochaHost site unchanged until preview functions pass.
+
+Official operator references:
+- https://coolify.io/docs/applications/sources/github/deploy-key
+- https://coolify.io/docs/applications/sources/github/app
+
 ## Mandatory access (share via authorized account invitations, not chat)
 
 1. **Coolify**: designated infrastructure operator/team account with access to the existing Coolify server and project creation; provide resource inventory first. Do not create a second Coolify installation. A read-only tour is sufficient for initial verification; deployment permissions later.
