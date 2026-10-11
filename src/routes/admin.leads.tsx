@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { buildHead } from "@/lib/seo";
+import { siteConfig } from "@/config/site";
+import { apiFetch } from "@/lib/api";
 
 type Lead = {
   id: string;
@@ -27,6 +29,7 @@ type Lead = {
 type AuthState =
   | { kind: "loading" }
   | { kind: "signed-out" }
+  | { kind: "error"; message: string }
   | { kind: "no-access"; email: string }
   | { kind: "signed-in"; email: string; isAdmin: boolean };
 
@@ -43,28 +46,60 @@ function AdminLeadsPage() {
   useEffect(() => {
     let active = true;
     const refresh = async () => {
-      // getSession() reads the locally stored session, so a signed-out visitor is
-      // never left on an endless spinner when the auth endpoint is slow/unreachable.
-      const { data: sessionRes } = await supabase.auth.getSession();
-      if (!active) return;
-      const user = sessionRes.session?.user ?? null;
-      if (!user) {
-        setAuth({ kind: "signed-out" });
-        setLeads(null);
-        return;
+      try {
+        const { data: sessionRes, error: sessionError } = await supabase.auth.getSession();
+        if (!active) return;
+        if (sessionError) throw sessionError;
+        const session = sessionRes.session;
+        const user = session?.user ?? null;
+        if (!user || !session) {
+          setAuth({ kind: "signed-out" });
+          setLeads(null);
+          return;
+        }
+        if (siteConfig.coworkTenantApiEnabled) {
+          // The approved CO-WORK API, not a global TAKATAK role or public table,
+          // verifies this user's tenant staff membership server-side.
+          const response = await apiFetch<{ items: Lead[] }>(
+            "/api/v1/cowork/admin/leads?limit=100",
+            { method: "GET", token: session.access_token },
+          );
+          if (!active) return;
+          if (!response.ok) {
+            setLeads(null);
+            if (response.status === 403) {
+              setAuth({ kind: "no-access", email: user.email ?? "" });
+            } else if (response.status === 401) {
+              setAuth({ kind: "signed-out" });
+            } else {
+              setAuth({ kind: "error", message: "CO-WORK admin data is not available yet." });
+            }
+            return;
+          }
+          setLeads(response.data.items);
+          setAuth({ kind: "signed-in", email: user.email ?? "", isAdmin: true });
+          return;
+        }
+        // Legacy project path remains intact until an approved migration.
+        const { data: rolesData, error: rolesError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id);
+        if (rolesError) throw rolesError;
+        if (!active) return;
+        const roles = (rolesData ?? []).map((r) => r.role);
+        if (!roles.includes("admin") && !roles.includes("staff")) {
+          setAuth({ kind: "no-access", email: user.email ?? "" });
+          setLeads(null);
+          return;
+        }
+        setAuth({ kind: "signed-in", email: user.email ?? "", isAdmin: true });
+      } catch {
+        if (active) {
+          setAuth({ kind: "error", message: "CO-WORK admin authentication is unavailable." });
+          setLeads(null);
+        }
       }
-      const { data: rolesData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
-      const roles = (rolesData ?? []).map((r) => r.role);
-      const isAdmin = roles.includes("admin") || roles.includes("staff");
-      if (!isAdmin) {
-        setAuth({ kind: "no-access", email: user.email ?? "" });
-        setLeads(null);
-        return;
-      }
-      setAuth({ kind: "signed-in", email: user.email ?? "", isAdmin: true });
     };
     void refresh();
     const { data: sub } = supabase.auth.onAuthStateChange(() => { void refresh(); });
@@ -72,7 +107,7 @@ function AdminLeadsPage() {
   }, []);
 
   useEffect(() => {
-    if (auth.kind !== "signed-in") return;
+    if (auth.kind !== "signed-in" || siteConfig.coworkTenantApiEnabled) return;
     setLoadingLeads(true);
     setError(null);
     supabase
@@ -102,18 +137,46 @@ function AdminLeadsPage() {
   const handleSignOut = async () => { await supabase.auth.signOut(); };
 
   const updateStatus = async (id: string, status: string) => {
-    const { error } = await supabase
-      .from("workspace_leads")
-      .update({ status: status as "new" | "contacted" | "qualified" | "closed" | "spam" })
-      .eq("id", id);
-    if (error) { setError(error.message); return; }
-    setLeads((cur) => cur?.map((l) => l.id === id ? { ...l, status } : l) ?? null);
+    try {
+      if (siteConfig.coworkTenantApiEnabled) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new Error("Session expired. Sign in again.");
+        const response = await apiFetch(
+          `/api/v1/cowork/admin/leads/${encodeURIComponent(id)}/status`,
+          { method: "PATCH", token, body: JSON.stringify({ status }) },
+        );
+        if (!response.ok) throw new Error(response.error);
+      } else {
+        const { error: updateError } = await supabase
+          .from("workspace_leads")
+          .update({ status: status as "new" | "contacted" | "qualified" | "closed" | "spam" })
+          .eq("id", id);
+        if (updateError) throw updateError;
+      }
+      setLeads((cur) => cur?.map((l) => l.id === id ? { ...l, status } : l) ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update the request");
+    }
   };
 
   // ---- Render ----
 
   if (auth.kind === "loading") {
     return <Centered><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></Centered>;
+  }
+
+  if (auth.kind === "error") {
+    return (
+      <Centered>
+        <div role="alert" className="max-w-md rounded-2xl border bg-card p-8 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />
+          <h1 className="mt-3 text-2xl font-display">Admin unavailable</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{auth.message}</p>
+          <Button asChild variant="outline" className="mt-5"><Link to="/">Return to website</Link></Button>
+        </div>
+      </Centered>
+    );
   }
 
   if (auth.kind === "signed-out") {
