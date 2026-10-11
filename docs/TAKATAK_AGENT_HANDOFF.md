@@ -14,6 +14,17 @@ Read `AGENTS.md` and `WORKLOG.md` **before touching code**. Do not restart the w
 - Business and integration scope: `docs/TAKATAK_ECOSYSTEM.md`
 - DNS/backup/rollback: `docs/CO_WORK_CUTOVER_RUNBOOK.md`
 
+## 2026-10-11 — Confirmed intended Supabase home
+
+Owner identified **TAKATAK User Official Dashboard V1** as the Supabase project under which CO-WORK should be organized. Direct read-only database inspection confirmed project active and product-isolated schemas exist, but **no CO-WORK schema, lead/role table or exact CO-WORK client/brand/domain entry currently exists**. The original CO-WORK VITE config refers to a different, unavailable Supabase project; do not blindly replace it.
+
+- Prepared `docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql` for a new `cowork` tenant schema, **not applied** to production.
+- CI static guard: `scripts/verify-takatak-v1-boundary.mjs`.
+- CI disposable PostgreSQL RLS test: `scripts/sql/cowork-fixture.sql` plus `scripts/sql/cowork-isolation-tests.sql`. Tenant A/B and unrelated identity boundaries passed.
+- Implementation and master linking backlog: [issue #5](https://github.com/takatakca/co-work.ca-montreal-launch/issues/5).
+- Existing `server/` Fastify API still writes into its own Prisma models and is not wired to the new `cowork` schema. The React admin still reads `public.user_roles` and `public.workspace_leads`. Simply applying the SQL does not make it functional.
+- Before deployment: verified database backup, legacy account mapping, tenant registration/entitlements, reviewed server-side ingress, RLS/role tests, authorized admin E2E. Never point the live frontend to V1 or another tenant until these tasks are done.
+
 ## Completed code changes on PR #1
 
 - Fixed npm lockfile and static prerender.
