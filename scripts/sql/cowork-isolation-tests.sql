@@ -13,9 +13,9 @@ insert into cowork.tenants(id,slug,master_client_id,display_name) values
 insert into cowork.staff_memberships(tenant_id,user_id,role) values
   ('aaaaaaaa-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','admin'),
   ('bbbbbbbb-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','staff');
-insert into cowork.workspace_leads(id,tenant_id,first_name,last_name,email) values
-  ('aaaaaaaa-0000-4000-8000-000000000011','aaaaaaaa-0000-4000-8000-000000000001','Synthetic','A','a@example.invalid'),
-  ('bbbbbbbb-0000-4000-8000-000000000022','bbbbbbbb-0000-4000-8000-000000000002','Synthetic','B','b@example.invalid');
+insert into cowork.workspace_leads(id,tenant_id,first_name,last_name,email,payload_hash) values
+  ('aaaaaaaa-0000-4000-8000-000000000011','aaaaaaaa-0000-4000-8000-000000000001','Synthetic','A','a@example.invalid',repeat('a',64)),
+  ('bbbbbbbb-0000-4000-8000-000000000022','bbbbbbbb-0000-4000-8000-000000000002','Synthetic','B','b@example.invalid',repeat('b',64));
 
 -- Anonymous clients do not have direct access to customer data.
 do $$
@@ -84,6 +84,47 @@ begin
   end if;
 end
 $$;
+rollback;
+
+-- Dedicated API role is tenant-scoped and cannot touch shared master data.
+do $
+begin
+  if not has_table_privilege('cowork_api','cowork.workspace_leads','INSERT')
+     or has_table_privilege('cowork_api','public.clients','SELECT') then
+    raise exception 'scoped API privileges missing or too broad';
+  end if;
+  if has_schema_privilege('cowork_api','auth','USAGE') then
+    raise exception 'scoped API must not get auth schema access';
+  end if;
+end
+$;
+
+begin;
+set local role cowork_api;
+set local app.cowork_tenant_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+do $
+begin
+  if (select count(*) from cowork.workspace_leads) <> 1
+     or (select count(*) from cowork.staff_memberships) <> 1 then
+    raise exception 'dedicated role can see another tenant';
+  end if;
+end
+$;
+update cowork.workspace_leads set status='contacted'
+where tenant_id='aaaaaaaa-0000-4000-8000-000000000001';
+rollback;
+
+begin;
+set local role cowork_api;
+set local app.cowork_tenant_id = 'bbbbbbbb-0000-4000-8000-000000000002';
+do $
+begin
+  if (select count(*) from cowork.workspace_leads) <> 1
+     or (select count(*) from cowork.staff_memberships) <> 1 then
+    raise exception 'dedicated role B isolation failed';
+  end if;
+end
+$;
 rollback;
 
 select 'CO-WORK isolated schema / RLS fixture: PASS' as result;
