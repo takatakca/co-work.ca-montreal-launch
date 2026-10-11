@@ -37,7 +37,6 @@ export async function requireCoworkIdentity(request: FastifyRequest): Promise<Co
         apikey: env.supabaseAnonKey,
         Accept: 'application/json',
       },
-      cache: 'no-store',
       signal: AbortSignal.timeout(5000),
     });
   } catch {
