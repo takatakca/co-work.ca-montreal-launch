@@ -1,0 +1,87 @@
+# CO WORK.CA — Coolify migration pilot (2026-10-11)
+
+Status: **PREPARATION ONLY — no production deployment or DNS change verified**.
+
+This is domain **01** of the GROUPE TAKATAK one-domain-at-a-time migration. Preserve the current working site and its data. Continue from the latest approved main branch; review AGENTS.md and WORKLOG.md first.
+
+## Observed code state (GitHub)
+
+- Domain: `co-work.ca` (repository's canonical site URL).
+- Repository: `takatakca/co-work.ca-montreal-launch` (private; default branch `main`).
+- Public frontend: React/TanStack Start; prerendered static output under `dist/client` or `dist`. Root package scripts: `npm run build` then `npm run verify:static`. The existing verifier checks all required prerendered routes. Serve exactly the directory reported by the verifier.
+- Backend: `server/` (Fastify/Prisma), independently deployable on port **8787** with `GET /api/health`. `server/README.md` explicitly says the API **is not deployed yet**; confirm live reality before enabling its build-time integration.
+- Backend production commands (from the README): `npm ci`, `npm run prisma:generate`, `npm run build`, then `npm start` from `server/`. Database migration `npm run prisma:deploy` requires approved/verified `DATABASE_URL` and a backup.
+- Public API URL candidate: `api.co-work.ca` (not proven to exist or to be assigned to this host).
+- Frontend `VITE_API_BASE_URL` is baked into the static assets **at build time**. Leave unset while backend readiness is unverified; switch only after an API is healthy with real DB and integration tests.
+- Frontend OTP/Google OAuth callback URLs include `/auth/callback` and `/fr/auth/callback`. Test direct navigation, redirects, sessions and admin authorization after hosting changes.
+- Root of repository contains a committed `.env` file (contents **not inspected** in this audit). Treat as a potentially exposed configuration until safely audited. Adding ignore patterns does **not** untrack historic versions or rotate any credentials. Inspect privately and rotate any secrets if present, then remove from version control under separate, reviewed remediation (and history as appropriate). Keep `.env.example` for placeholders.
+
+## Mandatory access (share via authorized account invitations, not chat)
+
+1. **Coolify**: designated infrastructure operator/team account with access to the existing Coolify server and project creation; provide resource inventory first. Do not create a second Coolify installation. A read-only tour is sufficient for initial verification; deployment permissions later.
+2. **Contabo VPS**: named SSH account with existing public-key authentication and read-only diagnostic privileges first. Never paste SSH private keys, sudo passwords, or root access in PR/chat.
+3. **Domain DNS registrar/provider** for `co-work.ca`: permission to read the current zone and TTLs, then separately authorize specific A/AAAA/CNAME updates for cutover. Preserve MX/SPF/DKIM/DMARC and all mail-related records.
+4. **MochaHost cPanel**: access to inspect current document root, existing applications, rewrite rules, DNS and a recovery copy. Read-only is enough until cutover.
+5. **Database/Auth**: Supabase project identification and read-only configuration review, plus approved operational access for staging. Never expose service-role or connection credentials in messages.
+6. **GitHub**: existing repo permission is sufficient for code preparation. Keep protected production branch and reviewers.
+
+### Preflight: do this before any write or domain switch
+
+Record in a private operations ticket (without secret values):
+
+- Coolify server identifier, version, proxy, CPU/RAM/disk headroom, running resource list, valid backups and recovery access.
+- Live `co-work.ca` and `www.co-work.ca`: current DNS answer, HTTP response, SSL certificate, website screenshot, all redirects and auth routes.
+- Current provider of DNS and email; any proxies or CDN.
+- Whether `api.co-work.ca` already exists; if yes identify owner and release.
+- Whether the frontend currently uses Supabase directly; which features depend on the API.
+- A complete file/database/upload backup and tested rollback mechanism.
+- Dependency/build lockfile, environment variable **names only**, secret exposure audit and action plan.
+
+### Gate A — Prepare Coolify preview (no public cutover)
+
+1. Reuse the existing Coolify server. Create **CO-WORK** project only if absent, environment `staging`.
+2. First prepare a static frontend resource **without enabling the new API**. Build with the lockfile and verify output via `npm run verify:static`. Use a static-serving image/web server and correct SPA fallback for callback/private routes; do not run `vite dev` or `vite preview` as a production server.
+3. Use a protected preview hostname; do not use the production domain yet. Apply HTTPS and restricted access.
+4. Verify **every** prerendered route via the existing script plus direct HTTP tests. Verify languages, canonical tags, search/robots/sitemap, assets, forms, browser refresh on `/login` and callback routes, and mobile layout.
+5. Run a dependency/security scan and secret audit prior to production image publication.
+6. Keep an image/version identifier tied to the exact tested Git commit.
+
+### Gate B — Optional backend preview (separate resource)
+
+Only if the business needs backend capabilities and readiness has been approved:
+
+1. Identify the correct Supabase/Prisma database **without creating a duplicate master customer database**.
+2. Build a separate service from `server/` using its own `package-lock.json`; configure proper build context.
+3. Deploy in `staging` with private credentials and port 8787; proxy HTTPS under an approved staging API hostname.
+4. Validate `/api/health`; `database: unconfigured` is **not** acceptance for DB-backed features.
+5. Back up and separately approve any production Prisma migration. Do not run it in an automatic Docker startup command.
+6. Test lead capture, booking, protected admin routes, JWT verification, CORS, rate limiting and failure behavior.
+7. Only when production-ready, set the correct production `VITE_API_BASE_URL` and rebuild the frontend. Changing a Coolify runtime environment variable without rebuilding does not alter a static JS bundle.
+
+### Gate C — Production cutover, requiring owner approval
+
+1. Capture final MochaHost state and a reliable rollback target.
+2. Perform a version-pinned production deploy; test it using a safe preview/hostname route.
+3. Change only the exact web DNS records required, leaving mail untouched.
+4. Validate browser flows, all pages, TLS, forms, sign-in/OTP, OAuth callbacks, redirects, admin permissions, analytics and performance.
+5. Monitor errors and 5xx, and verify automatic redeploy and rollback to a prior immutable version.
+6. Disable obsolete **web** deployment workflows only after verification. Do not terminate cPanel/PHP/email services that serve other domains.
+
+### Acceptance checklist
+
+- [ ] Existing Contabo and Coolify state recorded
+- [ ] Exact DNS/registrar/cPanel ownership verified
+- [ ] Existing site and state-backed up
+- [ ] Potential committed `.env` audited and remediated as necessary
+- [ ] Preview deployment built and all static routes checked
+- [ ] API necessity and canonical deployment status determined
+- [ ] API tested with real dependencies if activated
+- [ ] Approved production cutover and verified SSL
+- [ ] Forms/auth/SEO/mobile fully tested in public production
+- [ ] Rollback and monitoring verified
+- [ ] MochaHost web processes retired *only if present*
+- [ ] Release and DNS evidence recorded, then mark domain 01 VERIFIED
+
+## After domain 01
+
+Advance to `on2go.ca` as domain 02, reusing the validated static-deployment template. Do not proceed to live DNS changes before this pilot is verified. Never mark any domain migrated merely because documentation or a pull request exists.
