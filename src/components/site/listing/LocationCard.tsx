@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Star, MapPin, Check, ArrowRight, CircleDot } from "lucide-react";
+import { MapPin, Check, ArrowRight, CircleDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { amenityIcons, amenityLabel } from "@/data/amenities";
 import { availabilityLabels, locationBadgeLabels, type Location } from "@/data/locations";
@@ -48,10 +48,6 @@ export function LocationCard({ location, lang, selected, onToggleCompare, eager 
           ))}
         </ul>
 
-        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-background/95 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-          <Star className="h-3 w-3 fill-accent text-accent" aria-hidden /> {location.rating.toFixed(1)}
-          <span className="font-normal text-muted-foreground">· {c.reviews(location.reviewCount)}</span>
-        </span>
 
         <label
           className={`absolute bottom-3 right-3 inline-flex cursor-pointer select-none items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors ${
