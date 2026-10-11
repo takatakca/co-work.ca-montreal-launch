@@ -81,3 +81,29 @@ jobs:
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
           docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
+
+  verify-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    env:
+      # Fake local-only URL, required for Prisma code generation/compilation;
+      # this job never connects to any Supabase/production database.
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/cowork_unconnected
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Clean install backend dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate backend Prisma client without a database connection
+        run: npm run prisma:generate
+      - name: Typecheck independent Fastify API
+        run: npm run typecheck
+      - name: Build independent Fastify API
+        run: npm run build
