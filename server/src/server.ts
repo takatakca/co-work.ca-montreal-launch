@@ -37,15 +37,20 @@ export async function buildServer() {
   );
 
   app.get('/api/health', async () => ({
-    status: 'ok',
+    status: env.coworkApiOnly ? 'configuration_only' : 'ok',
     version: VERSION,
-    database: await databaseStatus(),
+    // COWORK tenant health is unverified until controlled DB/Auth E2E passes.
+    database: env.coworkApiOnly ? 'not_checked' : await databaseStatus(),
     timestamp: new Date().toISOString(),
   }));
 
-  await app.register(publicRoutes);
-  await app.register(adminRoutes);
-  await app.register(memberRoutes);
+  // A dedicated CO-WORK tenant service must never expose the old Prisma routes
+  // or legacy global admin handler alongside a new TAKATAK V1 tenant.
+  if (!env.coworkApiOnly) {
+    await app.register(publicRoutes);
+    await app.register(adminRoutes);
+    await app.register(memberRoutes);
+  }
   await app.register(coworkRoutes);
 
   return app;
