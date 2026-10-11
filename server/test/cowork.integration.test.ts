@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 
 process.env.VITEST = '1';
+process.env.COWORK_API_ONLY = 'true';
 process.env.COWORK_AUTH_PROJECT_REF = 'pcjfahhlozsseqqevimi';
 process.env.SUPABASE_URL = 'https://pcjfahhlozsseqqevimi.supabase.co';
 process.env.COWORK_TENANT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
