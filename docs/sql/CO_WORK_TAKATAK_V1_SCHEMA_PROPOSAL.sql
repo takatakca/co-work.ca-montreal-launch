@@ -60,7 +60,7 @@ create table if not exists cowork.workspace_leads (
   status text not null default 'new'
     check (status in ('new','contacted','qualified','closed','spam')),
   request_kind text not null default 'workspace'
-    check (request_kind in ('workspace','operator','privacy','accessibility')),
+    check (request_kind in ('workspace','general','operator','privacy','accessibility')),
   -- Idempotent ingress: trusted API assigns a unique id per accepted request.
   source_request_id uuid unique,
   payload_hash text not null check (payload_hash ~ '^[a-f0-9]{64}$')
