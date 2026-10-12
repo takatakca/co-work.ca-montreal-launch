@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-12 | ChatGPT (CO-WORK backup evidence) | ops/coolify-co-work-pilot-20261011 → PR #1 | code done, real backup/restore BLOCKED | Added local-only website+SQL SHA-256/integrity preflight, synthetic valid/corrupt regressions in GitHub CI and private restore operator guide; reconfirmed staging cowork RLS 4 tables/9 policies and no production cowork schema | obtain actual offsite MochaHost archives and isolated restore proof, then authorized tenant/Auth/HTTPS acceptance before DNS
+
 - 2026-10-12 | ChatGPT (CO-WORK native build + tenant DB) | ops/coolify-co-work-pilot-20261011 → PR #1; vendor validation PR #6 | code/STAGING done, production GATED | Applied isolated cowork schema to pre-existing TAKATAK STAGING only, verified 4 tables/9 RLS/zero rows/anon denied; bound API RLS to owner-managed session_user mapping and tested forged GUC denial; opted legacy lead writes OFF; removed Lovable OAuth broker and build wrapper in PR #6, native TanStack/Nitro static + API + DB CI passed and merged into this release branch | verify merged CI, stage real authorized Auth/provider and CO-WORK client mapping, MochaHost restore-tested backup, office inventory/price proofs, HTTPS Coolify API and controlled DNS cutover
 
 - 2026-10-12 | ChatGPT (CO-WORK DB tenant boundary) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Bind dedicated API logins to immutable owner-provisioned tenant mapping to prevent forged session variable cross-tenant access | SQL + disposable login tests, CI, rollout documentation
