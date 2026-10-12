@@ -6,6 +6,7 @@ on:
         description: "Exact audited 40-character commit SHA on the existing CO-WORK release branch"
         type: string
         required: true
+        default: '274ec0bbac5beebf6d01fd7d137b0dcd9ae9c562'
 
 permissions:
   contents: read
