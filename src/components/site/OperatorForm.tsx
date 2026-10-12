@@ -117,6 +117,15 @@ export function OperatorForm({ lang }: { lang: Lang }) {
     }
   };
 
+  if (!siteConfig.coworkTenantApiEnabled && !siteConfig.legacyLeadsEnabled) {
+    return (
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8" role="status">
+        <h2 className="text-2xl">{lang === "fr" ? "Inscription des partenaires bientôt disponible" : "Partner onboarding coming soon"}</h2>
+        <p className="mt-3 text-muted-foreground">{lang === "fr" ? "Nous activons un formulaire sécurisé. Les demandes ne sont pas enregistrées pour le moment." : "We are connecting secure applications. Submissions are not accepted yet."}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
