@@ -1,0 +1,58 @@
+name: CO-WORK 403 diagnostic (old vs new origin)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cowork-403-diagnostic.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check DNS via authoritative and major public resolvers
+        run: |
+          echo "=== DNS for apex/www, A and AAAA ==="
+          for host in co-work.ca www.co-work.ca preview.co-work.ca; do
+            for type in A AAAA CNAME; do
+              printf '%s %s: ' "$host" "$type"
+              dig +time=3 +tries=1 +short "$host" "$type" | paste -sd, || true
+            done
+          done
+          for resolver in 1.1.1.1 8.8.8.8 9.9.9.9; do
+            echo "=== $resolver ==="
+            dig +time=3 +tries=1 +short "@$resolver" co-work.ca A || true
+          done
+          for server in ns1.mysecurecloudhost.com ns2.mysecurecloudhost.com ns3.mysecurecloudhost.com ns4.mysecurecloudhost.com; do
+            echo "=== authoritative $server ==="
+            dig +time=3 +tries=1 +short "@$server" co-work.ca A || true
+          done
+      - name: Compare both IPs with identical HTTPS Host and SNI routing
+        shell: bash
+        run: |
+          echo "=== New Coolify origin ==="
+          for hostname in co-work.ca www.co-work.ca preview.co-work.ca; do
+            curl --silent --show-error --max-time 12 \
+              --resolve "$hostname:443:31.220.96.134" \
+              -o /tmp/cowork-new-body -w "$hostname | forced-new=31.220.96.134 | HTTP=%{http_code} | verifiedTLS=%{ssl_verify_result} | serverIP=%{remote_ip} | effective=%{url_effective}\n" \
+              "https://$hostname/" || true
+            grep -Eoi 'Forbidden|preparation|plateforme se prépare|permission to access|ErrorDocument' /tmp/cowork-new-body | head -5 || true
+          done
+          echo "=== Old MochaHost origin (HTTP and HTTPS) ==="
+          for scheme in http https; do
+            port=80; test "$scheme" = https && port=443
+            curl --silent --show-error --max-time 12 \
+              --resolve "co-work.ca:$port:209.42.24.127" \
+              -o /tmp/cowork-old-body -w "co-work.ca | forced-old=209.42.24.127 | HTTP=%{http_code} | verifiedTLS=%{ssl_verify_result} | serverIP=%{remote_ip}\n" \
+              "$scheme://co-work.ca/" || true
+            grep -Eoi 'Forbidden|preparation|permission to access|ErrorDocument' /tmp/cowork-old-body | head -6 || true
+          done
+      - name: Summary
+        if: always()
+        run: |
+          echo "Read-only test: verifies whether 403 is old Apache host or new Coolify." >> "$GITHUB_STEP_SUMMARY"
+          echo "No DNS, GitHub hosting secrets, Coolify routing, or MochaHost data was changed." >> "$GITHUB_STEP_SUMMARY"
