@@ -64,11 +64,17 @@ jobs:
           # The default build contains unverified office listings and must
           # remain non-indexable. Owner-approved launch uses an explicit flag.
           grep -Eiq 'name="robots"[^>]+noindex|noindex[^>]+name="robots"' /tmp/cowork-index.html
-          grep -iq 'Development preview' /tmp/cowork-index.html
-          grep -iq 'Our platform is in preparation' /tmp/cowork-index.html
-          grep -iq 'Notre plateforme se prépare' /tmp/cowork-fr-contact.html
-          if grep -Eiq 'CoworkingSpace|C\\$54|C\\$408|Book a tour' /tmp/cowork-index.html; then
-            echo "::error::Unverified office claims appeared in a draft homepage"
+          # The original complete website is shown, but draft listings remain
+          # visually labelled and noindex until genuine inventory is approved.
+          grep -iq 'Illustrative preview' /tmp/cowork-index.html
+          grep -iq 'Aperçu indicatif' /tmp/cowork-fr-contact.html
+          grep -iq 'data-cowork-full-ui="true"' /tmp/cowork-index.html
+          if grep -Eiq 'Our platform is in preparation|Technical preview — no commercial offers published' /tmp/cowork-index.html; then
+            echo "::error::Full marketplace still replaced by launch gate"
+            exit 1
+          fi
+          if grep -Eiq '"@type"[[:space:]]*:[[:space:]]*"CoworkingSpace"' /tmp/cowork-index.html; then
+            echo "::error::Unverified physical office structured data exposed"
             exit 1
           fi
           echo "Static web server smoke test passed."
