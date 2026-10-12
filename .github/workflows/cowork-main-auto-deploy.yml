@@ -1,0 +1,142 @@
+name: CO-WORK automatic production deployment from main
+
+on:
+  workflow_run:
+    workflows: ["CO WORK static preview verification"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cowork-main-autodeploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'takatakca/co-work.ca-montreal-launch' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == 'takatakca/co-work.ca-montreal-launch' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout the exact CI-approved main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Require current main tip and all three successful CI jobs
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main ops/coolify-co-work-pilot-20261011
+          if [ "$(git rev-parse origin/main)" != "$VERIFIED_SHA" ]; then
+            echo "main has moved past CI-approved SHA, so this older deployment is skipped"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
+          node --input-type=module <<'NODE'
+          const repo=process.env.GITHUB_REPOSITORY;
+          const id=process.env.CI_RUN_ID;
+          const response=await fetch('https://api.github.com/repos/'+repo+'/actions/runs/'+id+'/jobs?per_page=100',{
+            headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},
+            signal:AbortSignal.timeout(15000),
+          });
+          if(!response.ok)throw Error('Cannot verify exact full CI run');
+          const jobs=(await response.json()).jobs||[];
+          for(const name of ['verify-static','verify-api','verify-db-isolation']){
+            if(!jobs.some(x=>x.name===name&&x.conclusion==='success')){
+              throw Error('Required production verification job did not pass: '+name);
+            }
+          }
+          console.log('All three CI jobs passed for '+process.env.VERIFIED_SHA);
+          NODE
+          echo "current=true" >> "$GITHUB_OUTPUT"
+      - name: Keep existing Coolify source branch synchronized with main
+        if: steps.gate.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main ops/coolify-co-work-pilot-20261011
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ] && [ "$(git rev-parse origin/main)" != "${{ github.event.workflow_run.head_sha }}" ]; then
+            echo "Main changed while preparing release. Wait for latest CI."
+            exit 1
+          fi
+          git merge-base --is-ancestor origin/ops/coolify-co-work-pilot-20261011 HEAD
+          git push origin HEAD:refs/heads/ops/coolify-co-work-pilot-20261011
+          echo "Existing Coolify tracking branch now matches the tested main commit."
+      - name: Check dedicated CO-WORK webhook configuration
+        if: steps.gate.outputs.current == 'true'
+        env:
+          HOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
+          TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
+          UUID: ${{ vars.COWORK_COOLIFY_RESOURCE_UUID }}
+        run: |
+          node --input-type=module <<'NODE'
+          const e=process.env;
+          if(!e.HOOK||!e.TOKEN||!e.UUID)throw Error('Missing CO-WORK-specific Coolify GitHub Actions deployment settings');
+          const h=new URL(e.HOOK);
+          if(h.protocol!=='https:'||h.hostname!=='coolify.takatak.ca'||h.pathname!=='/api/v1/deploy'||
+             h.searchParams.get('uuid')!==e.UUID||h.searchParams.has('tag')||
+             !/^[A-Za-z0-9_-]{12,80}$/.test(e.UUID)){
+            throw Error('Webhook target differs from approved CO-WORK single resource');
+          }
+          console.log('Verified CO-WORK-only webhook');
+          NODE
+      - name: Redeploy approved main commit to Coolify
+        if: steps.gate.outputs.current == 'true'
+        env:
+          HOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
+          TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --request POST "$HOOK" \
+            --header "Authorization: Bearer $TOKEN" \
+            --output /tmp/cowork-deploy-result.json
+          echo "Requested deploy of the CO-WORK Coolify resource."
+      - name: Wait for full marketplace on production and preview
+        if: steps.gate.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            all_ready=true
+            for host in co-work.ca www.co-work.ca preview.co-work.ca; do
+              if ! curl --fail --silent --show-error --max-time 12 --header 'Cache-Control: no-cache' \
+                   "https://$host/?cowork_release=${{ github.event.workflow_run.head_sha }}" > "/tmp/${host//./-}-check.html"; then
+                all_ready=false
+                continue
+              fi
+              if ! grep -Fq 'data-cowork-full-ui="true"' "/tmp/${host//./-}-check.html" ||
+                 ! grep -Fq 'Illustrative preview' "/tmp/${host//./-}-check.html" ||
+                 ! grep -Eiq 'noindex' "/tmp/${host//./-}-check.html"; then
+                all_ready=false
+              fi
+            done
+            if [ "$all_ready" = true ]; then
+              echo "Full CO-WORK marketplace is now visible over HTTPS at the live domain, www and preview."
+              exit 0
+            fi
+            if [ $((attempt % 6)) -eq 0 ]; then echo "Waiting for Coolify build, routes and cached pages ($attempt/60)"; fi
+            sleep 10
+          done
+          echo "::error::Coolify accepted deployment but live pages have not switched to the full marketplace."
+          exit 1
+      - name: Release result
+        if: always()
+        run: |
+          echo "Production changes follow successful main branch CI and Coolify image rebuild; updates are not instantaneous." >> "$GITHUB_STEP_SUMMARY"
+          echo "A demo banner/noindex remains while example locations, pricing, authentication, and backend are unverified." >> "$GITHUB_STEP_SUMMARY"
