@@ -65,13 +65,12 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         <h2>Demandes générales</h2>
         <p>
           Pour les partenariats, la presse ou les questions générales, utilisez
-          le <a href="/fr/espace-coworking/montreal-qc#lead">formulaire de demande en ligne</a>.
+          le <a href="/fr/espace-coworking/montreal-qc?request=general#lead">formulaire de demande en ligne</a>.
         </p>
         <h2>Emplacements</h2>
         <p>
-          Trois emplacements au centre de Montréal&nbsp;: Centre-ville Sainte-Catherine,
-          Vieux-Montréal Saint-Antoine et Place Ville-Marie. Réservez une visite via
-          le formulaire de demande.
+          Les options et disponibilités des espaces de travail doivent être vérifiées
+          avant toute confirmation de visite ou de réservation.
         </p>
       </>
     ) : (
@@ -86,12 +85,12 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         <h2>General inquiries</h2>
         <p>
           For partnerships, press, or general questions, use the
-          <a href="/coworking-space/montreal-qc#lead"> online request form</a>.
+          <a href="/coworking-space/montreal-qc?request=general#lead"> online request form</a>.
         </p>
         <h2>Locations</h2>
         <p>
-          Three locations in central Montreal: Downtown Sainte-Catherine, Old Montreal
-          Saint-Antoine, and Place Ville-Marie. Book a tour through the request form.
+          Workspace locations and availability must be independently confirmed
+          before any tour or booking is arranged.
         </p>
       </>
     ),
@@ -118,8 +117,7 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         <h2>Vos droits</h2>
         <p>
           Vous pouvez en tout temps demander l'accès, la correction ou la suppression
-          de vos données à l'aide du <a href="/fr/espace-coworking/montreal-qc#lead">formulaire en ligne</a>.
-          Précisez «&nbsp;Confidentialité&nbsp;» dans votre demande.
+          de vos données à l'aide du <a href="/fr/espace-coworking/montreal-qc?request=privacy#lead">formulaire de confidentialité</a>.
         </p>
       </>
     ) : (
@@ -143,8 +141,7 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         <h2>Your rights</h2>
         <p>
           You may request access, correction, or deletion of your data using the
-          <a href="/coworking-space/montreal-qc#lead"> online request form</a>.
-          Specify "Privacy request" in your message.
+          <a href="/coworking-space/montreal-qc?request=privacy#lead"> privacy request form</a>.
         </p>
       </>
     ),
@@ -211,15 +208,13 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         </ul>
         <h2>Nos espaces</h2>
         <p>
-          Nos emplacements visent l'accessibilité physique (accès sans marches,
-          ascenseurs, salles de bain accessibles). Précisez tout besoin lors de votre
-          demande de visite et nous confirmerons les détails par emplacement.
+          Les caractéristiques d'accessibilité physique varient selon les espaces
+          et doivent être vérifiées avant toute visite. Précisez vos besoins.
         </p>
         <h2>Signaler un obstacle</h2>
         <p>
           Vous rencontrez un obstacle&nbsp;? Signalez-le au moyen de notre
-          <a href="/fr/espace-coworking/montreal-qc#lead"> formulaire en ligne</a>
-          en précisant «&nbsp;Accessibilité&nbsp;».
+          <a href="/fr/espace-coworking/montreal-qc?request=accessibility#lead"> formulaire de soutien en accessibilité</a>.
         </p>
       </>
     ) : (
@@ -236,15 +231,13 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
         </ul>
         <h2>Our spaces</h2>
         <p>
-          Our locations aim for physical accessibility (step-free entry, elevators,
-          accessible washrooms). Tell us your needs in the request form and we'll
-          confirm the specifics per location.
+          Physical accessibility features vary by workspace and must be
+          independently verified before a visit. Tell us your requirements.
         </p>
         <h2>Report a barrier</h2>
         <p>
           Run into a barrier? Report it using our
-          <a href="/coworking-space/montreal-qc#lead"> online request form</a>,
-          specifying "Accessibility" in your message.
+          <a href="/coworking-space/montreal-qc?request=accessibility#lead"> accessibility support request form</a>.
         </p>
       </>
     ),
