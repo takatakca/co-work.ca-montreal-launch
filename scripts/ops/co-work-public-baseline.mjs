@@ -13,7 +13,7 @@ import fs from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const rootDomain = 'co-work.ca';
-const hosts = [rootDomain, `www.${rootDomain}`];
+const hosts = [rootDomain, `www.${rootDomain}`, `preview.${rootDomain}`];
 const requests = [
   '/',
   '/about-us/',
@@ -108,6 +108,8 @@ report.mailHostDns = {
 };
 for (const path of requests) report.http.push(await observePage(`https://${rootDomain}${path}`));
 report.http.push(await observePage(`https://www.${rootDomain}/`));
+report.http.push(await observePage(`https://preview.${rootDomain}/`));
+report.http.push(await observePage(`https://preview.${rootDomain}/healthz`));
 
 await fs.mkdir('artifacts', { recursive: true });
 await fs.writeFile('artifacts/co-work-public-baseline.json', JSON.stringify(report, null, 2) + '\n');
