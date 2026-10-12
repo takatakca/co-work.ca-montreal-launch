@@ -112,7 +112,7 @@ export function LeadForm() {
         if (!res.ok && res.status && res.status < 500) throw new Error(res.error);
       }
 
-      if (!handled && !siteConfig.coworkTenantApiEnabled &&
+      if (!handled && siteConfig.legacyLeadsEnabled && !siteConfig.coworkTenantApiEnabled &&
         (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
         const { error } = await supabase.from("workspace_leads").insert({
           first_name: String(fd.get("firstName")),
