@@ -63,10 +63,11 @@ async function requireCoworkStaff(request: FastifyRequest) {
     SELECT role FROM cowork.staff_memberships
     WHERE tenant_id = ${tenantId}::uuid AND user_id = ${identity.id}::uuid LIMIT 1
   `);
-  if (!access.some((entry) => entry.role === 'admin' || entry.role === 'staff')) {
+  const role = access[0]?.role;
+  if (role !== 'admin' && role !== 'staff') {
     throw new ApiError(403, 'cowork_access_denied', 'CO-WORK membership required');
   }
-  return identity;
+  return { ...identity, role };
 }
 
 export async function coworkRoutes(app: FastifyInstance) {
@@ -135,7 +136,10 @@ export async function coworkRoutes(app: FastifyInstance) {
   });
 
   app.get('/api/v1/cowork/admin/leads', async (request, reply) => {
-    await requireCoworkStaff(request);
+    const staff = await requireCoworkStaff(request);
+    // Privacy and accessibility requests require CO-WORK admin entitlement;
+    // generic staff may handle ordinary workspace and general inquiries.
+    const mayReadSensitive = staff.role === 'admin';
     const query = parseInput(z.object({
       limit: z.coerce.number().int().min(1).max(100).default(50),
     }), request.query ?? {});
@@ -145,6 +149,7 @@ export async function coworkRoutes(app: FastifyInstance) {
              source_path, language, request_kind, status
       FROM cowork.workspace_leads
       WHERE tenant_id = ${tenantId}::uuid
+        AND (request_kind NOT IN ('privacy','accessibility') OR ${mayReadSensitive})
       ORDER BY created_at DESC LIMIT ${query.limit}
     `);
     reply.header('Cache-Control', 'no-store');
@@ -153,12 +158,14 @@ export async function coworkRoutes(app: FastifyInstance) {
 
   app.patch('/api/v1/cowork/admin/leads/:id/status', async (request, reply) => {
     checkOrigin(request);
-    await requireCoworkStaff(request);
+    const staff = await requireCoworkStaff(request);
+    const mayChangeSensitive = staff.role === 'admin';
     const params = parseInput(z.object({ id: uuid }), request.params);
     const body = parseInput(z.object({ status: leadStatus }).strict(), request.body);
     const rows = await inTenant((tx, tenantId) => tx.$queryRaw<Array<{ id: string; status: string }>>`
       UPDATE cowork.workspace_leads SET status = ${body.status}, updated_at = now()
       WHERE id = ${params.id}::uuid AND tenant_id = ${tenantId}::uuid
+        AND (request_kind NOT IN ('privacy','accessibility') OR ${mayChangeSensitive})
       RETURNING id, status
     `);
     if (!rows[0]) throw new ApiError(404, 'not_found', 'Request not found');
