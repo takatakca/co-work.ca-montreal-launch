@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-12 | ChatGPT (CO-WORK inquiry routing) | ops/coolify-co-work-pilot-20261011 → PR #1 | active | Distinguish privacy/accessibility/general inquiries, replace mandatory marketing opt-in and ensure sensitive requests route only to approved tenant API | code, CI, integration tests, handoff
+
 - 2026-10-11 | ChatGPT (CO-WORK staff auth hardening) | ops/coolify-co-work-pilot-20261011 → PR #1 | done in CI; production provider UNVERIFIED | Pinned staff bearer validation to exact TAKATAK V1 Auth user endpoint; added cross-tenant/foreign-token/outage/rate-limit HTTP tests; corrected 429 responses, trusted proxy handling and Postgres bootstrap race; built independent unprivileged Prisma-capable Docker image; 3 CI jobs passed on code revision dd8bfe09 | verify owner backups/restore, exact staff entitlements + legacy user mapping, HTTPS Coolify staged E2E; do NOT switch live Supabase or DNS
 
 - 2026-10-11 | ChatGPT (CO-WORK protected API) | ops/coolify-co-work-pilot-20261011 → PR #1 | code/test done; production NOT ENABLED | Built fail-closed tenant API, dedicated DB role and transaction scope, idempotent lead/consent/rate limits, membership-gated admin list/status; wired lead/operator/admin behind explicit opt-in; disposable PostgreSQL restricted-login HTTP/RLS tests and frontend/backend CI passed | owner verify independent DB/storage restoration, exact CO-WORK tenant mapping + old Auth source and office facts; approve schema rollout and HTTPS Coolify test before any cutover
