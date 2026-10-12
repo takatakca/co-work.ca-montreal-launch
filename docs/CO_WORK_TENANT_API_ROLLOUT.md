@@ -73,6 +73,15 @@ Only after authorized end-to-end testing set **build-time**:
 
 The public form sends `requestKind`, consent and stable `X-Request-Id` for retries. An API failure **never silently falls back** into the unrelated legacy Supabase database. The admin view uses server-verified tenant membership and a Bearer Auth token when opted in. No CO-WORK domain mailbox or forwarder is required.
 
+## Customer-facing inquiry and provisional-inventory safeguards (2026-10-12)
+
+- `LeadForm` has explicit bilingual request categories: workspace, general, privacy and accessibility. Contact/privacy/accessibility policy links select the correct request type using `?request=...#lead`; operator applications remain separate.
+- The form requests consent **to process the particular inquiry**, not consent to marketing. No CO-WORK domain email mailbox or catch-all is required. Sensitive privacy/accessibility requests **do not fall back** into the historical Supabase lead table when the tenant API is off.
+- Only `cowork.staff_memberships.role='admin'` may view or change privacy/accessibility records. Ordinary CO-WORK staff are restricted at both the Fastify API and the proposed authenticated-role SQL RLS policy. Disposable PostgreSQL tests verify a tenant's ordinary staff cannot see its admin-only privacy leads, and HTTP tests cover the same restriction.
+- `VITE_COWORK_INVENTORY_VERIFIED` is **false by default** in `Dockerfile.coolify`. Default generated site must display a bilingual development/accuracy notice and contain a `robots: noindex,nofollow,noarchive` meta tag; CI checks the built HTML. This protects against treating illustrative photos, claimed physical locations, facility claims, prices and availability as verified listings.
+- Do **not** set `VITE_COWORK_INVENTORY_VERIFIED=true` until owner signs off all office facts, imagery rights, prices, availability and any public claims in `docs/CO_WORK_BUSINESS_DATA_APPROVAL.md`. This setting is a content-integrity flag, **not** a deployment approval; production cutover still needs every other release gate.
+- Actual privacy rights requests require an appointed CO-WORK administrator, verified Auth and tested staff follow-up/retention procedure. The frontend's under-construction warning is not evidence of operational legal compliance.
+
 ## Mandatory E2E acceptance before web cutover
 
 - [ ] Health/status is honest; unconfigured tenant API returns HTTP 503 for submissions.
