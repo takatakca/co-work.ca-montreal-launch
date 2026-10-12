@@ -70,6 +70,15 @@ The new API refuses CO-WORK lead writes if its project/tenant/limited-login chec
 - Do not configure real DB credentials, provider tokens or test customer information over an HTTP-only `sslip.io` preview. Secure TLS, Auth redirect allowlists and restricted SQL first.
 - Only after all isolation, provider, backup, legal inventory and application E2E checks pass should the operator set the public `VITE_API_BASE_URL`, `VITE_COWORK_LEADS_API_ENABLED=true` and approved TAKATAK Auth build-time publishable values for a **controlled preview deployment**. Production DNS remains an independent later approval.
 
+## 2026-10-12 — Native build and Auth vendor exit (code, NOT live provider migration)
+
+- Experiment [PR #6](https://github.com/takatakca/co-work.ca-montreal-launch/pull/6) was validated with all three CI jobs and squash-merged into the **CO-WORK release branch** (not `main`).
+- Native `vite.config.ts` now uses standard `vite`, `@tanstack/react-start/plugin/vite`, `@vitejs/plugin-react`, `@tailwindcss/vite`, `vite-tsconfig-paths`, and `nitro/vite`; build normalizer copies the generated `.output/public` into `dist/client` for the existing Nginx Coolify container. Native build passed 56 prerender paths plus Docker smoke.
+- CO-WORK Google sign-in code now calls `supabase.auth.signInWithOAuth` directly, and Supabase uses its normal browser storage; the editor-origin preview session broker was removed. Lovable adapter and direct build/auth packages, together with the unused Bun lock, were removed. Standard npm `package-lock.json` remains authoritative.
+- Old CO-WORK Auth provider configuration and existing user IDs **were not migrated**. The correct TAKATAK V1 Supabase URL/publishable key, Google OAuth provider, redirect URI allowlists, email OTP deliverability and verified member entitlements still require real HTTPS end-to-end tests.
+- `VITE_COWORK_LEGACY_LEADS_ENABLED=false` by default prevents new website submissions from silently going to the unverified historical DB. This safety feature is independent of `VITE_COWORK_LEADS_API_ENABLED` (also false until new API verified). Do not enable either without a signed-off tenant and data migration.
+- Do not repoint the website's VITE Supabase Auth variables until existing identities and provider redirects are mapped. Code independence does **not** imply live authentication works.
+
 ## Frontend deployment — opt-in after actual Auth/DB/API verification
 
 Only after authorized end-to-end testing set **build-time**:
