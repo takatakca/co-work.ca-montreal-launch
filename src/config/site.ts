@@ -44,7 +44,7 @@ export const siteConfig = {
   bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
   // Auth (Supabase OTP + first-party Google OAuth; exact provider must be verified before production).
-  authEnabled: true,
+  // Keep visual routes visible without issuing OTPs against unverified historical auth.\n  authEnabled: inventoryVerified,
   authProvider: "supabase" as const,
   authMethods: ["otp", "google"] as const,
 
