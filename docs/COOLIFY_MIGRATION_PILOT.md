@@ -139,3 +139,22 @@ Only if the business needs backend capabilities and readiness has been approved:
 ## After domain 01
 
 Advance to `on2go.ca` as domain 02, reusing the validated static-deployment template. Do not proceed to live DNS changes before this pilot is verified. Never mark any domain migrated merely because documentation or a pull request exists.
+
+## 2026-10-12 — Manually gated Coolify HTTPS preview deployment
+
+The MAIN branch now holds a manual-only, single-application CO-WORK deployment workflow:
+https://github.com/takatakca/co-work.ca-montreal-launch/actions/workflows/cowork-coolify-preview-deploy.yml
+
+This workflow deploys the already configured CO-WORK **preview resource** only. It never merges PR #1, changes DNS, creates tenants, or applies database migrations.
+
+One-time owner/infrastructure operator setup:
+
+1. Coolify at https://coolify.takatak.ca → CO-WORK → production → co-work-web-production. Verify the resource points to the exact release branch ops/coolify-co-work-pilot-20261011, Dockerfile.coolify, internal port 8080, and a dedicated HTTPS preview hostname (not co-work.ca or www.co-work.ca).
+2. Keep frontend build flags VITE_COWORK_INVENTORY_VERIFIED=false, VITE_COWORK_LEADS_API_ENABLED=false and VITE_COWORK_LEGACY_LEADS_ENABLED=false.
+3. In the CO-WORK resource Webhooks, copy its single-resource Deploy Webhook (with UUID). In Coolify Keys & Tokens → API Tokens, create a short-lived, deploy-only token. Do not use a tag webhook, a full admin token, or another project's resource.
+4. Under the private GitHub repo Settings → Secrets and variables → Actions, create SECRETS: COWORK_COOLIFY_DEPLOY_WEBHOOK, COWORK_COOLIFY_DEPLOY_TOKEN. Create VARIABLES: COWORK_COOLIFY_RESOURCE_UUID (exact URL uuid) and COWORK_HTTPS_PREVIEW_URL (dedicated secure preview URL origin).
+5. Open the workflow link above, choose Run workflow from MAIN, supply the exact FULL pilot branch HEAD SHA that has passed the full three-job GitHub PR CI. The workflow validates SHA and target UUID before sending any deployment request. It then tests HTTPS, EN/FR routes, noindex and that unverified inventory remains concealed.
+
+Do not paste secret values into chat, logs, issue comments, or the repository. A successful preview smoke test is NOT public go-live authorization. Still required: isolated old-MochaHost website/SQL restore proof; recoverable master DB snapshot; actual approved TAKATAK V1 client/staff mapping and Auth tests; real office inventory/price/photo proofs; independent DNS/email rollback plan. Do not attach co-work.ca public DNS until all are passed.
+
+Official Coolify reference: https://coolify.io/docs/core/automation/deploy-webhooks
