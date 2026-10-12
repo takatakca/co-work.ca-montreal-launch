@@ -10,6 +10,7 @@ import {
 
 import appCss from "../styles.css?url";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { siteConfig } from "@/config/site";
 
 function NotFoundComponent() {
   return (
@@ -73,6 +74,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Draft inventory must never be indexed until owner signs off the
+      // actual venues, photos, facilities, prices and availability.
+      ...(!siteConfig.inventoryVerified
+        ? [{ name: "robots", content: "noindex, nofollow, noarchive" }]
+        : []),
       { title: "CO WORK.CA — Coworking & flexible offices in Montreal" },
       { name: "description", content: "CO WORK.CA offers flexible coworking, private offices, dedicated desks, and meeting rooms in central Montreal." },
       { name: "author", content: "CO WORK.CA" },
@@ -117,6 +123,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        {!siteConfig.inventoryVerified && (
+          <div role="status" className="border-b border-border bg-muted px-4 py-2 text-center text-xs font-medium text-foreground sm:text-sm">
+            <span lang="en">Development preview — workspace locations, prices, imagery and availability are not verified. No booking is confirmed.</span>
+            <span className="mx-2" aria-hidden="true">/</span>
+            <span lang="fr">Aperçu en construction — emplacements, tarifs, images et disponibilités non vérifiés. Aucune réservation confirmée.</span>
+          </div>
+        )}
         <Outlet />
       </LanguageProvider>
     </QueryClientProvider>
