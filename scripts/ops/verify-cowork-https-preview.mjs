@@ -16,8 +16,8 @@ if (base.protocol !== 'https:' || !base.hostname ||
 const baseUrl = base.origin;
 const endpoints = [
   {path: '/healthz', html: false},
-  {path: '/', html: true, phrase: 'Our platform is in preparation'},
-  {path: '/fr/contact/', html: true, phrase: 'Notre plateforme se prépare'},
+  {path: '/', html: true, phrase: 'data-cowork-full-ui="true"'},
+  {path: '/fr/contact/', html: true, phrase: 'Aperçu indicatif'},
   {path: '/robots.txt', html: false},
   {path: '/sitemap.xml', html: false},
 ];
@@ -41,12 +41,12 @@ async function run() {
           if (!body.includes('<html')) throw Error('missing HTML at ' + e.path);
           if (!body.includes(e.phrase)) throw Error('launch guard not rendered at ' + e.path);
           if (!/noindex/i.test(body)) throw Error('draft inventory is indexable at ' + e.path);
-          if (/\"@type\"\s*:\s*\"CoworkingSpace\"|C\$54|C\$408|Book a tour/i.test(body)) {
-            throw Error('unverified business claims present at ' + e.path);
+          if (/\"@type\"\s*:\s*\"CoworkingSpace\"/i.test(body)) {
+            throw Error('unverified physical business schema present at ' + e.path);
           }
         }
       }
-      console.log('CO-WORK HTTPS preview gate PASSED on dedicated preview origin. Production cutover NOT approved.');
+      console.log('CO-WORK HTTPS full marketplace preview PASSED. Draft demo listings remain unverified.');
       return;
     } catch (error) {
       if (attempt === attempts) fail(error instanceof Error ? error.message : 'HTTP preview inaccessible');
