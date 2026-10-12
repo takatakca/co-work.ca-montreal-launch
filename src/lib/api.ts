@@ -1,5 +1,5 @@
 // Backend API client. Everything degrades gracefully when VITE_API_BASE_URL is unset,
-// so the Lovable preview and the static MochaHost export keep working.
+// so disconnected staging previews and static exports fail safely.
 import { siteConfig } from "@/config/site";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string; status?: number };
