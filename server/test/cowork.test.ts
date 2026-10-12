@@ -25,6 +25,10 @@ test('unconfigured CO-WORK API fails closed without touching other products', as
     assert.equal(status.statusCode, 200);
     assert.deepEqual(status.json(), { configured: false, ready: false, status: 'unverified' });
 
+    const readiness = await app.inject({ method: 'GET', url: '/readyz' });
+    assert.equal(readiness.statusCode, 503);
+    assert.deepEqual(readiness.json(), { ok: false, ready: false, reason: 'not_configured' });
+
     const body = {
       firstName: 'Synthetic', lastName: 'Visitor', email: 'test@example.invalid',
       consent: true, language: 'en', requestKind: 'workspace',
