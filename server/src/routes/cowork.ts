@@ -27,7 +27,7 @@ const leadInput = z.object({
   message: z.string().trim().max(4000).optional().nullable(),
   sourcePage: z.string().trim().max(300).optional().nullable(),
   language: z.enum(['en', 'fr']).default('en'),
-  requestKind: z.enum(['workspace', 'operator', 'privacy', 'accessibility']).default('workspace'),
+  requestKind: z.enum(['workspace', 'general', 'operator', 'privacy', 'accessibility']).default('workspace'),
   consent: z.literal(true),
   website: z.string().max(100).optional(),
 }).strict();
