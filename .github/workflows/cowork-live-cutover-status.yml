@@ -40,6 +40,20 @@ jobs:
             echo | openssl s_client -connect "31.220.96.134:443" -servername "$host" \
               -verify_return_error 2>&1 | grep -E 'CONNECTED|subject=|issuer=|Verification error|Verify return code|certificate verify failed|connect:|error:' | head -12 || true
           done
+      - name: Compare authoritative and public DNS resolvers (read-only)
+        if: always()
+        shell: bash
+        run: |
+          echo "=== Authoritative A/MX ==="
+          for ns in ns1.mysecurecloudhost.com ns2.mysecurecloudhost.com ns3.mysecurecloudhost.com ns4.mysecurecloudhost.com; do
+            echo "$ns A:"; dig +time=3 +tries=1 +short "@$ns" co-work.ca A || true
+            echo "$ns MX:"; dig +time=3 +tries=1 +short "@$ns" co-work.ca MX || true
+          done
+          echo "=== Public resolver A/MX ==="
+          for resolver in 1.1.1.1 8.8.8.8 9.9.9.9; do
+            echo "$resolver A:"; dig +time=3 +tries=1 +short "@$resolver" co-work.ca A || true
+            echo "$resolver MX:"; dig +time=3 +tries=1 +short "@$resolver" co-work.ca MX || true
+          done
       - name: Publish an explicit verdict
         if: always()
         env:
@@ -52,5 +66,7 @@ jobs:
           else
             echo "### Public production cutover NOT VERIFIED" >> "$GITHUB_STEP_SUMMARY"
             echo "A, MX, HTTPS, or safe content did not meet the documented launch gate. Review the inspect step logs." >> "$GITHUB_STEP_SUMMARY"
+            echo "The production verification failure is intentional until routing and TLS truly pass." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
           echo "No production DNS, Coolify, database, mail or customer data were altered." >> "$GITHUB_STEP_SUMMARY"
