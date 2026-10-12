@@ -57,7 +57,7 @@ export function OperatorForm({ lang }: { lang: Lang }) {
     setError(null);
     try {
       let saved = false;
-      if (hasBackend()) {
+      if (hasBackend() && (siteConfig.coworkTenantApiEnabled || siteConfig.legacyLeadsEnabled)) {
         if (siteConfig.coworkTenantApiEnabled && !requestId.current) {
           requestId.current = typeof crypto !== "undefined" && "randomUUID" in crypto
             ? crypto.randomUUID()
