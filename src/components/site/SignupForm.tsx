@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthLayout } from "@/components/site/AuthLayout";
+import { siteConfig } from "@/config/site";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { dashboardPath, getSession, isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
@@ -103,6 +104,18 @@ export function SignupForm({ lang }: { lang: Lang }) {
       setServerError(copy.errorGeneric);
     }
   };
+
+  if (!siteConfig.authEnabled) {
+    return (
+      <AuthLayout lang={lang} eyebrow={copy.eyebrow} title={copy.title}>
+        <p role="status" className="rounded-2xl border border-border bg-secondary p-6 text-sm text-muted-foreground">
+          {lang === "fr"
+            ? "Les comptes seront disponibles lorsque la connexion sécurisée TAKATAK sera activée. Aucune inscription ni connexion n'est ouverte actuellement."
+            : "Accounts will be available once secure TAKATAK access is connected. Sign-in and registration are not open yet."}
+        </p>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout lang={lang} eyebrow={copy.eyebrow} title={copy.title}>
