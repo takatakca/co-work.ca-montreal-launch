@@ -39,7 +39,7 @@ export const siteConfig = {
   backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
 
   // The historical Supabase lead table is opt-in, never a default fallback.
-  leadFormMode: (apiBaseUrl ? "backend" : legacyLeadsEnabled ? "supabase" : "demo") as LeadFormMode,
+  leadFormMode: (coworkTenantApiEnabled ? "backend" : legacyLeadsEnabled ? (apiBaseUrl ? "backend" : "supabase") : "demo") as LeadFormMode,
   leadFormEndpoint: "",
   bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
