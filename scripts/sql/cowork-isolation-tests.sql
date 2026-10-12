@@ -93,6 +93,11 @@ begin
      or has_table_privilege('cowork_api','public.clients','SELECT') then
     raise exception 'scoped API privileges missing or too broad';
   end if;
+  if has_table_privilege('cowork_api','cowork.api_principal_tenants','SELECT')
+     or has_table_privilege('cowork_api','cowork.api_principal_tenants','INSERT')
+     or has_table_privilege('cowork_api','cowork.api_principal_tenants','UPDATE') then
+    raise exception 'API login can change immutable owner-bound tenant mapping';
+  end if;
   if has_schema_privilege('cowork_api','auth','USAGE') then
     raise exception 'scoped API must not get auth schema access';
   end if;
@@ -104,9 +109,11 @@ set local role cowork_api;
 set local app.cowork_tenant_id = 'aaaaaaaa-0000-4000-8000-000000000001';
 do $$
 begin
-  if (select count(*) from cowork.workspace_leads) <> 1
-     or (select count(*) from cowork.staff_memberships) <> 1 then
-    raise exception 'dedicated role can see another tenant';
+  -- `set role` from an unbound postgres session MUST NOT inherit a tenant
+  -- simply because its mutable GUC was set to a real tenant UUID.
+  if (select count(*) from cowork.workspace_leads) <> 0
+     or (select count(*) from cowork.staff_memberships) <> 0 then
+    raise exception 'unbound database session can impersonate a CO-WORK tenant';
   end if;
 end
 $$;
@@ -119,9 +126,9 @@ set local role cowork_api;
 set local app.cowork_tenant_id = 'bbbbbbbb-0000-4000-8000-000000000002';
 do $$
 begin
-  if (select count(*) from cowork.workspace_leads) <> 1
-     or (select count(*) from cowork.staff_memberships) <> 1 then
-    raise exception 'dedicated role B isolation failed';
+  if (select count(*) from cowork.workspace_leads) <> 0
+     or (select count(*) from cowork.staff_memberships) <> 0 then
+    raise exception 'unbound database session can impersonate tenant B';
   end if;
 end
 $$;
