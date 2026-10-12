@@ -121,14 +121,29 @@ create policy cowork_tenant_staff_read
 on cowork.tenants for select to authenticated
 using (cowork.staff_has_access(id));
 
+-- Only CO-WORK admins can read or change private-rights cases.
+-- Other entitled staff may process regular workspace, operator and general
+-- requests within their own tenant, not privacy/accessibility submissions.
 create policy cowork_leads_tenant_staff_read
 on cowork.workspace_leads for select to authenticated
-using (cowork.staff_has_access(tenant_id));
+using (
+  cowork.staff_has_access(tenant_id)
+  and (request_kind not in ('privacy', 'accessibility')
+    or cowork.staff_has_access(tenant_id, array['admin']::text[]))
+);
 
 create policy cowork_leads_tenant_staff_status_update
 on cowork.workspace_leads for update to authenticated
-using (cowork.staff_has_access(tenant_id))
-with check (cowork.staff_has_access(tenant_id));
+using (
+  cowork.staff_has_access(tenant_id)
+  and (request_kind not in ('privacy', 'accessibility')
+    or cowork.staff_has_access(tenant_id, array['admin']::text[]))
+)
+with check (
+  cowork.staff_has_access(tenant_id)
+  and (request_kind not in ('privacy', 'accessibility')
+    or cowork.staff_has_access(tenant_id, array['admin']::text[]))
+);
 
 -- No anon INSERT/SELECT grant or RLS policy. Browser-submitted leads must go
 -- through an approved rate-limited tenant-scoped API (not yet implemented).
