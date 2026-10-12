@@ -52,6 +52,22 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
     });
     assert.equal(conflict.statusCode, 409, conflict.body);
 
+    const privateLead = await app.inject({
+      method: 'POST',
+      url: '/api/v1/cowork/leads',
+      headers: { origin: 'http://localhost:8080', 'x-request-id': randomUUID() },
+      payload: { ...request, email: 'private-inquiry@example.invalid', requestKind: 'privacy' },
+    });
+    assert.equal(privateLead.statusCode, 201, privateLead.body);
+
+    const accessibilityLead = await app.inject({
+      method: 'POST',
+      url: '/api/v1/cowork/leads',
+      headers: { origin: 'http://localhost:8080', 'x-request-id': randomUUID() },
+      payload: { ...request, email: 'accessible-inquiry@example.invalid', requestKind: 'accessibility' },
+    });
+    assert.equal(accessibilityLead.statusCode, 201, accessibilityLead.body);
+
     const missingConsent = await app.inject({
       method: 'POST',
       url: '/api/v1/cowork/leads',
@@ -80,6 +96,8 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
           return Response.json({ id: '11111111-1111-4111-8111-111111111111' });
         case 'Bearer synthetic-staff-B':
           return Response.json({ id: '22222222-2222-4222-8222-222222222222' });
+        case 'Bearer synthetic-staff-A-nonadmin':
+          return Response.json({ id: '44444444-4444-4444-8444-444444444444' });
         case 'Bearer synthetic-unentitled':
           return Response.json({ id: '33333333-3333-4333-8333-333333333333' });
         case 'Bearer synthetic-auth-outage':
@@ -97,6 +115,19 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       assert.equal(verifiedAgainstExpectedProvider, true);
       assert.ok(admin.json().items.some((lead: { email: string }) => lead.email === request.email));
       assert.ok(admin.json().items.every((lead: { email: string }) => lead.email !== 'b@example.invalid'));
+      assert.ok(admin.json().items.some((lead: { request_kind: string }) => lead.request_kind === 'privacy'));
+      assert.ok(admin.json().items.some((lead: { request_kind: string }) => lead.request_kind === 'accessibility'));
+
+      const ordinaryStaff = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/admin/leads',
+        headers: { authorization: 'Bearer synthetic-staff-A-nonadmin' },
+      });
+      assert.equal(ordinaryStaff.statusCode, 200, ordinaryStaff.body);
+      assert.ok(ordinaryStaff.json().items.length > 0);
+      assert.ok(ordinaryStaff.json().items.every(
+        (lead: { request_kind: string }) => !['privacy', 'accessibility'].includes(lead.request_kind)
+      ));
+
 
       for (const deniedToken of ['synthetic-staff-B', 'synthetic-unentitled']) {
         const forbidden = await app.inject({
@@ -125,6 +156,22 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       });
       assert.equal(updateOwn.statusCode, 200, updateOwn.body);
       assert.equal(updateOwn.json().status, 'contacted');
+
+      const nonadminPrivacyEdit = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/cowork/admin/leads/${privateLead.json().id}/status`,
+        headers: { authorization: 'Bearer synthetic-staff-A-nonadmin', origin: 'http://localhost:8080' },
+        payload: { status: 'contacted' },
+      });
+      assert.equal(nonadminPrivacyEdit.statusCode, 404, nonadminPrivacyEdit.body);
+
+      const adminPrivacyEdit = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/cowork/admin/leads/${privateLead.json().id}/status`,
+        headers: { authorization: 'Bearer synthetic-staff-A', origin: 'http://localhost:8080' },
+        payload: { status: 'contacted' },
+      });
+      assert.equal(adminPrivacyEdit.statusCode, 200, adminPrivacyEdit.body);
 
       const updateOtherTenant = await app.inject({
         method: 'PATCH',
