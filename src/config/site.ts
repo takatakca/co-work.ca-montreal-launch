@@ -15,6 +15,11 @@ const apiBaseUrl =
 const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEADS_API_ENABLED === "true");
 
+// OFF by default. Only the business owner may approve exact real-world
+// locations, prices, inventory, image rights and public SEO indexing.
+const inventoryVerified =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
+
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
   // No public contact mailbox is provided: customer inquiries use the online form.
@@ -23,6 +28,7 @@ export const siteConfig = {
   // ---- Backend (Phase 2B) ----
   apiBaseUrl,
   coworkTenantApiEnabled,
+  inventoryVerified,
   backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
 
   leadFormMode: (apiBaseUrl ? "backend" : "supabase") as LeadFormMode,
