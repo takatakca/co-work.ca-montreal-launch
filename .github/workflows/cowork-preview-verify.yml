@@ -160,6 +160,7 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:18787/healthz | grep -q '"ready":false'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18787/readyz)" = "503"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18787/api/leads)" = "404"
           test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
             -H 'Content-Type: application/json' -d '{"firstName":"Test","lastName":"User","email":"test@example.invalid","consent":true}' \
