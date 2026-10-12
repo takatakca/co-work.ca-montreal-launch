@@ -63,6 +63,12 @@ jobs:
           # remain non-indexable. Owner-approved launch uses an explicit flag.
           grep -Eiq 'name="robots"[^>]+noindex|noindex[^>]+name="robots"' /tmp/cowork-index.html
           grep -iq 'Development preview' /tmp/cowork-index.html
+          grep -iq 'Our platform is in preparation' /tmp/cowork-index.html
+          grep -iq 'Notre plateforme se prépare' /tmp/cowork-fr-contact.html
+          if grep -Eiq 'CoworkingSpace|C\\$54|C\\$408|Book a tour' /tmp/cowork-index.html; then
+            echo "::error::Unverified office claims appeared in a draft homepage"
+            exit 1
+          fi
           echo "Static web server smoke test passed."
 
   verify-db-isolation:
