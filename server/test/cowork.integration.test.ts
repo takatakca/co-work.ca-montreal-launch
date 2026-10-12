@@ -21,6 +21,10 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
   const app = await buildServer();
   await app.ready();
   try {
+    const readiness = await app.inject({ method: 'GET', url: '/readyz' });
+    assert.equal(readiness.statusCode, 200, readiness.body);
+    assert.deepEqual(readiness.json(), { ok: true, ready: true, scope: 'database_and_tenant_mapping_only', authE2E: false });
+
     const requestId = randomUUID();
     const request = {
       firstName: 'Synthetic',
