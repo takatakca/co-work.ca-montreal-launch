@@ -127,4 +127,42 @@ end
 $$;
 rollback;
 
+-- Sensitive request rows are readable/editable only by CO-WORK admins.
+-- An ordinary staff member in the SAME tenant must not see them.
+insert into auth.users(id) values ('44444444-4444-4444-8444-444444444444');
+insert into cowork.staff_memberships(tenant_id,user_id,role) values
+  ('aaaaaaaa-0000-4000-8000-000000000001','44444444-4444-4444-8444-444444444444','staff');
+insert into cowork.workspace_leads(
+  id,tenant_id,first_name,last_name,email,payload_hash,request_kind
+) values (
+  'aaaaaaaa-0000-4000-8000-000000000033',
+  'aaaaaaaa-0000-4000-8000-000000000001',
+  'Private','Synthetic','privacy@example.invalid',repeat('c',64),'privacy'
+);
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+do $$
+begin
+  if (select count(*) from cowork.workspace_leads where request_kind='privacy') <> 1 then
+    raise exception 'tenant A admin cannot see privacy request';
+  end if;
+end
+$$;
+rollback;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '44444444-4444-4444-8444-444444444444';
+do $$
+begin
+  if (select count(*) from cowork.workspace_leads) <> 1
+     or (select count(*) from cowork.workspace_leads where request_kind='privacy') <> 0 then
+    raise exception 'CO-WORK staff can read admin-only privacy requests';
+  end if;
+end
+$$;
+rollback;
+
 select 'CO-WORK isolated schema / RLS fixture: PASS' as result;
