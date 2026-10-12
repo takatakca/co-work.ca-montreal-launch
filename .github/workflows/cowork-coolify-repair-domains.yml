@@ -1,0 +1,122 @@
+name: CO-WORK repair public Coolify HTTPS domains
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type exactly REPAIR-CO-WORK-ROUTING to authorize this application-only domain fix"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cowork-coolify-domain-repair
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: github.repository == 'takatakca/co-work.ca-montreal-launch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate owner instruction and use exact app-only API
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          APP_UUID: ${{ vars.COWORK_COOLIFY_RESOURCE_UUID }}
+          CONFIG_TOKEN: ${{ secrets.COWORK_COOLIFY_CONFIG_TOKEN }}
+          DEPLOY_HOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
+          DEPLOY_TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const vars=process.env;
+          if(vars.CONFIRM!=='REPAIR-CO-WORK-ROUTING')throw Error('Confirmation phrase mismatch. No changes attempted.');
+          const uuid=vars.APP_UUID||'';
+          if(!/^[a-z0-9_-]{12,80}$/i.test(uuid)||!vars.CONFIG_TOKEN||!vars.DEPLOY_HOOK||!vars.DEPLOY_TOKEN){
+            throw Error('CO-WORK-only resource UUID, authorized config token, deployment hook and token must be configured in GitHub Actions');
+          }
+          const base='https://coolify.takatak.ca';
+          const url=base+'/api/v1/applications/'+encodeURIComponent(uuid);
+          const hook=new URL(vars.DEPLOY_HOOK);
+          if(hook.origin!==base||hook.pathname!=='/api/v1/deploy'||hook.searchParams.get('uuid')!==uuid||hook.searchParams.has('tag')){
+            throw Error('Deploy webhook is not pinned to this CO-WORK resource');
+          }
+          async function api(method,address,body){
+            const response=await fetch(address,{
+              method,
+              headers:{Authorization:'Bearer '+vars.CONFIG_TOKEN,Accept:'application/json',
+                ...(body?{'Content-Type':'application/json'}:{})},
+              body:body?JSON.stringify(body):undefined,
+              redirect:'error',signal:AbortSignal.timeout(15000)
+            });
+            if(!response.ok)throw Error('Coolify '+method+' failed (HTTP '+response.status+'). Check token permissions and domain conflicts; no override was requested.');
+            return response.json();
+          }
+          const application=await api('GET',url);
+          const repo=String(application.git_repository||application.git_full_url||'');
+          const isExpectedRepo=repo.includes('takatakca/co-work.ca-montreal-launch');
+          const image=String(application.dockerfile_location||'').replace(/^\\/+/, '');
+          if(!isExpectedRepo || !/co.?work/i.test(String(application.name||'')) ||
+             String(application.build_pack)!=='dockerfile' || image!=='Dockerfile.coolify' ||
+             !String(application.ports_exposes||'').split(',').map(s=>s.trim()).includes('8080')){
+            throw Error('Coolify resource identity differs from the reviewed CO-WORK Nginx website. NO ROUTE MODIFICATIONS.');
+          }
+          const existing=String(application.fqdn||'').split(',').map(x=>x.trim()).filter(Boolean);
+          const currentPreview=existing.find(x=>{
+            try{return new URL(x).hostname==='preview.co-work.ca'&&new URL(x).protocol==='https:';}catch{return false;}
+          });
+          if(!currentPreview){
+            throw Error('Working HTTPS preview hostname missing from application config; cannot safely preserve it.');
+          }
+          for(const item of existing){
+            const host=new URL(item).hostname.toLowerCase();
+            if(!['preview.co-work.ca','co-work.ca','www.co-work.ca'].includes(host)){
+              throw Error('Resource has an unrelated hostname; do not overwrite its domain configuration.');
+            }
+          }
+          const merged=[...existing.filter(x=>!['co-work.ca','www.co-work.ca'].includes(new URL(x).hostname)),
+            'https://co-work.ca:8080','https://www.co-work.ca:8080'];
+          const body={
+            domains:[...new Set(merged)].join(','),
+            noindex_domains:['https://preview.co-work.ca','https://co-work.ca','https://www.co-work.ca'],
+            is_force_https_enabled:true,
+            force_domain_override:false,
+          };
+          if(application.fqdn!==body.domains){
+            await api('PATCH',url,body);
+            console.log('Added exact CO-WORK production domains while preserving preview; no domain override.');
+          }else{
+            console.log('CO-WORK domains already saved. Re-applying deployment for TLS/proxy readiness.');
+          }
+          const resp=await fetch(vars.DEPLOY_HOOK,{
+            method:'POST',headers:{Authorization:'Bearer '+vars.DEPLOY_TOKEN},
+            redirect:'error',signal:AbortSignal.timeout(15000)
+          });
+          if(!resp.ok)throw Error('Domain settings saved but deployment request returned HTTP '+resp.status);
+          console.log('Coolify domain repair requested and application redeployment initiated. Verify HTTPS and mail independently.');
+          NODE
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check public HTTPS/proxy without changing DNS or data
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            if curl -fsS --max-time 10 https://co-work.ca/healthz >/dev/null &&
+               curl -fsS --max-time 10 https://www.co-work.ca/healthz >/dev/null &&
+               curl -fsS --max-time 10 https://preview.co-work.ca/healthz >/dev/null; then
+              echo "HTTPS routing is now operational on all three CO-WORK hostnames."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Coolify hostnames did not pass TLS/health checks; inspect its Domains and Proxy logs"
+          exit 1
+      - name: Preserve explicit limitation
+        if: always()
+        run: |
+          echo "CO-WORK routing repair is NOT a customer-facing booking platform launch." >> "$GITHUB_STEP_SUMMARY"
+          echo "Original MochaHost restore, mail null-MX or independent routing, genuine inventory, and TAKATAK V1 tenant DB/API/Auth still need independent validation." >> "$GITHUB_STEP_SUMMARY"
