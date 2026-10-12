@@ -165,27 +165,59 @@ grant usage on schema cowork to cowork_api;
 grant select on cowork.tenants, cowork.staff_memberships, cowork.workspace_leads to cowork_api;
 grant insert, update(status, updated_at) on cowork.workspace_leads to cowork_api;
 
--- Transaction-local GUC is set by the protected server, not by browsers.
+-- Owner-controlled mapping of a LOGIN principal to exactly one tenant.
+-- It is NOT exposed to cowork_api, authenticated, anon or browsers.
+-- The database owner provisions bindings only after verifying the master
+-- CO-WORK client + tenant identity. A compromised app login cannot set its
+-- mapping by changing the mutable app.cowork_tenant_id transaction setting.
+create table if not exists cowork.api_principal_tenants (
+  login_role name primary key,
+  tenant_id uuid not null references cowork.tenants(id) on delete restrict,
+  created_at timestamptz not null default now()
+);
+alter table cowork.api_principal_tenants enable row level security;
+revoke all on cowork.api_principal_tenants from public, anon, authenticated, cowork_api;
+
+create or replace function cowork.api_tenant_access(p_tenant_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from cowork.api_principal_tenants binding
+    where binding.login_role = session_user::name
+      and binding.tenant_id = p_tenant_id
+      and binding.tenant_id =
+        nullif(current_setting('app.cowork_tenant_id', true), '')::uuid
+  );
+$$;
+revoke all on function cowork.api_tenant_access(uuid) from public, anon, authenticated;
+grant execute on function cowork.api_tenant_access(uuid) to cowork_api;
+
+-- Transaction-local GUC is a second restriction, NOT a source of authority.
+-- The caller must ALSO have an owner-provisioned session_user principal map.
 create policy cowork_api_tenant_read
 on cowork.tenants for select to cowork_api
-using (id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid);
+using (cowork.api_tenant_access(id));
 
 create policy cowork_api_membership_read
 on cowork.staff_memberships for select to cowork_api
-using (tenant_id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid);
+using (cowork.api_tenant_access(tenant_id));
 
 create policy cowork_api_leads_read
 on cowork.workspace_leads for select to cowork_api
-using (tenant_id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid);
+using (cowork.api_tenant_access(tenant_id));
 
 create policy cowork_api_leads_insert
 on cowork.workspace_leads for insert to cowork_api
-with check (tenant_id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid);
+with check (cowork.api_tenant_access(tenant_id));
 
 create policy cowork_api_leads_status_update
 on cowork.workspace_leads for update to cowork_api
-using (tenant_id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid)
-with check (tenant_id = nullif(current_setting('app.cowork_tenant_id', true), '')::uuid);
+using (cowork.api_tenant_access(tenant_id))
+with check (cowork.api_tenant_access(tenant_id));
 
 commit;
 
