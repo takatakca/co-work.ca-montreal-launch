@@ -171,7 +171,7 @@ export function LeadForm() {
             </p>
           </div>
 
-          {submitted ? (
+          {siteConfig.leadFormMode === "demo" ? (\n            <p role="status" className="mt-8 rounded-2xl border border-border bg-secondary p-6 text-sm text-muted-foreground">\n              {lang === "fr"\n                ? "Les formulaires de contact seront activés une fois le service sécurisé connecté. Aucune demande ne peut être envoyée pour le moment."\n                : "Contact forms will open after the secure service is connected. Requests cannot be submitted yet."}\n            </p>\n          ) : submitted ? (
             <div className="mt-8 rounded-2xl bg-secondary p-8 text-center">
               <CheckCircle2 className="h-12 w-12 text-brand mx-auto" />
               <h3 className="mt-3 text-2xl">{lang === "fr" ? "Merci — nous vous contacterons bientôt." : "Thanks — we'll be in touch."}</h3>
