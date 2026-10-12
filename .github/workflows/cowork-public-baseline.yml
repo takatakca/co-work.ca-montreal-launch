@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - ops/coolify-co-work-pilot-20261011
     paths:
       - scripts/ops/co-work-public-baseline.mjs
