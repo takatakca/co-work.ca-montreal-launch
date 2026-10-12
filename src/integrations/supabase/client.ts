@@ -1,4 +1,4 @@
-// CO-WORK maintained Supabase browser client (native Supabase, not a Lovable preview broker).
+// CO-WORK maintained standard Supabase browser client.
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 

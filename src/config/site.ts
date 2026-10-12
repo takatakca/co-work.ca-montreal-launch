@@ -20,7 +20,7 @@ const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
 const inventoryVerified =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
 
-// Historical Lovable-managed leads are NOT the verified TAKATAK V1 tenant
+// Historical externally hosted leads are NOT the verified TAKATAK V1 tenant
 // database. Explicitly opt in only for a controlled legacy migration run;
 // new preview builds must not silently write customer information there.
 const legacyLeadsEnabled =
@@ -43,13 +43,13 @@ export const siteConfig = {
   leadFormEndpoint: "",
   bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
-  // Auth (Supabase OTP + Google via Lovable Cloud managed OAuth).
+  // Auth (Supabase OTP + first-party Google OAuth; exact provider must be verified before production).
   authEnabled: true,
   authProvider: "supabase" as const,
   authMethods: ["otp", "google"] as const,
 
   // Relative paths — the client builds full URLs from window.location.origin
-  // so Lovable preview, localhost, and production co-work.ca all work.
+  // so localhost, an HTTPS staging host and production co-work.ca can be supported.
   authRedirectEnglish: "/auth/callback",
   authRedirectFrench: "/fr/auth/callback",
 
