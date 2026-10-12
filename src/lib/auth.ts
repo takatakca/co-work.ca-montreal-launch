@@ -1,7 +1,7 @@
 // Supabase OTP + Google OAuth helpers for CO WORK.CA.
 // Never uses service role key. Runs entirely with the publishable/anon client.
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+// Native Supabase Auth — no Lovable token broker or editor callbacks.
 import { siteConfig } from "@/config/site";
 import { trackEvent as track } from "@/lib/analytics";
 import type { Lang } from "@/i18n/translations";
@@ -79,14 +79,22 @@ export async function sendSignupOtp(
   return { error };
 }
 
-/** Google OAuth via Lovable Cloud managed provider. */
+/** Google OAuth using this configured Supabase project's own provider. */
 export async function signInWithGoogle(lang: Lang, redirect?: string | null) {
   track("auth_google_started", { lang });
   const safe = safeRedirect(redirect);
-  const result = await lovable.auth.signInWithOAuth("google", {
-    redirect_uri: getAuthRedirect(lang, safe ?? undefined),
+  const result = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: getAuthRedirect(lang, safe ?? undefined),
+      // Let supabase-js navigate to the provider in a real browser.
+      skipBrowserRedirect: false,
+    },
   });
-  return result;
+  // Keep the existing React login/signup result contract. A URL returned
+  // means Supabase started an OAuth redirect. A missing URL must only count
+  // as success if the callback/session actually completes.
+  return { redirected: Boolean(result.data?.url), error: result.error };
 }
 
 export async function signOut() {
