@@ -1,4 +1,4 @@
-// CO-WORK native Vite + TanStack Start build (Lovable build wrapper removed).
+// CO-WORK native Vite + TanStack Start static build.
 // Static prerendering and routing use first-party TanStack/Vite plugins.
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
