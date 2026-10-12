@@ -20,6 +20,12 @@ const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
 const inventoryVerified =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
 
+// Historical Lovable-managed leads are NOT the verified TAKATAK V1 tenant
+// database. Explicitly opt in only for a controlled legacy migration run;
+// new preview builds must not silently write customer information there.
+const legacyLeadsEnabled =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEGACY_LEADS_ENABLED === "true");
+
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
   // No public contact mailbox is provided: customer inquiries use the online form.
@@ -29,9 +35,11 @@ export const siteConfig = {
   apiBaseUrl,
   coworkTenantApiEnabled,
   inventoryVerified,
+  legacyLeadsEnabled,
   backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
 
-  leadFormMode: (apiBaseUrl ? "backend" : "supabase") as LeadFormMode,
+  // The historical Supabase lead table is opt-in, never a default fallback.
+  leadFormMode: (apiBaseUrl ? "backend" : legacyLeadsEnabled ? "supabase" : "demo") as LeadFormMode,
   leadFormEndpoint: "",
   bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
