@@ -1,5 +1,5 @@
 # CO-WORK.CA — Existing TAKATAK V1 tenant integration rollout
-**Status (2026-10-11): code prepared; production Supabase schema NOT APPLIED; actual Coolify API NOT DEPLOYED.**
+**Status (2026-10-12): CO-WORK schema installed and verified on the EXISTING TAKATAK STAGING Supabase project; PRODUCTION TAKATAK V1 schema NOT APPLIED; dedicated Coolify API NOT DEPLOYED.**
 
 ## Evidence and backup checkpoint
 
@@ -18,6 +18,12 @@ The Supabase console expressly warns that backups **exclude Storage API objects*
 - GitHub CI: frontend+Docker smoke, Fastify typecheck/build/fail-closed HTTP tests, and disposable PostgreSQL migration + tenant A/B isolation tests.
 
 This does NOT establish production auth, tenant registration, Cloudflare/DNS, customer data, or Coolify deployment.
+
+## Existing TAKATAK STAGING — actual DDL verification
+
+The additive CO-WORK schema was applied to pre-existing TAKATAK STAGING (`utuvzrqvivqyziibobvu`) as migration `cowork_tenant_scoped_schema_staging_20261012` (recorded version `20261012012659`). Read-only audit found **four** `cowork` tables, **nine** RLS policies, **zero** tenant/staff/lead/principal-binding rows; anonymous direct table and schema access denied. This confirms basic schema compatibility outside disposable CI, not a live CO-WORK identity or login. No new Supabase project or billable branch created. See `docs/CO_WORK_STAGING_APPLY_20261012.md`.
+
+The proposed production DDL must retain the **owner-controlled principal binding**: only database owner can insert into `cowork.api_principal_tenants(login_role, tenant_id)`; `cowork.api_tenant_access` checks both immutable `session_user` mapping and transaction-local `app.cowork_tenant_id`. A restricted login with a forged tenant setting must see zero rows for any other tenant. Do not grant the `cowork_api` role access to edit or read `cowork.api_principal_tenants`. Provision mapping only after TAKATAK master client and tenant identities are approved and backed up.
 
 ## Operator prerequisite: owner-approved tenant registration
 
@@ -39,7 +45,7 @@ This does NOT establish production auth, tenant registration, Cloudflare/DNS, cu
 
 | Variable | Required purpose |
 |---|---|
-| `COWORK_DATABASE_URL` | New restricted `cowork_app_...` PostgreSQL login; never service role |
+| `COWORK_DATABASE_URL` | Approved restricted `cowork_app_...` PostgreSQL login, individually bound to this tenant by database owner; never service role |
 | `COWORK_API_ONLY` | Set `true` in dedicated tenant API service to disable legacy Prisma/customer endpoints |
 | `COWORK_TENANT_ID` | Approved real tenant UUID from `cowork.tenants` |
 | `COWORK_AUTH_PROJECT_REF` | Exact ref for **TAKATAK User Official Dashboard V1** |
