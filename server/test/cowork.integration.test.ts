@@ -15,6 +15,7 @@ assert.match(process.env.COWORK_DATABASE_URL ?? '', /cowork_app_test/);
 
 const { buildServer } = await import('../src/server.ts');
 const { closeCoworkDb } = await import('../src/lib/cowork-db.ts');
+const { PrismaClient } = await import('@prisma/client');
 
 test('restricted CO-WORK API persists and idempotently retries one synthetic inquiry', async () => {
   const app = await buildServer();
@@ -182,6 +183,42 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       assert.equal(updateOtherTenant.statusCode, 404);
     } finally {
       globalThis.fetch = originalFetch;
+    }
+
+    // A stolen restricted login must not switch tenants by forging the
+    // transaction-local app.cowork_tenant_id value or query another tenant.
+    const isolatedDb = new PrismaClient({
+      datasources: { db: { url: process.env.COWORK_DATABASE_URL! } },
+    });
+    try {
+      const result = await isolatedDb.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.cowork_tenant_id',
+          ${'bbbbbbbb-0000-4000-8000-000000000002'}, true)`;
+        const rows = await tx.$queryRaw<Array<{ count: bigint }>>`
+          SELECT count(*)::bigint AS count FROM cowork.workspace_leads
+          WHERE tenant_id = ${'bbbbbbbb-0000-4000-8000-000000000002'}::uuid
+        `;
+        return rows[0]?.count ?? -1n;
+      });
+      assert.equal(result, 0n, 'forged tenant GUC must never read tenant B');
+
+      await assert.rejects(
+        isolatedDb.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT set_config('app.cowork_tenant_id',
+            ${'bbbbbbbb-0000-4000-8000-000000000002'}, true)`;
+          await tx.$executeRaw`
+            INSERT INTO cowork.workspace_leads(
+              tenant_id,first_name,last_name,email,payload_hash
+            ) VALUES (
+              ${'bbbbbbbb-0000-4000-8000-000000000002'}::uuid,
+              'Synthetic','Forgery','forgery@example.invalid', ${'e'.repeat(64)}
+            )`;
+        }),
+        /row-level security policy|permission denied/i,
+        'forged tenant GUC must never permit tenant B insertion',
+      );
+    } finally {
+      await isolatedDb.$disconnect();
     }
 
     const badOrigin = await app.inject({
