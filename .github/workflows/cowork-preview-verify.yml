@@ -57,6 +57,10 @@ jobs:
           curl -fsS --output /tmp/cowork-fr-contact.html http://127.0.0.1:18080/fr/contact/
           grep -iq "<html" /tmp/cowork-index.html
           grep -iq "<html" /tmp/cowork-fr-contact.html
+          # The default build contains unverified office listings and must
+          # remain non-indexable. Owner-approved launch uses an explicit flag.
+          grep -Eiq 'name="robots"[^>]+noindex|noindex[^>]+name="robots"' /tmp/cowork-index.html
+          grep -iq 'Development preview' /tmp/cowork-index.html
           echo "Static web server smoke test passed."
 
   verify-db-isolation:
