@@ -11,6 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { siteConfig } from "@/config/site";
+import { LaunchGate } from "@/components/site/LaunchGate";
 
 function NotFoundComponent() {
   return (
@@ -80,7 +81,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         ? [{ name: "robots", content: "noindex, nofollow, noarchive" }]
         : []),
       { title: "CO WORK.CA — Coworking & flexible offices in Montreal" },
-      { name: "description", content: "CO WORK.CA offers flexible coworking, private offices, dedicated desks, and meeting rooms in central Montreal." },
+      { name: "description", content: siteConfig.inventoryVerified
+        ? "CO WORK.CA offers flexible coworking, private offices, dedicated desks, and meeting rooms in central Montreal."
+        : "CO WORK.CA is preparing a coworking and flexible-office platform in Montréal. No venues, prices or bookings are confirmed." },
       { name: "author", content: "CO WORK.CA" },
       { property: "og:site_name", content: "CO WORK.CA" },
       { property: "og:title", content: "CO WORK.CA — Coworking & flexible offices in Montreal" },
@@ -130,7 +133,7 @@ function RootComponent() {
             <span lang="fr">Aperçu en construction — emplacements, tarifs, images et disponibilités non vérifiés. Aucune réservation confirmée.</span>
           </div>
         )}
-        <Outlet />
+        {siteConfig.inventoryVerified ? <Outlet /> : <LaunchGate />}
       </LanguageProvider>
     </QueryClientProvider>
   );
