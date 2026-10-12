@@ -11,7 +11,6 @@ import {
 import appCss from "../styles.css?url";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { siteConfig } from "@/config/site";
-import { LaunchGate } from "@/components/site/LaunchGate";
 
 function NotFoundComponent() {
   return (
@@ -128,12 +127,12 @@ function RootComponent() {
       <LanguageProvider>
         {!siteConfig.inventoryVerified && (
           <div role="status" className="border-b border-border bg-muted px-4 py-2 text-center text-xs font-medium text-foreground sm:text-sm">
-            <span lang="en">Development preview — workspace locations, prices, imagery and availability are not verified. No booking is confirmed.</span>
+            <span lang="en">Illustrative preview — sample workspace listings, photos, prices and availability are not verified. No bookings or registrations are being accepted.</span>
             <span className="mx-2" aria-hidden="true">/</span>
-            <span lang="fr">Aperçu en construction — emplacements, tarifs, images et disponibilités non vérifiés. Aucune réservation confirmée.</span>
+            <span lang="fr">Aperçu indicatif — annonces, photos, tarifs et disponibilités présentés à titre d’exemple et non vérifiés. Aucune réservation ni inscription acceptée.</span>
           </div>
         )}
-        {siteConfig.inventoryVerified ? <Outlet /> : <LaunchGate />}
+        <Outlet />
       </LanguageProvider>
     </QueryClientProvider>
   );
