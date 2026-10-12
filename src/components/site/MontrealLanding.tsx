@@ -20,7 +20,7 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
   useEffect(() => { setLang(lang); }, [lang, setLang]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div data-cowork-full-ui="true" className="min-h-screen bg-background text-foreground">
       <PremiumHeader />
       <main>
         <MarketplaceHero />
