@@ -77,6 +77,30 @@ export async function coworkRoutes(app: FastifyInstance) {
     return { configured: Boolean(coworkConfig()), ready: false, status: 'unverified' };
   });
 
+  // Operator readiness: requires the restricted DB login to see its own
+  // owner-bound tenant through RLS. Never mistake it for user/Auth/form E2E.
+  app.get('/readyz', async (_request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!coworkConfig() || !env.supabaseAnonKey) {
+      return reply.code(503).send({ ok: false, ready: false, reason: 'not_configured' });
+    }
+    try {
+      const mapped = await inTenant(async (tx, tenantId) => {
+        const rows = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT id::text AS id FROM cowork.tenants WHERE id = ${tenantId}::uuid LIMIT 1
+        `;
+        return rows.length === 1;
+      });
+      if (!mapped) {
+        return reply.code(503).send({ ok: false, ready: false, reason: 'tenant_mapping_unverified' });
+      }
+      return { ok: true, ready: true, scope: 'database_and_tenant_mapping_only', authE2E: false };
+    } catch {
+      // Deliberately suppress SQL, DNS and credential information.
+      return reply.code(503).send({ ok: false, ready: false, reason: 'database_unavailable' });
+    }
+  });
+
   app.post('/api/v1/cowork/leads', {
     config: { rateLimit: { max: 8, timeWindow: '1 minute' } },
     bodyLimit: 20_000,
