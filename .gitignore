@@ -36,3 +36,7 @@ dist-ssr
 .env.*
 !.env.example
 !**/.env.example
+
+# Local-only operational evidence; do not commit customer/backup metadata
+artifacts/
+co-work-private-backup-evidence/
