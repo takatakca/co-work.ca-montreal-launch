@@ -113,3 +113,11 @@ The public form sends `requestKind`, consent and stable `X-Request-Id` for retri
 **Rollback:** disable `VITE_COWORK_LEADS_API_ENABLED` and redeploy prior verified frontend artifact if needed; revert API deployment independently. Do not drop `cowork` data or overwrite shared V1 schemas as a rollback shortcut. Restore live DB only under supervised incident response.
 
 See [issue #3](https://github.com/takatakca/co-work.ca-montreal-launch/issues/3) and [issue #5](https://github.com/takatakca/co-work.ca-montreal-launch/issues/5).
+
+## Live readiness probe (separate from process health)
+
+- `GET /healthz` is liveness only (HTTP 200, with `ready:false`), suitable for container restart checks.
+- **NEW** `GET /readyz` returns **HTTP 503** if the tenant credentials/configuration are absent, the restricted PostgreSQL connection is unavailable, or the owner-bound `cowork.tenants` RLS mapping fails. A valid limited login for the actual approved tenant returns HTTP 200 with `scope:"database_and_tenant_mapping_only"` and `authE2E:false`.
+- No tenant IDs, DB errors, tokens, or customer records are returned. Never treat 200 from `/readyz` as Google/OTP, authorized admin, lead writes, photo rights, or public cutover approval.
+- Before enabling the frontend or changing DNS, confirm `/readyz` over the real **HTTPS Coolify API preview**, then test real approved provider accounts, safe synthetic form submissions, admin segregation, and recovery.
+
