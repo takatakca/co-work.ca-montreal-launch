@@ -56,7 +56,7 @@ jobs:
           const application=await api('GET',url);
           const repo=String(application.git_repository||application.git_full_url||'');
           const isExpectedRepo=repo.includes('takatakca/co-work.ca-montreal-launch');
-          const image=String(application.dockerfile_location||'').replace(/^\\/+/, '');
+          const image=String(application.dockerfile_location||'').replaceAll('\\','/').split('/').filter(Boolean).join('/');
           if(!isExpectedRepo || !/co.?work/i.test(String(application.name||'')) ||
              String(application.build_pack)!=='dockerfile' || image!=='Dockerfile.coolify' ||
              !String(application.ports_exposes||'').split(',').map(s=>s.trim()).includes('8080')){
