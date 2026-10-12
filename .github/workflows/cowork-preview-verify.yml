@@ -1,0 +1,168 @@
+name: CO WORK static preview verification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block potentially sensitive tracked env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -Ev '(^|/)\.env\.example$' >/dev/null; then
+            echo "::error::A tracked .env file exists. Audit it privately, remove it from tracking and rotate affected secrets before building."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify local backup integrity tool with synthetic archives ONLY
+        run: node scripts/verify-backup-preflight.mjs
+      - name: Verify same-origin auth redirects
+        run: node --experimental-strip-types scripts/verify-auth-redirects.mjs
+      - name: Verify private-rights inquiry routing and consent
+        run: node --experimental-strip-types scripts/verify-inquiry-kinds.mjs
+      - name: Verify isolated CO-WORK / TAKATAK V1 SQL boundary
+        run: node scripts/verify-takatak-v1-boundary.mjs
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm run verify:static
+      - name: Check production static image build
+        run: docker build --file Dockerfile.coolify --tag cowork-static:ci .
+      - name: Smoke test actual production container (temporary local port)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-static-ci -p 127.0.0.1:18080:8080 cowork-static:ci
+          trap 'docker logs --tail 80 cowork-static-ci || true; docker rm -f cowork-static-ci || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:18080/healthz >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          test "$(curl -fsS http://127.0.0.1:18080/healthz)" = "ok"
+          for route in / /fr/contact/ /coworking-space/montreal-qc/ /login/ /auth/callback /robots.txt /sitemap.xml; do
+            echo "Checking $route"
+            curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:18080$route"
+          done
+          curl -fsS --output /tmp/cowork-index.html http://127.0.0.1:18080/
+          curl -fsS --output /tmp/cowork-fr-contact.html http://127.0.0.1:18080/fr/contact/
+          grep -iq "<html" /tmp/cowork-index.html
+          grep -iq "<html" /tmp/cowork-fr-contact.html
+          # The default build contains unverified office listings and must
+          # remain non-indexable. Owner-approved launch uses an explicit flag.
+          grep -Eiq 'name="robots"[^>]+noindex|noindex[^>]+name="robots"' /tmp/cowork-index.html
+          grep -iq 'Development preview' /tmp/cowork-index.html
+          grep -iq 'Our platform is in preparation' /tmp/cowork-index.html
+          grep -iq 'Notre plateforme se prépare' /tmp/cowork-fr-contact.html
+          if grep -Eiq 'CoworkingSpace|C\\$54|C\\$408|Book a tour' /tmp/cowork-index.html; then
+            echo "::error::Unverified office claims appeared in a draft homepage"
+            exit 1
+          fi
+          echo "Static web server smoke test passed."
+
+  verify-db-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable PostgreSQL 17 and verify SQL RLS
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-schema-ci -p 127.0.0.1:15432:5432 \
+            -e POSTGRES_PASSWORD=cowork-local-only \
+            -e POSTGRES_DB=cowork_ci \
+            postgres:17-alpine
+          # pg_isready alone can report ready during image bootstrap before
+          # POSTGRES_DB is created; wait for a query against the exact test DB.
+          for attempt in $(seq 1 60); do
+            if docker exec cowork-schema-ci psql -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' 2>/dev/null | grep -qx 1; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec cowork-schema-ci psql -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' | grep -qx 1
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
+          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install backend and generate Prisma client
+        working-directory: server
+        run: |
+          npm ci --no-audit --no-fund
+          npm run prisma:generate
+      - name: Test HTTP ingress with restricted local DB credentials
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://cowork_app_test:local-ci-only@127.0.0.1:15432/cowork_ci
+          COWORK_DATABASE_URL: postgresql://cowork_app_test:local-ci-only@127.0.0.1:15432/cowork_ci
+        run: npx tsx --test test/cowork.integration.test.ts
+      - name: Remove disposable database
+        if: always()
+        run: docker rm -f cowork-schema-ci || true
+
+  verify-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    env:
+      # Fake local-only URL, required for Prisma code generation/compilation;
+      # this job never connects to any Supabase/production database.
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/cowork_unconnected
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Clean install backend dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate backend Prisma client without a database connection
+        run: npm run prisma:generate
+      - name: Typecheck independent Fastify API
+        run: npm run typecheck
+      - name: Verify unconfigured tenant API fails closed
+        run: npx tsx --test test/cowork.test.ts
+      - name: Build independent Fastify API
+        run: npm run build
+      - name: Build isolated tenant-only API Docker image
+        working-directory: .
+        run: docker build --file Dockerfile.cowork-api --tag cowork-api:ci .
+      - name: Smoke test API container without secrets or database
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name cowork-api-ci -p 127.0.0.1:18787:8787 cowork-api:ci
+          trap 'docker logs --tail 50 cowork-api-ci || true; docker rm -f cowork-api-ci || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:18787/healthz > /tmp/cowork-api-healthz.json 2>/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18787/healthz | grep -q '"ready":false'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18787/readyz)" = "503"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18787/api/leads)" = "404"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' -d '{"firstName":"Test","lastName":"User","email":"test@example.invalid","consent":true}' \
+            http://127.0.0.1:18787/api/v1/cowork/leads)" = "503"
+          echo "Isolated API image is live, old routes are absent, and writes fail closed."

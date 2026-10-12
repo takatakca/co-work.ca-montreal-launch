@@ -30,3 +30,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: never add local/production environment files to Git
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Local-only operational evidence; do not commit customer/backup metadata
+artifacts/
+co-work-private-backup-evidence/

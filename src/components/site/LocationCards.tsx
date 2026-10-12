@@ -72,7 +72,6 @@ export function LocationCards() {
 
     const sorted = [...matched];
     if (filters.sort === "priceAsc") sorted.sort((a, b) => a.fromPrice - b.fromPrice);
-    if (filters.sort === "ratingDesc") sorted.sort((a, b) => b.rating - a.rating);
     if (filters.sort === "nameAsc") sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
     return sorted;
   }, [filters, lang]);

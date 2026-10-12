@@ -65,5 +65,7 @@ async function safeLog(data: {
 }
 
 export function adminRecipient(): string {
-  return env.adminEmails[0] ?? 'hello@co-work.ca';
+  // No email is required for a workspace inquiry; absent admin recipient means
+  // a notification is not sent while database lead storage still proceeds.
+  return env.adminEmails[0] ?? '';
 }

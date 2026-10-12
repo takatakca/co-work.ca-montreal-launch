@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
-import { isValidEmail, safeRedirect, sendLoginOtp, signInWithGoogle, signupPath } from "@/lib/auth";
+import { dashboardPath, getSession, isValidEmail, safeRedirect, sendLoginOtp, signInWithGoogle, signupPath } from "@/lib/auth";
 import { trackEvent } from "@/lib/analytics";
 
 function getRedirectParam(): string | null {
@@ -28,27 +28,47 @@ export function LoginForm({ lang }: { lang: Lang }) {
     setError(null);
     if (!isValidEmail(email)) { setError(copy.errorInvalid); return; }
     setStatus("sending");
-    const { error } = await sendLoginOtp(email, lang, getRedirectParam());
-    if (error) {
+    try {
+      const { error } = await sendLoginOtp(email, lang, getRedirectParam());
+      if (error) {
+        setStatus("error");
+        const msg = error.message?.toLowerCase() ?? "";
+        if (msg.includes("not found") || msg.includes("signup")) setError(copy.errorNotFound);
+        else setError(copy.errorGeneric);
+        return;
+      }
+      trackEvent("login_completed", { lang, step: "otp_sent" });
+      setStatus("sent");
+    } catch {
+      // Missing/disconnected auth provider must not strand the login form.
       setStatus("error");
-      const msg = error.message?.toLowerCase() ?? "";
-      if (msg.includes("not found") || msg.includes("signup")) setError(copy.errorNotFound);
-      else setError(copy.errorGeneric);
-      return;
+      setError(copy.errorGeneric);
     }
-    trackEvent("login_completed", { lang, step: "otp_sent" });
-    setStatus("sent");
   };
 
   const onGoogle = async () => {
     setError(null);
     setGoogleBusy(true);
-    const result = await signInWithGoogle(lang, getRedirectParam());
-    if (result?.error) {
+    try {
+      const result = await signInWithGoogle(lang, getRedirectParam());
+      if (result?.error) {
+        setError(copy.errorGoogle);
+        return;
+      }
+      // Some providers return tokens without redirecting the browser.
+      if (!result?.redirected) {
+        const session = await getSession();
+        if (session) {
+          window.location.assign(getRedirectParam() ?? dashboardPath(lang));
+        } else {
+          setError(copy.errorGoogle);
+        }
+      }
+    } catch {
       setError(copy.errorGoogle);
+    } finally {
       setGoogleBusy(false);
     }
-    // If redirected, browser navigates away.
   };
 
   return (

@@ -9,25 +9,47 @@ export type BookingRequestMode = "backend" | "supabase" | "demo";
 const apiBaseUrl =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "";
 
+// This must be explicitly opted in AFTER the separate CO-WORK tenant API
+// and restricted database account pass live E2E. Never switch silently from
+// the historical Supabase project to TAKATAK V1.
+const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEADS_API_ENABLED === "true");
+
+// OFF by default. Only the business owner may approve exact real-world
+// locations, prices, inventory, image rights and public SEO indexing.
+const inventoryVerified =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
+
+// Historical externally hosted leads are NOT the verified TAKATAK V1 tenant
+// database. Explicitly opt in only for a controlled legacy migration run;
+// new preview builds must not silently write customer information there.
+const legacyLeadsEnabled =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEGACY_LEADS_ENABLED === "true");
+
 export const siteConfig = {
   siteUrl: "https://co-work.ca",
-  notificationEmail: "hello@co-work.ca",
+  // No public contact mailbox is provided: customer inquiries use the online form.
+  notificationEmail: "",
 
   // ---- Backend (Phase 2B) ----
   apiBaseUrl,
+  coworkTenantApiEnabled,
+  inventoryVerified,
+  legacyLeadsEnabled,
   backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
 
-  leadFormMode: (apiBaseUrl ? "backend" : "supabase") as LeadFormMode,
+  // The historical Supabase lead table is opt-in, never a default fallback.
+  leadFormMode: (coworkTenantApiEnabled ? "backend" : legacyLeadsEnabled ? (apiBaseUrl ? "backend" : "supabase") : "demo") as LeadFormMode,
   leadFormEndpoint: "",
   bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
 
-  // Auth (Supabase OTP + Google via Lovable Cloud managed OAuth).
+  // Auth (Supabase OTP + first-party Google OAuth; exact provider must be verified before production).
   authEnabled: true,
   authProvider: "supabase" as const,
   authMethods: ["otp", "google"] as const,
 
   // Relative paths — the client builds full URLs from window.location.origin
-  // so Lovable preview, localhost, and production co-work.ca all work.
+  // so localhost, an HTTPS staging host and production co-work.ca can be supported.
   authRedirectEnglish: "/auth/callback",
   authRedirectFrench: "/fr/auth/callback",
 

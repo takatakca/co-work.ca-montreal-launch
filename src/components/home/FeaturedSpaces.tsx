@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Star, Heart, GitCompareArrows, MapPin, Check } from "lucide-react";
+import { Heart, GitCompareArrows, MapPin, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
@@ -74,11 +74,6 @@ export function FeaturedSpaces() {
                         <span className="truncate">{loc.neighborhood[lang]}</span>
                       </p>
                     </div>
-                    <p className="flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums">
-                      <Star className="h-4 w-4 fill-brand text-brand" aria-hidden="true" />
-                      {loc.rating}
-                      <span className="text-xs font-normal text-muted-foreground">({loc.reviewCount})</span>
-                    </p>
                   </div>
 
                   <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{loc.shortDescription[lang]}</p>

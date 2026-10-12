@@ -34,7 +34,11 @@ export function AuthCallback({ lang }: { lang: Lang }) {
       const url = new URL(window.location.href);
       const redirect = safeRedirect(url.searchParams.get("redirect")) ?? dashboardPath(lang);
       window.location.replace(redirect);
-    })();
+    })().catch(() => {
+      // Fail visibly if the identity provider is unavailable or a session
+      // exchange fails. Do not leave users on a permanent loading screen.
+      if (!cancelled) setError(copy.errorBody);
+    });
     return () => { cancelled = true; };
   }, [lang, copy.errorBody]);
 

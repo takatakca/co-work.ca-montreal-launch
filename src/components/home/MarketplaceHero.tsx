@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck, Star } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarketplaceSearch } from "@/components/search/MarketplaceSearch";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
@@ -74,10 +74,6 @@ export function MarketplaceHero() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">{loc.name[lang]}</span>
-                    <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums">
-                      <Star className="h-3.5 w-3.5 fill-brand text-brand" aria-hidden="true" />
-                      {loc.rating}
-                    </span>
                   </span>
                   <span className="mt-1 block truncate text-xs text-muted-foreground">{loc.neighborhood[lang]}</span>
                   <span className="mt-1 block truncate text-xs font-medium tabular-nums">{loc.prices.dayPass[lang]}</span>

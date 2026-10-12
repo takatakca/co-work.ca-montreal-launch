@@ -3,6 +3,16 @@ export const env = {
   nodeEnv: process.env['NODE_ENV'] ?? 'development',
   port: Number(process.env['PORT'] ?? 8787),
   databaseUrl: process.env['DATABASE_URL'] ?? '',
+  // Opt-in, server-only, dedicated limited-privilege TAKATAK V1 CO-WORK role.
+  coworkDatabaseUrl: process.env['COWORK_DATABASE_URL'] ?? '',
+  coworkTenantId: process.env['COWORK_TENANT_ID'] ?? '',
+  coworkAuthProjectRef: process.env['COWORK_AUTH_PROJECT_REF'] ?? '',
+  // When true, expose ONLY isolated CO-WORK tenant API routes.
+  coworkApiOnly: process.env['COWORK_API_ONLY'] === 'true',
+  // Explicit reverse-proxy networks only, never trust arbitrary forwarded IPs.
+  // Leave empty until the actual Coolify proxy IP/CIDRs are verified.
+  coworkTrustedProxyCidrs: (process.env['COWORK_TRUSTED_PROXY_CIDRS'] ?? '')
+    .split(',').map((x) => x.trim()).filter(Boolean),
   supabaseUrl: process.env['SUPABASE_URL'] ?? '',
   supabaseAnonKey: process.env['SUPABASE_ANON_KEY'] ?? '',
   supabaseJwt: process.env['SUPABASE_JWT_SECRET_OR_JWKS_URL'] ?? '',

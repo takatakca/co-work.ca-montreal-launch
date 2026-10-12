@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
-import { isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
+import { dashboardPath, getSession, isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
 import { trackEvent } from "@/lib/analytics";
 
 export function SignupForm({ lang }: { lang: Lang }) {
@@ -37,9 +37,25 @@ export function SignupForm({ lang }: { lang: Lang }) {
   const onGoogle = async () => {
     setServerError(null);
     setGoogleBusy(true);
-    const result = await signInWithGoogle(lang, getRedirect());
-    if (result?.error) {
+    try {
+      const result = await signInWithGoogle(lang, getRedirect());
+      if (result?.error) {
+        setServerError(copy.errorGoogle);
+        return;
+      }
+      // The provider can complete in-page or redirect; only navigate if
+      // a real session exists in the non-redirect case.
+      if (!result?.redirected) {
+        const session = await getSession();
+        if (session) {
+          window.location.assign(getRedirect() ?? dashboardPath(lang));
+        } else {
+          setServerError(copy.errorGoogle);
+        }
+      }
+    } catch {
       setServerError(copy.errorGoogle);
+    } finally {
       setGoogleBusy(false);
     }
   };
@@ -60,26 +76,32 @@ export function SignupForm({ lang }: { lang: Lang }) {
 
     setServerError(null);
     setStatus("sending");
-    const { error } = await sendSignupOtp(form.email, {
-      first_name: form.firstName,
-      last_name: form.lastName,
-      company: form.company || undefined,
-      team_size: form.teamSize || undefined,
-      workspace_interest: form.interest || undefined,
-      preferred_language: (form.preferredLanguage as Lang) || lang,
-    }, lang);
-    if (error) {
-      setStatus("error");
-      const msg = error.message?.toLowerCase() ?? "";
-      if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
-        setServerError(copy.errorExists);
-      } else {
-        setServerError(copy.errorGeneric);
+    try {
+      const { error } = await sendSignupOtp(form.email, {
+        first_name: form.firstName,
+        last_name: form.lastName,
+        company: form.company || undefined,
+        team_size: form.teamSize || undefined,
+        workspace_interest: form.interest || undefined,
+        preferred_language: (form.preferredLanguage as Lang) || lang,
+      }, lang);
+      if (error) {
+        setStatus("error");
+        const msg = error.message?.toLowerCase() ?? "";
+        if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
+          setServerError(copy.errorExists);
+        } else {
+          setServerError(copy.errorGeneric);
+        }
+        return;
       }
-      return;
+      trackEvent("signup_completed", { lang, step: "otp_sent" });
+      setStatus("sent");
+    } catch {
+      // Never leave sign-up stuck when the auth provider is unavailable.
+      setStatus("error");
+      setServerError(copy.errorGeneric);
     }
-    trackEvent("signup_completed", { lang, step: "otp_sent" });
-    setStatus("sent");
   };
 
   return (

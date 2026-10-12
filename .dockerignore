@@ -1,0 +1,24 @@
+# Never send credentials or local machines' state into Docker build contexts
+.git
+.github
+.claude
+.lovable
+node_modules
+**/node_modules
+dist
+**/dist
+.output
+**/.output
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.log
+*.pem
+*.key
+**/*.pem
+**/*.key
+.vscode
+.DS_Store

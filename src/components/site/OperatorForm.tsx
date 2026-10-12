@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, ShieldCheck, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function OperatorForm({ lang }: { lang: Lang }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const requestId = useRef<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,22 +56,37 @@ export function OperatorForm({ lang }: { lang: Lang }) {
     setSubmitting(true);
     setError(null);
     try {
-      if (hasBackend()) {
-        const res = await apiFetch("/api/leads", {
-          method: "POST",
-          body: JSON.stringify({
-            firstName, lastName, email,
-            phone: String(fd.get("phone") || "") || null,
-            company: String(fd.get("company") || "") || null,
-            teamSize: count || null,
-            workspaceInterest: `operator:${spaceType || "unspecified"}`,
-            preferredNeighborhood: hood || null,
-            message,
-            language: lang,
-          }),
-        });
+      let saved = false;
+      if (hasBackend() && (siteConfig.coworkTenantApiEnabled || siteConfig.legacyLeadsEnabled)) {
+        if (siteConfig.coworkTenantApiEnabled && !requestId.current) {
+          requestId.current = typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : null;
+        }
+        const res = await apiFetch(
+          siteConfig.coworkTenantApiEnabled ? "/api/v1/cowork/leads" : "/api/leads",
+          {
+            method: "POST",
+            headers: siteConfig.coworkTenantApiEnabled && requestId.current
+              ? { "X-Request-Id": requestId.current }
+              : undefined,
+            body: JSON.stringify({
+              firstName, lastName, email,
+              phone: String(fd.get("phone") || "") || null,
+              company: String(fd.get("company") || "") || null,
+              teamSize: count || null,
+              workspaceInterest: `operator:${spaceType || "unspecified"}`,
+              preferredNeighborhood: hood || null,
+              message,
+              language: lang,
+              sourcePage: typeof window !== "undefined" ? window.location.pathname : null,
+              ...(siteConfig.coworkTenantApiEnabled ? { requestKind: "operator", consent: true } : {}),
+            }),
+          },
+        );
         if (!res.ok) throw new Error(res.error ?? "request_failed");
-      } else if (siteConfig.authEnabled) {
+        saved = true;
+      } else if (siteConfig.legacyLeadsEnabled && siteConfig.authEnabled) {
         const { error: dbError } = await supabase.from("workspace_leads").insert({
           first_name: firstName,
           last_name: lastName,
@@ -85,7 +101,13 @@ export function OperatorForm({ lang }: { lang: Lang }) {
           language: lang,
         });
         if (dbError) throw dbError;
+        saved = true;
       }
+      if (!saved) throw new Error(
+        lang === "fr"
+          ? "Le formulaire n'est pas encore connecté. Veuillez réessayer plus tard."
+          : "The form is not connected yet. Please try again later."
+      );
       setDone(true);
       trackEvent("operator_onboarding_submit", { lang, spaceType, role });
     } catch (err) {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,15 +10,22 @@ import { siteConfig } from "@/config/site";
 import { trackEvent, analyticsEvents } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { apiFetch, hasBackend } from "@/lib/api";
+import { inquiryKindFromSearch, inquiryLabels, publicInquiryKinds, type PublicInquiryKind } from "@/lib/inquiry-kind";
 
 import { useT } from "@/i18n/LanguageProvider";
 
 export function LeadForm() {
   const { lang } = useT();
   const [submitted, setSubmitted] = useState(false);
+  const [requestKind, setRequestKind] = useState<PublicInquiryKind>("workspace");
+  useEffect(() => {
+    if (typeof window !== "undefined") setRequestKind(inquiryKindFromSearch(window.location.search));
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Reuse the same idempotency key after a transient retry.
+  const requestId = useRef<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +36,7 @@ export function LeadForm() {
     if (!fd.get("lastName")) next.lastName = "Required";
     const email = String(fd.get("email") || "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email";
-    if (!fd.get("consent")) next.consent = "Please accept to continue";
+    if (!fd.get("consent")) next.consent = lang === "fr" ? "Consentement requis" : "Please accept to continue";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -44,6 +51,7 @@ export function LeadForm() {
     const interest = String(fd.get("interest") || "");
     const teamSize = String(fd.get("teamSize") || "");
     const hood = String(fd.get("hood") || "");
+    const sensitiveRequest = requestKind === "privacy" || requestKind === "accessibility";
 
     const trackSuccess = () => trackEvent(analyticsEvents.leadFormSubmit, {
       workspaceInterest: interest,
@@ -54,32 +62,58 @@ export function LeadForm() {
 
     setSubmitting(true);
     const sourcePath = typeof window !== "undefined" ? window.location.pathname : null;
+    // Sensitive rights requests must not fall back into an unverified legacy database.
+    if (sensitiveRequest && !siteConfig.coworkTenantApiEnabled) {
+      setSubmitError(lang === "fr"
+        ? "Le service de demandes confidentielles n'est pas encore disponible."
+        : "The secure request service is not available yet.");
+      setSubmitting(false);
+      return;
+    }
     try {
       // Priority: backend API → managed database → external endpoint → demo.
       let handled = false;
 
       if (siteConfig.leadFormMode === "backend" && hasBackend()) {
-        const res = await apiFetch("/api/leads", {
-          method: "POST",
-          body: JSON.stringify({
-            firstName: String(fd.get("firstName")),
-            lastName: String(fd.get("lastName")),
-            email,
-            phone: String(fd.get("phone") || "") || null,
-            company: String(fd.get("company") || "") || null,
-            teamSize: teamSize || null,
-            workspaceInterest: interest || null,
-            preferredNeighborhood: hood || null,
-            message: String(fd.get("message") || "") || null,
-            language: lang,
-            sourcePage: sourcePath,
-          }),
-        });
+        if (siteConfig.coworkTenantApiEnabled && !requestId.current) {
+          requestId.current = typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : null;
+        }
+        const res = await apiFetch(
+          siteConfig.coworkTenantApiEnabled ? "/api/v1/cowork/leads" : "/api/leads",
+          {
+            method: "POST",
+            headers: siteConfig.coworkTenantApiEnabled && requestId.current
+              ? { "X-Request-Id": requestId.current }
+              : undefined,
+            body: JSON.stringify({
+              firstName: String(fd.get("firstName")),
+              lastName: String(fd.get("lastName")),
+              email,
+              phone: String(fd.get("phone") || "") || null,
+              company: String(fd.get("company") || "") || null,
+              teamSize: teamSize || null,
+              workspaceInterest: interest || null,
+              preferredNeighborhood: hood || null,
+              message: String(fd.get("message") || "") || null,
+              language: lang,
+              sourcePage: sourcePath,
+              ...(siteConfig.coworkTenantApiEnabled ? { requestKind, consent: true } : {}),
+            }),
+          },
+        );
         handled = res.ok;
+        // Never fall back to another project or a stale Supabase table after
+        // an opted-in tenant API error; this can duplicate or misroute PII.
+        if (siteConfig.coworkTenantApiEnabled && !res.ok) {
+          throw new Error(res.error || "Unable to save your request");
+        }
         if (!res.ok && res.status && res.status < 500) throw new Error(res.error);
       }
 
-      if (!handled && (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
+      if (!handled && siteConfig.legacyLeadsEnabled && !siteConfig.coworkTenantApiEnabled &&
+        (siteConfig.leadFormMode === "backend" || siteConfig.leadFormMode === "supabase")) {
         const { error } = await supabase.from("workspace_leads").insert({
           first_name: String(fd.get("firstName")),
           last_name: String(fd.get("lastName")),
@@ -94,6 +128,7 @@ export function LeadForm() {
           language: lang,
         });
         if (error) throw error;
+        handled = true;
       } else if (siteConfig.leadFormMode === "external" && siteConfig.leadFormEndpoint) {
         const payload: Record<string, string> = {};
         fd.forEach((v, k) => { if (k !== "website") payload[k] = String(v); });
@@ -103,7 +138,16 @@ export function LeadForm() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        handled = true;
       }
+
+      // "demo" mode or a missing external endpoint cannot persist any request.
+      // Never tell a real customer that an unconfigured form was received.
+      if (!handled) throw new Error(
+        lang === "fr"
+          ? "Le formulaire n'est pas encore connecté. Veuillez réessayer plus tard."
+          : "This form is not connected yet. Please try again later."
+      );
 
       setSubmitted(true);
       trackSuccess();
@@ -133,8 +177,8 @@ export function LeadForm() {
               <h3 className="mt-3 text-2xl">{lang === "fr" ? "Merci — nous vous contacterons bientôt." : "Thanks — we'll be in touch."}</h3>
               <p className="mt-2 text-muted-foreground">
                 {lang === "fr"
-                  ? "Un membre de notre équipe à Montréal vous contactera d'ici un jour ouvrable."
-                  : "A member of our Montreal team will reach out within one business day with workspace options that match your needs."}
+                  ? "Votre demande a été enregistrée. Notre équipe pourra la consulter."
+                  : "Your request was saved for review by our team."}
               </p>
             </div>
           ) : (
@@ -143,7 +187,29 @@ export function LeadForm() {
               <Field label={lang === "fr" ? "Nom" : "Last name"} name="lastName" error={errors.lastName} required />
               <Field label={lang === "fr" ? "Courriel professionnel" : "Work email"} name="email" type="email" error={errors.email} required />
               <Field label={lang === "fr" ? "Téléphone" : "Phone number"} name="phone" type="tel" />
-              <Field label={lang === "fr" ? "Entreprise" : "Company name"} name="company" className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <Label className="mb-1.5 block text-sm">{lang === "fr" ? "Objet de la demande" : "Reason for contacting us"}</Label>
+                <Select value={requestKind} onValueChange={(kind) => setRequestKind(kind as PublicInquiryKind)}>
+                  <SelectTrigger aria-label={lang === "fr" ? "Objet de la demande" : "Inquiry type"}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {publicInquiryKinds.map((kind) => (
+                      <SelectItem key={kind} value={kind}>{inquiryLabels[kind][lang]}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {(requestKind === "privacy" || requestKind === "accessibility") && !siteConfig.coworkTenantApiEnabled && (
+                <p role="status" className="sm:col-span-2 text-sm text-muted-foreground">
+                  {lang === "fr"
+                    ? "Le traitement sécurisé de cette catégorie de demande sera disponible après l'activation du service."
+                    : "Secure handling for this request category will become available after the service is activated."}
+                </p>
+              )}
+              {requestKind === "workspace" && (
+                <>
+                  <Field label={lang === "fr" ? "Entreprise" : "Company name"} name="company" className="sm:col-span-2" />
               <div>
                 <Label className="mb-1.5 block text-sm">{lang === "fr" ? "Taille de l'équipe" : "Team size"}</Label>
                 <Select name="teamSize"><SelectTrigger><SelectValue placeholder={lang === "fr" ? "Sélectionner" : "Select"} /></SelectTrigger>
@@ -162,6 +228,8 @@ export function LeadForm() {
                   <SelectContent>{["Downtown","Old Montreal","Place Ville-Marie","No preference"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
+                </>
+              )}
               <div className="sm:col-span-2">
                 <Label htmlFor="message" className="mb-1.5 block text-sm">{lang === "fr" ? "Message" : "Message"}</Label>
                 <Textarea id="message" name="message" rows={4} placeholder={lang === "fr" ? "Parlez-nous de vos besoins…" : "Tell us about your workspace needs..."} />
@@ -174,8 +242,8 @@ export function LeadForm() {
                 <Checkbox id="consent" name="consent" />
                 <Label htmlFor="consent" className="text-sm text-muted-foreground leading-snug">
                   {lang === "fr"
-                    ? "J'accepte de recevoir des communications de CO WORK.CA concernant les espaces et les offres."
-                    : "I agree to receive follow-up communications from CO WORK.CA about workspace options and offers."}
+                    ? "J'autorise l'utilisation des renseignements fournis uniquement pour traiter ma demande. Ceci n'est pas un consentement aux offres publicitaires."
+                    : "I consent to using the information I submit to handle my inquiry. This is not consent to marketing messages."}
                 </Label>
               </div>
               {errors.consent && <p className="sm:col-span-2 text-sm text-destructive -mt-2">{errors.consent}</p>}
@@ -184,7 +252,7 @@ export function LeadForm() {
                 <Button type="submit" size="lg" disabled={submitting} className="rounded-full bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto px-8">
                   {submitting
                     ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />{lang === "fr" ? "Envoi…" : "Sending…"}</>)
-                    : (lang === "fr" ? "Demander des options" : "Request workspace options")}
+                    : (lang === "fr" ? "Envoyer ma demande" : "Submit inquiry")}
                 </Button>
               </div>
             </form>
