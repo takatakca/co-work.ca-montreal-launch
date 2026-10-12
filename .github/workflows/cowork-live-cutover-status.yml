@@ -1,0 +1,41 @@
+name: CO-WORK live cutover status (read only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cowork-live-cutover-status.yml
+      - scripts/ops/verify-co-work-live-cutover.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Inspect current public DNS, HTTPS and release content
+        id: inspect
+        continue-on-error: true
+        env:
+          COWORK_EXPECTED_ORIGIN_A: "31.220.96.134"
+        run: node scripts/ops/verify-co-work-live-cutover.mjs
+      - name: Publish an explicit verdict
+        if: always()
+        env:
+          CHECK_STATUS: ${{ steps.inspect.outcome }}
+        shell: bash
+        run: |
+          if [ "$CHECK_STATUS" = "success" ]; then
+            echo "### Holding-page routing PASS (not full business go-live)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Public A, MX isolation, HTTP/TLS, and safe landing page tests passed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Public production cutover NOT VERIFIED" >> "$GITHUB_STEP_SUMMARY"
+            echo "A, MX, HTTPS, or safe content did not meet the documented launch gate. Review the inspect step logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "No production DNS, Coolify, database, mail or customer data were altered." >> "$GITHUB_STEP_SUMMARY"
