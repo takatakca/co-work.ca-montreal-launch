@@ -1,0 +1,31 @@
+name: CO-WORK public domain post-cutover verification
+on:
+  workflow_dispatch:
+    inputs:
+      expected_coolify_ipv4:
+        description: "Verified Coolify reverse proxy IPv4 from latest DNS baseline"
+        required: true
+        type: string
+        default: "31.220.96.134"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live-domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Read-only DNS, MX, HTTPS and safe-landing verification
+        env:
+          COWORK_EXPECTED_ORIGIN_A: ${{ inputs.expected_coolify_ipv4 }}
+        run: node scripts/ops/verify-co-work-live-cutover.mjs
+      - name: Explicit acceptance limit
+        if: always()
+        run: |
+          echo "This workflow ONLY verifies public DNS/TLS and non-indexable holding pages." >> "$GITHUB_STEP_SUMMARY"
+          echo "A successful run is NOT evidence of MochaHost restore, genuine locations or actual backend/Auth/lead readiness." >> "$GITHUB_STEP_SUMMARY"
