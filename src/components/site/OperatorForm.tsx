@@ -86,7 +86,7 @@ export function OperatorForm({ lang }: { lang: Lang }) {
         );
         if (!res.ok) throw new Error(res.error ?? "request_failed");
         saved = true;
-      } else if (siteConfig.authEnabled) {
+      } else if (siteConfig.legacyLeadsEnabled && siteConfig.authEnabled) {
         const { error: dbError } = await supabase.from("workspace_leads").insert({
           first_name: firstName,
           last_name: lastName,
