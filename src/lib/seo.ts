@@ -108,7 +108,11 @@ export function buildJsonLd(lang: Lang, selfPath: string) {
     })),
   };
 
-  return [organization, website, breadcrumb, localBusiness, faqPage];
+  // Draft office locations and services must not be asserted in public JSON-LD.
+  // Only basic brand identity is emitted until inventory has been verified.
+  return siteConfig.inventoryVerified
+    ? [organization, website, breadcrumb, localBusiness, faqPage]
+    : [organization, website];
 }
 
 /** Generic head builder for product / location / static pages. */
