@@ -1,0 +1,106 @@
+name: CO-WORK verified Coolify HTTPS preview deployment
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: "Exact audited 40-character commit SHA on the existing CO-WORK release branch"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cowork-verified-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'takatakca/co-work.ca-montreal-launch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout specified release SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          persist-credentials: false
+      - name: Validate exact commit and approved branch ancestry
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RELEASE_SHA" = "$(git rev-parse HEAD)"
+          git fetch --no-tags origin ops/coolify-co-work-pilot-20261011
+          git merge-base --is-ancestor "$RELEASE_SHA" FETCH_HEAD
+          test "$(git log -1 --format=%H)" = "$RELEASE_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify draft business claims suppressed
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          node scripts/verify-auth-redirects.mjs
+          node scripts/verify-inquiry-kinds.mjs
+          node scripts/verify-takatak-v1-boundary.mjs
+          node scripts/verify-backup-preflight.mjs
+          npx tsc --noEmit
+          npm run build
+          npm run verify:static
+          test -f scripts/ops/verify-cowork-https-preview.mjs
+          grep -Riq 'noindex' dist/client || { echo "::error::No draft noindex metadata"; exit 1; }
+      - name: Validate deploy target and preflight secrets
+        env:
+          CO_WORK_DEPLOY_WEBHOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
+          CO_WORK_DEPLOY_TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
+          CO_WORK_RESOURCE_UUID: ${{ vars.COWORK_COOLIFY_RESOURCE_UUID }}
+          CO_WORK_PREVIEW_URL: ${{ vars.COWORK_HTTPS_PREVIEW_URL }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const config = process.env;
+          if (!config.CO_WORK_DEPLOY_WEBHOOK || !config.CO_WORK_DEPLOY_TOKEN ||
+              !config.CO_WORK_RESOURCE_UUID || !config.CO_WORK_PREVIEW_URL) {
+            throw Error('Configure CO-WORK-specific GitHub Actions secrets and preview variables; no deployment attempted');
+          }
+          const hook = new URL(config.CO_WORK_DEPLOY_WEBHOOK);
+          const url = new URL(config.CO_WORK_PREVIEW_URL);
+          if (hook.origin !== 'https://coolify.takatak.ca' ||
+              hook.pathname !== '/api/v1/deploy' ||
+              hook.searchParams.get('uuid') !== config.CO_WORK_RESOURCE_UUID ||
+              hook.searchParams.has('tag') ||
+              !/^[A-Za-z0-9_-]{12,80}$/.test(config.CO_WORK_RESOURCE_UUID)) {
+            throw Error('Coolify webhook does not target the explicitly approved individual CO-WORK resource');
+          }
+          if (url.protocol !== 'https:' || url.username || url.password ||
+              url.search || url.hash || (url.pathname !== '/' && url.pathname !== '') ||
+              ['co-work.ca', 'www.co-work.ca', 'coolify.takatak.ca'].includes(url.hostname.toLowerCase())) {
+            throw Error('HTTPS preview URL must be separate from the public production domain');
+          }
+          console.log('Validated explicit CO-WORK-only resource and separate HTTPS preview URL');
+          NODE
+      - name: Request deployment of existing CO-WORK preview resource
+        env:
+          CO_WORK_DEPLOY_WEBHOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
+          CO_WORK_DEPLOY_TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --output /tmp/cowork-coolify-deploy-response.json \
+            --request POST "$CO_WORK_DEPLOY_WEBHOOK" \
+            --header "Authorization: Bearer $CO_WORK_DEPLOY_TOKEN"
+          echo "Coolify accepted a request; waiting for independent HTTPS preview smoke tests."
+      - name: Verify HTTPS-only, noindex, draft inventory and routes
+        env:
+          COWORK_HTTPS_PREVIEW_URL: ${{ vars.COWORK_HTTPS_PREVIEW_URL }}
+        run: node scripts/ops/verify-cowork-https-preview.mjs
+      - name: Record gated result
+        if: always()
+        shell: bash
+        run: |
+          echo "Deployment of secure preview is NOT authorization to change co-work.ca DNS." >> "$GITHUB_STEP_SUMMARY"
+          echo "Original MochaHost restore, TAKATAK V1 client/tenant/Auth and inventory proof are still independently required." >> "$GITHUB_STEP_SUMMARY"
