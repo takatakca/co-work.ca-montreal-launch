@@ -24,6 +24,7 @@ type Lead = {
   language: string;
   status: string;
   source_path: string | null;
+  request_kind?: string;
 };
 
 type AuthState =
@@ -38,7 +39,7 @@ function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [loadingLeads, setLoadingLeads] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState({ status: "all", interest: "all", hood: "all" });
+  const [filters, setFilters] = useState({ status: "all", interest: "all", hood: "all", kind: "all" });
 
   // Admin sign-in is delegated to the shared /login OTP page (redirect back here).
 
@@ -126,6 +127,7 @@ function AdminLeadsPage() {
     if (!leads) return [];
     return leads.filter((l) =>
       (filters.status === "all" || l.status === filters.status) &&
+      (filters.kind === "all" || (l.request_kind ?? "workspace") === filters.kind) &&
       (filters.interest === "all" || (l.workspace_interest ?? "") === filters.interest) &&
       (filters.hood === "all" || (l.preferred_neighborhood ?? "") === filters.hood)
     );
@@ -220,6 +222,7 @@ function AdminLeadsPage() {
   }
 
   const statuses = ["all", "new", "contacted", "qualified", "closed", "spam"];
+  const kinds = ["all", "workspace", "operator", "general", "privacy", "accessibility"];
   const interests = ["all", ...Array.from(new Set((leads ?? []).map((l) => l.workspace_interest).filter(Boolean) as string[]))];
   const hoods = ["all", ...Array.from(new Set((leads ?? []).map((l) => l.preferred_neighborhood).filter(Boolean) as string[]))];
 
@@ -239,7 +242,9 @@ function AdminLeadsPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <FilterSelect label="Request type" value={filters.kind} options={kinds}
+            onChange={(v) => setFilters((f) => ({ ...f, kind: v }))} />
           <FilterSelect label="Status" value={filters.status} options={statuses}
             onChange={(v) => setFilters((f) => ({ ...f, status: v }))} />
           <FilterSelect label="Workspace interest" value={filters.interest} options={interests}
@@ -264,7 +269,8 @@ function AdminLeadsPage() {
                   <th className="px-3 py-2">Date</th>
                   <th className="px-3 py-2">Name</th>
                   <th className="px-3 py-2">Email</th>
-                  <th className="px-3 py-2">Interest</th>
+                  <th className="px-3 py-2">Type</th>
+                   <th className="px-3 py-2">Interest</th>
                   <th className="px-3 py-2">Hood</th>
                   <th className="px-3 py-2">Lang</th>
                   <th className="px-3 py-2">Status</th>
@@ -284,7 +290,8 @@ function AdminLeadsPage() {
                       <a className="underline" href={`mailto:${l.email}`}>{l.email}</a>
                       {l.phone && <div className="text-xs text-muted-foreground">{l.phone}</div>}
                     </td>
-                    <td className="px-3 py-2">{l.workspace_interest ?? "—"}</td>
+                    <td className="px-3 py-2">{l.request_kind ?? "workspace"}</td>
+                     <td className="px-3 py-2">{l.workspace_interest ?? "—"}</td>
                     <td className="px-3 py-2">{l.preferred_neighborhood ?? "—"}</td>
                     <td className="px-3 py-2 uppercase text-xs">{l.language}</td>
                     <td className="px-3 py-2">
