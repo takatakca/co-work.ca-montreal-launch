@@ -62,6 +62,8 @@ jobs:
           }
           console.log('All three CI jobs passed for '+process.env.VERIFIED_SHA);
           NODE
+          # Fingerprint only allowed source files, independent of .git inside Docker.
+          echo "source_digest=$(node scripts/write-co-work-release-manifest.mjs --digest)" >> "$GITHUB_OUTPUT"
           echo "current=true" >> "$GITHUB_OUTPUT"
       - name: Keep existing Coolify source branch synchronized with main
         if: steps.gate.outputs.current == 'true'
@@ -106,9 +108,11 @@ jobs:
             --header "Authorization: Bearer $TOKEN" \
             --output /tmp/cowork-deploy-result.json
           echo "Requested deploy of the CO-WORK Coolify resource."
-      - name: Wait for full marketplace on production and preview
+      - name: Verify exact source fingerprint on production and preview
         if: steps.gate.outputs.current == 'true'
         shell: bash
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
         run: |
           set -euo pipefail
           for attempt in $(seq 1 60); do
@@ -124,18 +128,27 @@ jobs:
                  ! grep -Eiq 'noindex' "/tmp/${host//./-}-check.html"; then
                 all_ready=false
               fi
+              if ! curl --fail --silent --show-error --max-time 12 --header 'Cache-Control: no-cache' \
+                   "https://$host/__release.json?cowork_release=${{ github.event.workflow_run.head_sha }}" > "/tmp/${host//./-}-release.json" ||
+                 ! grep -Fq "\"sourceDigest\":\"$EXPECTED_RELEASE_DIGEST\"" "/tmp/${host//./-}-release.json"; then
+                all_ready=false
+              fi
             done
             if [ "$all_ready" = true ]; then
-              echo "Full CO-WORK marketplace is now visible over HTTPS at the live domain, www and preview."
+              echo "Exact tested CO-WORK source fingerprint is served over HTTPS by root, www and preview."
               exit 0
             fi
             if [ $((attempt % 6)) -eq 0 ]; then echo "Waiting for Coolify build, routes and cached pages ($attempt/60)"; fi
             sleep 10
           done
-          echo "::error::Coolify accepted deployment but live pages have not switched to the full marketplace."
+          echo "::error::Coolify accepted deploy but the tested source digest is not verified at all public hostnames."
           exit 1
       - name: Release result
         if: always()
         run: |
-          echo "Production changes follow successful main branch CI and Coolify image rebuild; updates are not instantaneous." >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.gate.outputs.current }}" = "true" ]; then
+            echo "Deployment path executed for current main. See the exact-fingerprint smoke step for proof of served source." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "SKIPPED: a newer main commit superseded this CI run. GitHub workflow success is NOT a deployment." >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "A demo banner/noindex remains while example locations, pricing, authentication, and backend are unverified." >> "$GITHUB_STEP_SUMMARY"
