@@ -112,9 +112,9 @@ dist/
 
 ### Lead submission (the currently implemented workflow)
 
-CO-WORK does **not** require an email mailbox or newsletter service. In `src/config/site.ts`, `leadFormMode` resolves to `supabase` when no verified API is configured and `backend` only when a public `VITE_API_BASE_URL` is set.
+CO-WORK does **not** require an email mailbox or newsletter service. In `src/config/site.ts`, the current default is `leadFormMode="demo"` (no submission). Only the independently verified CO-WORK tenant API can enable production inquiries when both `VITE_API_BASE_URL` and `VITE_COWORK_LEADS_API_ENABLED=true` are configured; historical Supabase lead writes are disabled by default.
 
-- `src/components/site/LeadForm.tsx` inserts into `public.workspace_leads` using the approved existing Supabase project, subject to RLS.
+- `src/components/site/LeadForm.tsx` sends requests to `/api/v1/cowork/leads` only after the tenant API opt-in. The former `public.workspace_leads` path exists for explicitly controlled legacy migration only, not the current production workflow.
 - `src/components/site/OperatorForm.tsx` submits to its approved API or database table only when configured.
 - Both forms display **success only after an actual save**. Unconfigured or failed submissions show an error; demonstration mode must never pretend an inquiry was accepted.
 - Production sign-in is gated by **two independent build-time approvals**: `VITE_COWORK_INVENTORY_VERIFIED=true` for real office facts and `VITE_COWORK_AUTH_VERIFIED=true` for an independently tested Auth provider, user mapping, callback allowlist, account recovery and tenant permissions. Both default to false in `Dockerfile.coolify`. Inventory sign-off alone must never activate OTP or Google OAuth.
@@ -133,10 +133,10 @@ See `docs/CO_WORK_SUPABASE_READONLY_CHECKS.sql` for read-only RLS/schema checks 
 
 ## 6. Authentication (OTP + Google)
 
-Auth supports two methods, both handled through Supabase / Lovable Cloud:
+Auth UI supports passwordless OTP and Google OAuth through native Supabase client code, but both are **disabled in the default Coolify build** until the historical provider, account mapping, redirect allowlist and tenant permissions are independently verified. This repository no longer requires Lovable's managed auth adapter or build wrapper.
 
 - **Email OTP / magic link** — passwordless, no passwords stored client-side.
-- **Google OAuth** — one-click sign-in via Lovable Cloud's managed Google provider.
+- **Google OAuth** — provider must be configured and verified by the authorized Supabase administrator before `VITE_COWORK_AUTH_VERIFIED=true`.
 
 Both methods land on the same `/auth/callback` (or `/fr/auth/callback`) route,
 which exchanges the session and redirects to the intended destination
@@ -149,7 +149,7 @@ which exchanges the session and redirects to the intended destination
 ### Callback / private routes (SPA shells, `noindex`, excluded from sitemap)
 - `/auth/callback`, `/fr/auth/callback` — completes the magic-link exchange
 - `/dashboard`, `/fr/tableau-de-bord` — member area (client-gated)
-- `/admin`, `/admin/leads` — staff area (Supabase auth + `has_role('admin')` RLS)
+- `/admin`, `/admin/leads` — tenant-specific staff UI; protected access requires verified Auth plus a server-authorized `cowork.staff_memberships` entry, not a global master admin role.
 
 All auth/private pages emit `<meta name="robots" content="noindex">` and are
 NOT listed in `public/sitemap.xml`.
@@ -166,20 +166,16 @@ Local dev:
 - `http://localhost:8080/auth/callback`
 - `http://localhost:8080/fr/auth/callback`
 
-Lovable preview (wildcard covers both `id-preview--*` and `project--*` hosts):
-- `https://id-preview--*.lovable.app/auth/callback`
-- `https://id-preview--*.lovable.app/fr/auth/callback`
+Staging preview: use only the **exact HTTPS hostname** approved for the separate Coolify staging resource. Add exact `/auth/callback` and `/fr/auth/callback` URLs after reviewing provider migration; do not retain permissive Lovable wildcard redirects.
 
 Set **Site URL** to `https://co-work.ca`.
 
-### Enable Google login in Lovable Cloud / Supabase
+### Enable native Google login with the approved Supabase provider
 
-Google is enabled through Lovable Cloud's **managed** OAuth provider — no keys
-required by default. If you want to use your own Google OAuth credentials
-(recommended for production branding), follow these steps:
+Google OAuth is **not** confirmed production-ready. Do not switch providers or rotate identities until existing CO-WORK accounts and callbacks have been inventoried. Only the project administrator can enable the approved provider. After validating that project, complete these steps:
 
 1. Cloud dashboard → **Users → Authentication Settings → Sign In Methods → Google**.
-2. Enable the Google provider (already done by default in this project).
+2. Review and enable the Google provider only in the verified Auth project (not automatically assumed enabled).
 3. To use your own credentials:
    - Open [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
    - Create an **OAuth Client ID** of type **Web application**.
@@ -189,7 +185,7 @@ required by default. If you want to use your own Google OAuth credentials
    - Copy the generated **Client ID** and **Client Secret** back into the Cloud
      Google provider settings and save.
 4. Make sure the redirect URLs in the previous section include all of the
-   environments you sign in from (co-work.ca, Lovable preview, localhost).
+   environments you actually use (approved co-work.ca, exact Coolify preview, localhost).
 5. Test:
    - `/login` → click **Continue with Google** → complete Google consent →
      land on `/auth/callback` → redirect to `/dashboard`.
@@ -213,16 +209,7 @@ required by default. If you want to use your own Google OAuth credentials
 
 ### Granting the first admin role
 
-Admin access is gated by the `user_roles` table + `has_role(uid, 'admin')`
-RLS policy. To promote a user:
-
-1. Have the user sign up (so they exist in `auth.users`).
-2. In Cloud → SQL editor, run:
-   ```sql
-   insert into public.user_roles (user_id, role)
-   values ('<that-user-uuid>', 'admin');
-   ```
-   Find the user's UUID under Cloud → Users.
+**Do not run a `public.user_roles` insert.** That table is absent in the verified TAKATAK V1 production project. The intended CO-WORK tenant API authorizes staff through `cowork.staff_memberships`, with a verified Auth UUID and owner-provisioned tenant/client mapping. See `docs/CO_WORK_TENANT_API_ROLLOUT.md`. The schema has been proven in disposable CI and TAKATAK STAGING but not deployed to TAKATAK V1 production. Provisioning or granting any staff role requires an owner-approved, separately recoverable production migration.
 
 ### Security reminders
 
@@ -232,8 +219,7 @@ RLS policy. To promote a user:
   file is not reachable from any component.
 - Only the **publishable/anon key** ships to the browser (via
   `VITE_SUPABASE_PUBLISHABLE_KEY`). Combined with RLS this is safe.
-- All member/admin routes are client-gated **and** protected by RLS —
-  never rely on client checks alone.
+- Member/admin browser gates are only UX. The verified tenant API must enforce membership and tenant RLS independently; do not rely on client checks alone.
 
 ---
 
@@ -263,8 +249,7 @@ into `public_html/`.
 - SEO: title, meta description, Open Graph, canonical, and
   `CoworkingSpace` + `FAQPage` JSON-LD are set in `src/routes/index.tsx`
   and baked into `index.html` at build time by the prerenderer.
-- The Lovable in-editor preview keeps using TanStack Start's dev server —
-  prerendering only kicks in at `npm run build`.
+- Native TanStack Start/Vite builds and the current Coolify image replace Lovable-specific build tooling; `npm run build` produces the static preview. Verify exact deployment commit in GitHub Actions.
 
 ## Backend API (Phase 2B)
 
