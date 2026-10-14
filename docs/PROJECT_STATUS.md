@@ -7,11 +7,11 @@ Authoritative running status: GitHub Actions and independently served HTTPS sour
 Bilingual Montréal coworking / flexible commercial space discovery marketplace built using React 19, TypeScript, TanStack Start, Vite, Tailwind, and a separately deployable Node/Fastify/Prisma tenant API. Respect the CO-WORK product UI boundary; GROUPE TAKATAK remains the master identity/data authority. Never disclose cross-tenant records.
 
 ## Confirmed implementation
-- Full bilingual EN/FR browseable marketplace, routes, search/matching, categories, cards and comparisons.
+- Full bilingual EN/FR browseable marketplace, routes, search/matching, categories, cards and comparisons. Frontend feature status badges now follow inventory/Auth/tenant activation flags, not a bare API URL.
 - Illustrative (not owner-verified) sample location/product inventory with visible prelaunch disclaimers, noindex and disabled nonfunctional booking/enrolment flows.
 - Standalone `Dockerfile.coolify` static site and `Dockerfile.cowork-api` fail-closed API; tests include unconfigured service, synthetic role and PostgreSQL row-level isolation.
-- GitHub Actions runs `verify-static`, `verify-api`, `verify-db-isolation`; last independently confirmed **previous** commit `bca7352394fa96f9ef546d866d3ff9727640c749` completed its three-job CI successfully (run 38609430488).
-- Since 2026-10-14, deployment identity is built into `/__release.json`. This is a reproducible SHA-256 source-tree digest, **not a Git SHA**; the automated deploy workflow must compare it against the exact checkout. A green workflow with skipped deploy steps is NOT proof of publication.
+- GitHub Actions runs `verify-static`, `verify-api`, `verify-db-isolation`; source commit `11d2060272c17a5fd8b32b212bd7c80b61a270aa` completed all three jobs successfully in run 38613134210. **That is not the latest HEAD**: newer runs are still waiting/processing.
+- Since 2026-10-14, deployment identity is built into `/__release.json`. This is a reproducible SHA-256 source-tree digest, **not a Git SHA**; the automated deploy workflow must compare it against the exact checkout. A green workflow with skipped deploy steps is NOT proof of publication. Superseded CI verification cancels in favor of the latest main commit.
 
 ## Not yet verified / release blocked
 - Genuine 3 location ownership/addresses, images/rights, amenities, inventory, hours, prices, availability and legal entity (issue #3).
