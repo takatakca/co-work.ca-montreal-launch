@@ -1,0 +1,21 @@
+# CO-WORK.CA — Architecture and release decisions
+
+Latest review: 2026-10-14. These decisions represent confirmed owner choices and technical risk controls, not approval of unresolved operational facts.
+
+| ID | Decision | Rationale / constraint |
+|---|---|---|
+| CW-001 | Keep existing GitHub `main` and full EN/FR workspace marketplace; no destructive rebuild. | Preserve prior work and product identity. |
+| CW-002 | Owner selected office coworking / flexible space platform to replace former kitchen-themed co-work.ca website (2026-10-11, closed issue #2). | Old order/customer/site archives and other brand sites must be recoverable before cutover. |
+| CW-003 | Shared TAKATAK V1 is master identity/data authority; CO-WORK is its own tenant-scoped product and interface. | No cross-tenant exposure or blanket `public.user_roles` promotion; owner-approved actual master IDs. |
+| CW-004 | Do not create paid/duplicate Supabase project or migrate/overwrite legacy CO-WORK users without verified source/mapping. | Original Supabase project differs from connected production/staging V1. |
+| CW-005 | Staging-only CO-WORK isolated schema and RLS testing accepted; production DDL is gated. | Four empty staging tables are not live production capability. |
+| CW-006 | Keep commercial UI non-indexable and explicitly illustrative; never promise unverified offices, reviews, prices, response deadlines, tours or successful submissions. | Truthful UX while inventory and API remain incomplete. |
+| CW-007 | Use separate controls for inventory, Auth and lead API activation. | `VITE_COWORK_INVENTORY_VERIFIED`, `VITE_COWORK_AUTH_VERIFIED`, `VITE_COWORK_LEADS_API_ENABLED`; all off by default. |
+| CW-008 | Static site on existing Coolify resource; restricted API separate; production web cutover only after restore-tested legacy backup, safe MX/DNS, real office signoff. | Avoid irreversible disruption to old site, mail and payment/order records. |
+| CW-009 | Owner explicitly requests no CO-WORK mailbox or forwarder. | Mail independence/no-mail policy must be verified by DNS operator before apex change, not assumed. |
+| CW-010 | GitHub workflow `success` with skipped steps is NOT deployment. Verify noncached `/__release.json` source digest from each hosted domain. | Exact-source attestation, rather than mere 200 response or stale build banner; no sensitive data in digest. |
+| CW-011 | Release verification and backup proof are separate from CI test results. | Static source attestation does not establish genuine lead persistence, provider Auth, tenant readiness or legal accuracy. |
+
+Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
+
+Sources: `WORKLOG.md`, `docs/CO_WORK_BUSINESS_DATA_APPROVAL.md`, `docs/CO_WORK_TENANT_API_ROLLOUT.md`, issues #3–#5. Reevaluate decisions if authorized owner evidence changes.
