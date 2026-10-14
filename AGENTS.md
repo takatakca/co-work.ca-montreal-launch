@@ -4,9 +4,9 @@
 
 Cheap to follow: read only what is listed here.
 
-1. **Before you start:** read the top of the log (`head -40 WORKLOG.md`) and the titles of open pull requests (`gh pr list`). If a line for the same work is `active` or has an open PR, do not redo it: continue that branch or pick other work.
+1. **Before you start:** read `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, the top of `WORKLOG.md` and open pull requests/issues. If a line for the same work is `active` or has an open PR, do not redo it: continue that branch or pick other work.
 2. **Claim it:** add one line at the top of the log with status `active`.
-3. **Before you stop:** update your line with the status (`done`, `PR #n`, `blocked: reason`) and the next step. Commit and push it with your work. Never stop with unlogged work.
+3. **Before you stop:** update your line with the status (`done`, `PR #n`, `blocked: reason`) and the next step. Update all five canonical docs as applicable, especially `docs/AGENT_HANDOFF.md` with last pushed SHA, exact CI and deployment status, and next action. Commit and push. Never stop with unlogged work.
 4. One line per piece of work, newest first. Details go in the PR, not the log.
 
 Line format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
@@ -14,3 +14,7 @@ Line format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 ## Brand rule
 
 Everything visual or written for TAKATAK follows `BRAND.md` (logo, colours, tagline, services). Electric blue on deep navy; never the old gold "TK" logo; green is for status only.
+
+## Deployment truth rule
+
+A successful GitHub Actions job with skipped Coolify deployment steps is **not** a deployed release. Verify the current tested source digest against the noncached HTTPS `/__release.json` on root, www and preview, then verify separate Auth/DB/business release gates. Do not alter TAKATAK V1 production, co-work.ca DNS, mail routing, or original customer records without the documented recovery evidence and required authorization. Never put credentials, tokens or customer data in source/handoff files.
