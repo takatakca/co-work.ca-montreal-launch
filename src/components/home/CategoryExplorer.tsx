@@ -5,6 +5,7 @@ import { marketplaceCopy as M } from "@/i18n/marketplace";
 import { categories, categoryStatusClass, categoryStatusLabel, roadmapCategories } from "@/data/categories";
 import { products } from "@/data/site-pages";
 import { operatorPath } from "@/data/marketplace-routes";
+import { siteConfig } from "@/config/site";
 
 export function CategoryExplorer() {
   const { lang } = useT();
@@ -41,7 +42,9 @@ export function CategoryExplorer() {
                     <cat.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium ${categoryStatusClass[cat.status]}`}>
-                    {categoryStatusLabel[cat.status][lang]}
+                    {!siteConfig.inventoryVerified && cat.status !== "coming_soon"
+                      ? (lang === "fr" ? "Exemple" : "Sample")
+                      : categoryStatusLabel[cat.status][lang]}
                   </span>
                 </div>
 
@@ -60,7 +63,7 @@ export function CategoryExplorer() {
                 </dl>
 
                 <p className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand">
-                  {href ? M.categorySection.explore[lang] : M.categorySection.notify[lang]}
+                  {href ? M.categorySection.explore[lang] : (lang === "fr" ? "À venir" : "Coming soon")}
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </p>
               </Wrapper>
