@@ -110,6 +110,8 @@ export function PremiumHeader() {
   ];
 
   const AuthButtons = ({ inMobile = false }: { inMobile?: boolean }) => {
+    // Never encourage account creation on a preview without verified Auth.
+    if (!siteConfig.authEnabled) return null;
     const cls = inMobile ? "flex-1" : "";
     if (authed) {
       return (
