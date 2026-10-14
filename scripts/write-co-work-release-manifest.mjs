@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+/**
+ * Reproducible CO-WORK deployment identity, independent of Git metadata.
+ * Coolify builds without .git: hash an allowlisted source tree instead of
+ * claiming a commit SHA that the container cannot verify.
+ *
+ * Usage: node scripts/write-co-work-release-manifest.mjs [--digest|--verify]
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { relative, resolve, join } from "node:path";
+
+const root = resolve(process.cwd());
+const output = resolve(root, "dist/client/__release.json");
+const inputs = [
+  "AGENTS.md", "WORKLOG.md", "README.md", "BRAND.md",
+  "package.json", "package-lock.json", "vite.config.ts",
+  "Dockerfile.coolify", "Dockerfile.cowork-api",
+  "src", "public", "scripts", "docs", "deploy", "server/src", "server/prisma",
+  "server/package.json", "server/package-lock.json",
+];
+const ignore = (name) => name === "node_modules" || name === "dist" ||
+  name === ".output" || name === ".git" || name === ".env" || name.startsWith(".env.");
+function filesIn(path) {
+  if (!existsSync(path)) throw new Error("Missing required release input: " + relative(root, path));
+  const entries = readdirSync(path, { withFileTypes: true });
+  const found = [];
+  for (const e of entries) {
+    if (ignore(e.name)) continue;
+    const p = join(path, e.name);
+    if (e.isDirectory()) found.push(...filesIn(p));
+    else if (e.isFile()) found.push(p);
+    else throw new Error("Release input cannot be a symlink: " + relative(root, p));
+  }
+  return found;
+}
+const paths = inputs.flatMap((p) => {
+  const abs = resolve(root, p);
+  if (!existsSync(abs)) throw new Error("Missing release input: " + p);
+  // Only directory entries recurse; fixed file names are always included.
+  return readdirSafe(abs) ? filesIn(abs) : [abs];
+}).sort((a, b) => relative(root, a).localeCompare(relative(root, b), "en"));
+
+function readdirSafe(path) {
+  try { readdirSync(path); return true; } catch (e) {
+    if (e.code === "ENOTDIR") return false;
+    throw e;
+  }
+}
+const hash = createHash("sha256");
+for (const path of paths) {
+  hash.update(relative(root, path).replaceAll("\\", "/"));
+  hash.update("\0");
+  hash.update(readFileSync(path));
+  hash.update("\0");
+}
+const sourceDigest = hash.digest("hex");
+const manifest = { schema: 1, product: "co-work.ca", sourceDigest };
+
+if (process.argv.includes("--digest")) {
+  process.stdout.write(sourceDigest + "\n");
+} else if (process.argv.includes("--verify")) {
+  const actual = JSON.parse(readFileSync(output, "utf8"));
+  if (JSON.stringify(actual) !== JSON.stringify(manifest)) {
+    console.error("Release manifest does not match checked-out source");
+    process.exitCode = 1;
+  } else {
+    console.log("Verified CO-WORK build identity: " + sourceDigest);
+  }
+} else {
+  if (!existsSync(resolve(root, "dist/client/index.html"))) {
+    throw new Error("Build the static site before writing its release identity");
+  }
+  mkdirSync(resolve(root, "dist/client"), { recursive: true });
+  writeFileSync(output, JSON.stringify(manifest) + "\n", { flag: "w" });
+  console.log("CO-WORK release identity: " + sourceDigest);
+}
