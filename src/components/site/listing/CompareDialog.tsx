@@ -5,6 +5,7 @@ import { amenityLabel } from "@/data/amenities";
 import type { Location } from "@/data/locations";
 import { listingCopy } from "@/i18n/listings";
 import type { Lang } from "@/i18n/translations";
+import { siteConfig } from "@/config/site";
 
 type Props = {
   open: boolean;
@@ -99,9 +100,15 @@ export function CompareDialog({ open, onOpenChange, items, lang, onRemove }: Pro
         )}
 
         <div className="pt-2">
-          <Button asChild className="w-full rounded-full bg-primary text-primary-foreground hover:opacity-90">
-            <a href="#lead" onClick={() => onOpenChange(false)}>{c.requestAll}</a>
-          </Button>
+          {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" ? (
+            <Button asChild className="w-full rounded-full bg-primary text-primary-foreground hover:opacity-90">
+              <a href="#lead" onClick={() => onOpenChange(false)}>{c.requestAll}</a>
+            </Button>
+          ) : (
+            <p role="status" className="rounded-2xl bg-secondary p-3 text-sm text-muted-foreground">
+              {lang === "fr" ? "Comparaison illustrative. Les demandes seront ouvertes après vérification." : "Illustrative comparison. Inquiries will open after verification."}
+            </p>
+          )}
         </div>
       </DialogContent>
     </Dialog>
