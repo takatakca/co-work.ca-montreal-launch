@@ -103,11 +103,13 @@ export function SearchResultsPanel({
                   <Button asChild size="sm" variant="outline" className="rounded-full">
                     <Link to={productPath(product.id)}>{c.viewDetails}</Link>
                   </Button>
-                  <Button asChild size="sm" className="gap-1 rounded-full">
-                    <a href="#lead" onClick={() => { onRequest?.(); trackEvent("ai_search_request_clicked", { product: product.id, lang }); }}>
-                      {M.search.requestAvailability[lang]} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </Button>
+                  {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
+                    <Button asChild size="sm" className="gap-1 rounded-full">
+                      <a href="#lead" onClick={() => { onRequest?.(); trackEvent("ai_search_request_clicked", { product: product.id, lang }); }}>
+                        {M.search.requestAvailability[lang]} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </article>
             ))}
