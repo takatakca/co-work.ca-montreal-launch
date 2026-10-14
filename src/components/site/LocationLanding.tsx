@@ -10,6 +10,7 @@ import { products as productPages } from "@/data/site-pages";
 import { listingCopy } from "@/i18n/listings";
 import type { Lang } from "@/i18n/translations";
 import type { LocationPage } from "@/data/site-pages";
+import { siteConfig } from "@/config/site";
 
 const CATEGORY_ORDER: AmenityCategory[] = ["essentials", "comfort", "business", "access"];
 
@@ -18,6 +19,7 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
   const detail = getLocationBySlug(location.slug);
   const c = listingCopy[lang];
   const fr = lang === "fr";
+  const inquiriesReady = siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo";
 
   const amenityKeys = detail?.amenities ?? [];
   const grouped = groupAmenities(amenityKeys);
@@ -26,9 +28,9 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
   const faqs = [
     {
       q: fr ? "Puis-je visiter avant de m'engager ?" : "Can I tour before committing?",
-      a: fr
-        ? "Oui. Les visites sont gratuites et durent environ 20 minutes. Demandez une plage horaire et nous confirmons en un jour ouvrable."
-        : "Yes. Tours are free and take about 20 minutes. Request a time slot and we confirm within one business day.",
+      a: !inquiriesReady
+        ? (fr ? "Ces annonces sont illustratives. Les visites ne sont pas ouvertes avant la vérification des lieux et du service de demandes." : "These listings are illustrative. Tours will not open until locations and the inquiry service are verified.")
+        : (fr ? "Utilisez le formulaire de demande. L'équipe vérifiera les modalités avant de confirmer une éventuelle visite." : "Use the inquiry form. Our team will check the details before confirming a potential tour."),
     },
     {
       q: fr ? "Y a-t-il un engagement minimum ?" : "Is there a minimum commitment?",
@@ -55,7 +57,7 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
                 <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5" aria-hidden /> {t("neighborhood")}
                 </span>
-                {detail?.badges.map((b) => (
+                {siteConfig.inventoryVerified && detail?.badges.map((b) => (
                   <span key={b} className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
                     {locationBadgeLabels[b][lang]}
                   </span>
@@ -67,16 +69,22 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
 
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("intro")}</p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg" className="gap-2 rounded-full bg-primary text-primary-foreground hover:opacity-90">
-                  <a href="#lead">{fr ? "Réserver une visite" : "Book a tour"} <ArrowRight className="h-4 w-4" aria-hidden /></a>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="rounded-full">
-                  <a href="#lead">{c.card.requestPricing}</a>
-                </Button>
-              </div>
+              {inquiriesReady ? (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Button asChild size="lg" className="gap-2 rounded-full bg-primary text-primary-foreground hover:opacity-90">
+                    <a href="#lead">{fr ? "Demander une visite" : "Request a tour"} <ArrowRight className="h-4 w-4" aria-hidden /></a>
+                  </Button>
+                  <Button asChild size="lg" variant="outline" className="rounded-full">
+                    <a href="#lead">{c.card.requestPricing}</a>
+                  </Button>
+                </div>
+              ) : (
+                <p role="status" className="mt-8 rounded-2xl border border-border bg-secondary px-5 py-4 text-sm text-muted-foreground">
+                  {fr ? "Aperçu illustratif uniquement : aucune visite ni demande de prix n'est ouverte." : "Illustrative preview only: tour and pricing requests are not open."}
+                </p>
+              )}
 
-              {detail && (
+              {siteConfig.inventoryVerified && detail && (
                 <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
                   {detail.availability.map((a) => (
                     <li key={a} className="inline-flex items-center gap-1.5 text-sm text-brand">
@@ -152,11 +160,11 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
                       <Button asChild variant="outline" size="sm" className="mt-2 rounded-full">
                         <Link to={page.path[lang]}>{c.product.viewDetails}</Link>
                       </Button>
-                    ) : (
+                    ) : inquiriesReady ? (
                       <Button asChild variant="outline" size="sm" className="mt-2 rounded-full">
                         <a href="#lead">{c.card.requestPricing}</a>
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
@@ -215,8 +223,8 @@ export function LocationLanding({ location, lang }: { location: LocationPage; la
               </div>
               <p className="px-5 py-3 text-xs text-muted-foreground">
                 {fr
-                  ? "Carte précise affichée une fois l'adresse confirmée. Réservez une visite pour les détails."
-                  : "Precise map shown once the address is confirmed. Book a tour for full details."}
+                  ? "Carte précise affichée une fois l'adresse confirmée. Aucune visite ne peut être réservée dans cet aperçu."
+                  : "Precise map shown once an address is confirmed. Tours cannot be booked in this preview."}
               </p>
             </div>
 
