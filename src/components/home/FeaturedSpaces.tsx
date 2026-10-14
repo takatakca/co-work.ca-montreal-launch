@@ -8,6 +8,7 @@ import { locations, locationBadgeLabels } from "@/data/locations";
 import { products } from "@/data/products";
 import { amenityLabel } from "@/data/amenities";
 import { trackEvent } from "@/lib/analytics";
+import { siteConfig } from "@/config/site";
 
 /** Premium featured Montreal listings. Request-based only — no confirmed availability. */
 export function FeaturedSpaces() {
@@ -26,7 +27,11 @@ export function FeaturedSpaces() {
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">{M.featured.eyebrow[lang]}</p>
           <h2 className="mt-3 text-3xl sm:text-4xl">{M.featured.title[lang]}</h2>
-          <p className="mt-3 text-muted-foreground">{M.featured.sub[lang]}</p>
+          <p className="mt-3 text-muted-foreground">
+            {siteConfig.inventoryVerified ? M.featured.sub[lang] : lang === "fr"
+              ? "Annonces et tarifs illustratifs. Les lieux et disponibilités doivent être vérifiés avant toute demande."
+              : "Illustrative listings and prices. Locations and availability must be verified before inquiries open."}
+          </p>
         </div>
 
         <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -47,7 +52,7 @@ export function FeaturedSpaces() {
                   />
                   <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
                     <div className="flex flex-wrap gap-1.5">
-                      {loc.badges.map((b) => (
+                      {siteConfig.inventoryVerified && loc.badges.map((b) => (
                         <span key={b} className="rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
                           {locationBadgeLabels[b][lang]}
                         </span>
@@ -107,11 +112,13 @@ export function FeaturedSpaces() {
                     <Button asChild size="sm" className="min-h-11 rounded-full">
                       <Link to={loc.path[lang]}>{M.featured.viewSpace[lang]}</Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline" className="min-h-11 rounded-full">
-                      <a href="#lead" onClick={() => trackEvent("featured_tour_click", { slug: loc.slug })}>
-                        {M.featured.requestTour[lang]}
-                      </a>
-                    </Button>
+                    {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
+                      <Button asChild size="sm" variant="outline" className="min-h-11 rounded-full">
+                        <a href="#lead" onClick={() => trackEvent("featured_tour_click", { slug: loc.slug })}>
+                          {M.featured.requestTour[lang]}
+                        </a>
+                      </Button>
+                    )}
                     <button
                       type="button"
                       aria-pressed={isCompared}
@@ -136,9 +143,11 @@ export function FeaturedSpaces() {
             <span className="text-muted-foreground">
               {compare.map((s) => locations.find((l) => l.slug === s)?.name[lang]).filter(Boolean).join(" · ")}
             </span>
-            <Button asChild size="sm" variant="outline" className="ml-3 min-h-11 rounded-full">
-              <a href="#lead">{M.featured.requestTour[lang]}</a>
-            </Button>
+            {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
+              <Button asChild size="sm" variant="outline" className="ml-3 min-h-11 rounded-full">
+                <a href="#lead">{M.featured.requestTour[lang]}</a>
+              </Button>
+            )}
           </div>
         )}
       </div>
