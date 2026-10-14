@@ -5,6 +5,7 @@ import {
 import { useT } from "@/i18n/LanguageProvider";
 import { connectedTools, statusClass, statusLabel, type FeatureStatus } from "@/lib/features";
 import { fetchIntegrationStatus, hasBackend } from "@/lib/api";
+import { siteConfig } from "@/config/site";
 
 const icons: Record<string, React.ComponentType<{ className?: string }>> = {
   sparkles: Sparkles, mic: Mic, "log-in": LogIn, "key-round": KeyRound, inbox: Inbox,
@@ -41,7 +42,20 @@ export function ConnectedTools() {
     fetchIntegrationStatus().then((res) => {
       if (cancelled || !res.ok) return;
       const next: Record<string, FeatureStatus> = {};
-      for (const item of res.data.items) next[remoteKeyToCard[item.key] ?? item.key] = remoteToLocal[item.status] ?? "setup_required";
+      for (const item of res.data.items) {
+        const key = remoteKeyToCard[item.key] ?? item.key;
+        const reported = remoteToLocal[item.status] ?? "setup_required";
+        // Do not let an unrelated/legacy integration-status endpoint upgrade
+        // this tenant's unavailable Auth, booking or lead workflows to ACTIVE.
+        // Transactional booking has no approved service endpoint yet.
+        const allowed =
+          key === "booking" ? false :
+          key === "leads" ? siteConfig.coworkTenantApiEnabled :
+          key === "crm-admin" ? siteConfig.coworkTenantApiEnabled && siteConfig.authEnabled :
+          key === "google" || key === "otp" ? siteConfig.authEnabled :
+          true;
+        next[key] = allowed ? reported : "setup_required";
+      }
       setOverrides(next);
       setLive(true);
     });
