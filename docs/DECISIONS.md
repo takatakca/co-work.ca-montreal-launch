@@ -15,6 +15,9 @@ Latest review: 2026-10-14. These decisions represent confirmed owner choices and
 | CW-009 | Owner explicitly requests no CO-WORK mailbox or forwarder. | Mail independence/no-mail policy must be verified by DNS operator before apex change, not assumed. |
 | CW-010 | GitHub workflow `success` with skipped steps is NOT deployment. Verify noncached `/__release.json` source digest from each hosted domain. | Exact-source attestation, rather than mere 200 response or stale build banner; no sensitive data in digest. |
 | CW-011 | Release verification and backup proof are separate from CI test results. | Static source attestation does not establish genuine lead persistence, provider Auth, tenant readiness or legal accuracy. |
+| CW-012 | Public catalog approval is mandatory before live lead submission and form activation. | `coworkTenantApiEnabled` requires both inventory approval and the scoped API opt-in; no submissions about fabricated office inventory. |
+| CW-013 | Only real functionality can be labelled active in customer capability cards. | The booking service has no transactional implementation; Auth, tenant leads and staff views remain setup-required until explicitly approved. |
+| CW-014 | Cancel outdated CI verifications on rapid main pushes. | Prevent redundant Docker runner backlog and accidental release checks for obsolete source; retain complete three-job checks on newest SHA. |
 
 Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
 
