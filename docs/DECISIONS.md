@@ -18,6 +18,7 @@ Latest review: 2026-10-14. These decisions represent confirmed owner choices and
 | CW-012 | Public catalog approval is mandatory before live lead submission and form activation. | `coworkTenantApiEnabled` requires both inventory approval and the scoped API opt-in; no submissions about fabricated office inventory. |
 | CW-013 | Only real functionality can be labelled active in customer capability cards. | The booking service has no transactional implementation; Auth, tenant leads and staff views remain setup-required until explicitly approved. |
 | CW-014 | Cancel outdated CI verifications on rapid main pushes. | Prevent redundant Docker runner backlog and accidental release checks for obsolete source; retain complete three-job checks on newest SHA. |
+| CW-015 | Reject legacy API integration-status overrides that claim unavailable CO-WORK bookings, Auth, leads, or admin are active. | `ConnectedTools` must honor tenant/inventory/Auth gates even when a generic backend reports `active`. |
 
 Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
 
