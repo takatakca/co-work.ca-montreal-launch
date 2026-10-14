@@ -6,6 +6,7 @@ import { locations } from "@/data/locations";
 import { products as productPages } from "@/data/site-pages";
 import { useT } from "@/i18n/LanguageProvider";
 import { listingCopy } from "@/i18n/listings";
+import { siteConfig } from "@/config/site";
 
 export function WorkspaceProducts() {
   const { lang } = useT();
@@ -15,7 +16,11 @@ export function WorkspaceProducts() {
     <section id="products" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="max-w-2xl text-3xl sm:text-4xl lg:text-5xl">{c.products.title}</h2>
-        <p className="mt-3 max-w-xl text-muted-foreground">{c.products.sub}</p>
+        <p className="mt-3 max-w-xl text-muted-foreground">
+          {siteConfig.inventoryVerified ? c.products.sub : lang === "fr"
+            ? "Exemples de catégories et de tarifs pour découvrir la plateforme — aucune offre ni disponibilité vérifiée."
+            : "Sample workspace categories and prices to preview the platform — no verified offers or availability."}
+        </p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((p) => {
@@ -44,7 +49,7 @@ export function WorkspaceProducts() {
                   >
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  {(p.label || p.highlight) && (
+                  {siteConfig.inventoryVerified && (p.label || p.highlight) && (
                     <span
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
                         p.highlight ? "bg-accent text-accent-foreground" : "bg-accent/15 text-accent"
@@ -75,7 +80,7 @@ export function WorkspaceProducts() {
                   </div>
                   <div className="flex items-start gap-1.5">
                     <MapPin className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${p.highlight ? "text-accent" : "text-brand"}`} aria-hidden />
-                    <dt className="sr-only">{c.product.availableAt}</dt>
+                    <dt className="sr-only">{siteConfig.inventoryVerified ? c.product.availableAt : (lang === "fr" ? "Zones illustratives" : "Illustrative areas")}</dt>
                     <dd>{availability}</dd>
                   </div>
                 </dl>
@@ -90,16 +95,18 @@ export function WorkspaceProducts() {
                 </ul>
 
                 <div className="mt-6 flex flex-col gap-2">
-                  <Button
-                    asChild
-                    className={`rounded-full ${
-                      p.highlight
-                        ? "bg-accent text-accent-foreground hover:opacity-90"
-                        : "bg-primary text-primary-foreground hover:opacity-90"
-                    }`}
-                  >
-                    <a href="#lead">{p.cta[lang]}</a>
-                  </Button>
+                  {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
+                    <Button
+                      asChild
+                      className={`rounded-full ${
+                        p.highlight
+                          ? "bg-accent text-accent-foreground hover:opacity-90"
+                          : "bg-primary text-primary-foreground hover:opacity-90"
+                      }`}
+                    >
+                      <a href="#lead">{p.cta[lang]}</a>
+                    </Button>
+                  )}
                   {page && (
                     <Button
                       asChild
