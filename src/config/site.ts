@@ -20,6 +20,11 @@ const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
 const inventoryVerified =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
 
+// Inventory approval does NOT authorize OTP/OAuth or migrate historical accounts.
+// Sign-in requires its own explicit owner-reviewed provider and account mapping.
+const authProviderVerified =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_AUTH_VERIFIED === "true");
+
 // Historical externally hosted leads are NOT the verified TAKATAK V1 tenant
 // database. Explicitly opt in only for a controlled legacy migration run;
 // new preview builds must not silently write customer information there.
@@ -35,6 +40,7 @@ export const siteConfig = {
   apiBaseUrl,
   coworkTenantApiEnabled,
   inventoryVerified,
+  authProviderVerified,
   legacyLeadsEnabled,
   backendMode: (apiBaseUrl ? "hybrid" : "local") as BackendMode,
 
@@ -45,7 +51,7 @@ export const siteConfig = {
 
   // Auth (Supabase OTP + first-party Google OAuth; exact provider must be verified before production).
   // Keep visual routes visible without issuing OTPs against unverified historical auth.
-  authEnabled: inventoryVerified,
+  authEnabled: inventoryVerified && authProviderVerified,
   authProvider: "supabase" as const,
   authMethods: ["otp", "google"] as const,
 
