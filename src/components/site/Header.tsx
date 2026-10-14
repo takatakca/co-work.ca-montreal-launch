@@ -84,6 +84,7 @@ export function Header() {
   }, []);
 
   const AuthButtons = ({ inMobile = false }: { inMobile?: boolean }) => {
+    if (!siteConfig.authEnabled) return null;
     const baseCls = inMobile ? "flex-1" : "";
     if (authed) {
       return (
