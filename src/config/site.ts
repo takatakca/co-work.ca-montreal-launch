@@ -9,16 +9,16 @@ export type BookingRequestMode = "backend" | "supabase" | "demo";
 const apiBaseUrl =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "";
 
-// This must be explicitly opted in AFTER the separate CO-WORK tenant API
-// and restricted database account pass live E2E. Never switch silently from
-// the historical Supabase project to TAKATAK V1.
-const coworkTenantApiEnabled = Boolean(apiBaseUrl) &&
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEADS_API_ENABLED === "true");
-
 // OFF by default. Only the business owner may approve exact real-world
 // locations, prices, inventory, image rights and public SEO indexing.
 const inventoryVerified =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_INVENTORY_VERIFIED === "true");
+
+// Public forms must not take inquiries about unverified sample offices.
+// Separate CO-WORK API/tenant RLS, verified inventory and an opt-in are all
+// required. The API can still be E2E-tested independently in staging.
+const coworkTenantApiEnabled = inventoryVerified && Boolean(apiBaseUrl) &&
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_COWORK_LEADS_API_ENABLED === "true");
 
 // Inventory approval does NOT authorize OTP/OAuth or migrate historical accounts.
 // Sign-in requires its own explicit owner-reviewed provider and account mapping.
