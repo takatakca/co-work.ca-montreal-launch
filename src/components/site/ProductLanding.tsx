@@ -7,6 +7,7 @@ import { locations } from "@/data/locations";
 import { listingCopy } from "@/i18n/listings";
 import type { Lang } from "@/i18n/translations";
 import type { ProductPage } from "@/data/site-pages";
+import { siteConfig } from "@/config/site";
 
 export function ProductLanding({ product, lang }: { product: ProductPage; lang: Lang }) {
   const t = (k: keyof ProductPage) => (product[k] as { en: string; fr: string })[lang];
@@ -14,6 +15,7 @@ export function ProductLanding({ product, lang }: { product: ProductPage; lang: 
   const detail = getProductBySlug(product.slug);
   const c = listingCopy[lang];
   const fr = lang === "fr";
+  const inquiriesReady = siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo";
 
   const available = locations.filter((l) => detail?.availableAt.includes(l.slug));
 
@@ -56,14 +58,20 @@ export function ProductLanding({ product, lang }: { product: ProductPage; lang: 
             ))}
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="gap-2 rounded-full bg-primary text-primary-foreground hover:opacity-90">
-              <a href="#lead">{t("cta")} <ArrowRight className="h-4 w-4" aria-hidden /></a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full">
-              <a href="#lead">{c.product.requestQuote}</a>
-            </Button>
-          </div>
+          {inquiriesReady ? (
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="gap-2 rounded-full bg-primary text-primary-foreground hover:opacity-90">
+                <a href="#lead">{t("cta")} <ArrowRight className="h-4 w-4" aria-hidden /></a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full">
+                <a href="#lead">{c.product.requestQuote}</a>
+              </Button>
+            </div>
+          ) : (
+            <p role="status" className="mt-10 rounded-2xl border border-border bg-secondary px-5 py-4 text-sm text-muted-foreground">
+              {fr ? "Offre illustrative non vérifiée : les demandes et réservations ne sont pas encore ouvertes." : "Unverified illustrative offer: requests and bookings are not open yet."}
+            </p>
+          )}
         </div>
       </section>
 
@@ -87,7 +95,7 @@ export function ProductLanding({ product, lang }: { product: ProductPage; lang: 
       {available.length > 0 && (
         <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display text-2xl sm:text-3xl">{c.product.availableAt}</h2>
+            <h2 className="font-display text-2xl sm:text-3xl">{siteConfig.inventoryVerified ? c.product.availableAt : (fr ? "Emplacements illustratifs" : "Illustrative locations")}</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {available.map((l) => (
                 <article key={l.id} className="overflow-hidden rounded-3xl border border-border bg-card">
