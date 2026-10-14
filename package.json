@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/normalize-native-static-output.mjs",
+    "build": "vite build && node scripts/normalize-native-static-output.mjs && node scripts/write-co-work-release-manifest.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "verify:static": "node scripts/verify-static-build.mjs"
+    "verify:static": "node scripts/verify-static-build.mjs && node scripts/write-co-work-release-manifest.mjs --verify"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
