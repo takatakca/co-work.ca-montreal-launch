@@ -34,7 +34,7 @@ done
 Compare each JSON `sourceDigest` to `$EXPECTED`; check TLS/certificates and HTTP responses. Do not declare a customer release on digest alone.
 
 ## Service controls
-- Build-time public flags: `VITE_COWORK_INVENTORY_VERIFIED=false`, `VITE_COWORK_AUTH_VERIFIED=false`, `VITE_COWORK_LEADS_API_ENABLED=false`; `VITE_API_BASE_URL` unset until separately approved API E2E.
+- Build-time public flags: `VITE_COWORK_INVENTORY_VERIFIED=false`, `VITE_COWORK_AUTH_VERIFIED=false`, `VITE_COWORK_LEADS_API_ENABLED=false`; `VITE_API_BASE_URL` unset until separately approved API E2E. Leads stay disabled unless both verified inventory and explicitly enabled tenant API are true; booking mode remains demo even if a generic API URL is supplied.
 - Tenant API uses dedicated `cowork_app_*` PostgreSQL login, `COWORK_TENANT_ID` owned by control plane, exact `COWORK_AUTH_PROJECT_REF`, server-only credentials in Coolify; never generic master `service_role` or exposed browser secrets.
 - `/healthz` proves container liveness only. `/readyz` requires configured isolated database mapping but is **not** Auth E2E.
 - No new master schema or real customer records until recoverable backup, tenant/Auth contracts, reviewed migration and owner approval.
