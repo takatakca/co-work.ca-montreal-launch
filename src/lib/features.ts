@@ -31,6 +31,9 @@ export const statusClass: Record<FeatureStatus, string> = {
 };
 
 const backend = Boolean(siteConfig.apiBaseUrl);
+const inquiriesReady = siteConfig.inventoryVerified && siteConfig.coworkTenantApiEnabled;
+const authReady = siteConfig.authEnabled;
+const staffReady = inquiriesReady && authReady;
 
 export function platformFeatures(): PlatformFeature[] {
   return [
@@ -65,10 +68,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "meeting-room",
       icon: "users",
-      status: "request_based",
+      status: inquiriesReady ? "request_based" : "setup_required",
       title: { en: "Meeting room requests", fr: "Demandes de salle de réunion" },
       description: {
-        en: "Send your date and headcount. Our team confirms availability before anything is finalized.",
+        en: inquiriesReady ? "Request operator review for the date and headcount." : "Illustrative spaces; inquiries are not open yet.",
         fr: "Envoyez la date et le nombre de personnes. Notre équipe confirme la disponibilité.",
       },
       cta: { en: "Request meeting room", fr: "Demander une salle" },
@@ -77,10 +80,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "day-pass",
       icon: "ticket",
-      status: "request_based",
+      status: inquiriesReady ? "request_based" : "setup_required",
       title: { en: "Day pass requests", fr: "Demandes de laissez-passer" },
       description: {
-        en: "Ask for a drop-in day at a Montreal location; we reply with availability.",
+        en: inquiriesReady ? "Operator-confirmed availability on request." : "Sample day passes only; requests are not open.",
         fr: "Demandez une journée d'accès à Montréal; nous répondons avec les disponibilités.",
       },
       cta: { en: "Request day pass", fr: "Demander un laissez-passer" },
@@ -89,10 +92,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "private-office",
       icon: "building",
-      status: "request_based",
+      status: inquiriesReady ? "request_based" : "setup_required",
       title: { en: "Private office pricing", fr: "Tarifs de bureau privé" },
       description: {
-        en: "Sales-assisted pricing based on team size, term, and neighborhood.",
+        en: inquiriesReady ? "Ask the operator for a verified quote." : "Sample private-office pricing; no offers are verified.",
         fr: "Tarification assistée selon la taille de l'équipe, la durée et le quartier.",
       },
       cta: { en: "Request pricing", fr: "Demander les tarifs" },
@@ -101,10 +104,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "tour",
       icon: "calendar",
-      status: "request_based",
+      status: inquiriesReady ? "request_based" : "setup_required",
       title: { en: "Tour scheduling", fr: "Visites guidées" },
       description: {
-        en: "Request a walkthrough. Automatic calendar booking is not enabled yet.",
+        en: inquiriesReady ? "Manual tour inquiries; no automatic booking." : "Tours are unavailable in this preview.",
         fr: "Demandez une visite. La réservation automatique au calendrier n'est pas activée.",
       },
       cta: { en: "Book a tour", fr: "Planifier une visite" },
@@ -113,10 +116,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "dashboard",
       icon: "layout",
-      status: "active",
+      status: authReady ? "active" : "setup_required",
       title: { en: "Member dashboard", fr: "Tableau de bord membre" },
       description: {
-        en: "Sign in with a one-time code or Google to see your account area.",
+        en: authReady ? "Use verified OTP or Google sign-in." : "Login is disabled until identity migration is verified.",
         fr: "Connectez-vous par code à usage unique ou Google pour accéder à votre espace.",
       },
       cta: { en: "Open dashboard", fr: "Ouvrir le tableau de bord" },
@@ -125,10 +128,10 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "admin",
       icon: "shield",
-      status: "active",
+      status: staffReady ? "active" : "setup_required",
       title: { en: "Admin lead pipeline", fr: "Pipeline de prospects" },
       description: {
-        en: "Staff-only pipeline with server-side role checks. Members never see lead data.",
+        en: staffReady ? "Server-authorized, tenant-scoped staff pipeline." : "Staff pipeline is not available before tenant and Auth activation.",
         fr: "Pipeline réservé au personnel avec vérification des rôles côté serveur.",
       },
       cta: { en: "Admin login", fr: "Connexion admin" },
@@ -137,7 +140,7 @@ export function platformFeatures(): PlatformFeature[] {
     {
       key: "crm",
       icon: "webhook",
-      status: backend ? "setup_required" : "setup_required",
+      status: "setup_required",
       title: { en: "CRM notifications", fr: "Notifications CRM" },
       description: {
         en: "Forward new leads to your CRM webhook. Requires backend configuration.",
@@ -173,12 +176,12 @@ export function connectedTools(): ConnectedTool[] {
   return [
     { key: "ai", icon: "sparkles", status: "active", title: { en: "AI search", fr: "Recherche IA" }, description: { en: backend ? "Backend AI enabled, with local fallback." : "Local knowledgebase mode.", fr: backend ? "IA backend activée, avec repli local." : "Mode base de connaissances locale." } },
     { key: "voice", icon: "mic", status: "active", title: { en: "Voice search", fr: "Recherche vocale" }, description: { en: "Browser speech-to-text, EN and FR.", fr: "Reconnaissance vocale du navigateur, EN et FR." } },
-    { key: "google", icon: "log-in", status: "active", title: { en: "Google login", fr: "Connexion Google" }, description: { en: "OAuth sign-in for members and staff.", fr: "Connexion OAuth pour membres et personnel." } },
-    { key: "otp", icon: "key-round", status: "active", title: { en: "OTP login", fr: "Connexion par code" }, description: { en: "Passwordless one-time email codes.", fr: "Codes à usage unique sans mot de passe." } },
-    { key: "leads", icon: "inbox", status: "active", title: { en: "Lead capture", fr: "Capture de prospects" }, description: { en: backend ? "Stored through the API with spam protection." : "Stored securely in the managed database.", fr: backend ? "Enregistré via l'API avec protection anti-pourriel." : "Enregistré dans la base de données gérée." } },
-    { key: "crm-admin", icon: "shield", status: "active", title: { en: "Admin CRM", fr: "CRM admin" }, description: { en: "Role-gated lead pipeline.", fr: "Pipeline protégé par rôles." } },
-    { key: "backendApi", icon: "server", status: backend ? "active" : "setup_required", title: { en: "Backend API", fr: "API backend" }, description: { en: backend ? `Connected to ${siteConfig.apiBaseUrl}.` : "Deploy server/ and set VITE_API_BASE_URL to enable backend mode.", fr: backend ? `Connecté à ${siteConfig.apiBaseUrl}.` : "Déployez server/ et définissez VITE_API_BASE_URL pour activer le mode backend." } },
-    { key: "booking", icon: "calendar", status: backend ? "active" : "request_based", title: { en: "Booking requests", fr: "Demandes de réservation" }, description: { en: backend ? "Active request workflow through the API; staff confirm manually." : "Request-based — the form still reaches our team without a backend.", fr: backend ? "Flux de demandes actif via l'API; confirmation manuelle." : "Sur demande — le formulaire atteint tout de même notre équipe." } },
+    { key: "google", icon: "log-in", status: authReady ? "active" : "setup_required", title: { en: "Google login", fr: "Connexion Google" }, description: { en: "OAuth sign-in for members and staff.", fr: "Connexion OAuth pour membres et personnel." } },
+    { key: "otp", icon: "key-round", status: authReady ? "active" : "setup_required", title: { en: "OTP login", fr: "Connexion par code" }, description: { en: "Passwordless one-time email codes.", fr: "Codes à usage unique sans mot de passe." } },
+    { key: "leads", icon: "inbox", status: inquiriesReady ? "active" : "setup_required", title: { en: "Lead capture", fr: "Capture de prospects" }, description: { en: backend ? "Stored through the API with spam protection." : "Stored securely in the managed database.", fr: backend ? "Enregistré via l'API avec protection anti-pourriel." : "Enregistré dans la base de données gérée." } },
+    { key: "crm-admin", icon: "shield", status: staffReady ? "active" : "setup_required", title: { en: "Admin CRM", fr: "CRM admin" }, description: { en: "Role-gated lead pipeline.", fr: "Pipeline protégé par rôles." } },
+    { key: "backendApi", icon: "server", status: "setup_required", title: { en: "Backend API", fr: "API backend" }, description: { en: backend ? `Connected to ${siteConfig.apiBaseUrl}.` : "Deploy server/ and set VITE_API_BASE_URL to enable backend mode.", fr: backend ? `Connecté à ${siteConfig.apiBaseUrl}.` : "Déployez server/ et définissez VITE_API_BASE_URL pour activer le mode backend." } },
+    { key: "booking", icon: "calendar", status: "setup_required", title: { en: "Booking requests", fr: "Demandes de réservation" }, description: { en: backend ? "Active request workflow through the API; staff confirm manually." : "Request-based — the form still reaches our team without a backend.", fr: backend ? "Flux de demandes actif via l'API; confirmation manuelle." : "Sur demande — le formulaire atteint tout de même notre équipe." } },
     { key: "emailNotifications", icon: "mail", status: "setup_required", title: { en: "Email notifications", fr: "Notifications courriel" }, description: { en: backend ? "Live status reported by the API once an email key is configured." : "Staff alerts once an email provider key is configured.", fr: backend ? "État en direct via l'API une fois la clé courriel configurée." : "Alertes au personnel une fois la clé du fournisseur configurée." } },
 
     { key: "calendar", icon: "calendar-clock", status: "setup_required", title: { en: "Calendar scheduling", fr: "Calendrier" }, description: { en: "Google Calendar sync is not connected yet.", fr: "La synchronisation Google Calendar n'est pas connectée." } },
