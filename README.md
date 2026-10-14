@@ -117,6 +117,7 @@ CO-WORK does **not** require an email mailbox or newsletter service. In `src/con
 - `src/components/site/LeadForm.tsx` inserts into `public.workspace_leads` using the approved existing Supabase project, subject to RLS.
 - `src/components/site/OperatorForm.tsx` submits to its approved API or database table only when configured.
 - Both forms display **success only after an actual save**. Unconfigured or failed submissions show an error; demonstration mode must never pretend an inquiry was accepted.
+- Production sign-in is gated by **two independent build-time approvals**: `VITE_COWORK_INVENTORY_VERIFIED=true` for real office facts and `VITE_COWORK_AUTH_VERIFIED=true` for an independently tested Auth provider, user mapping, callback allowlist, account recovery and tenant permissions. Both default to false in `Dockerfile.coolify`. Inventory sign-off alone must never activate OTP or Google OAuth.
 - An authorized CO-WORK staff user must confirm receiving the inquiry through the independent admin dashboard and audit role-based data access.
 - The CO-WORK Supabase project referenced by the historical public config has **not** been verified in the currently connected Supabase account. Do not create a duplicate project or use TAKATAK's master database instead.
 - The independent `server/` API is not verified deployed. Do not set `VITE_API_BASE_URL` before it is ready.
