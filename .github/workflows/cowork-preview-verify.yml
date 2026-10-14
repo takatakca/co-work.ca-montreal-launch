@@ -68,6 +68,12 @@ jobs:
           # visually labelled and noindex until genuine inventory is approved.
           grep -iq 'Illustrative preview' /tmp/cowork-index.html
           grep -iq 'Aperçu indicatif' /tmp/cowork-fr-contact.html
+          # Draft builds must not claim verified operators, locations or
+          # specific response times before business and backend sign-off.
+          if grep -Eiq 'Verified workspace operators|Verified locations with flexible terms|Response within 1 business day|Tours available this week' /tmp/cowork-index.html; then
+            echo "::error::Unverified listings claim production assurances"
+            exit 1
+          fi
           grep -iq 'data-cowork-full-ui="true"' /tmp/cowork-index.html
           if grep -Eiq 'Our platform is in preparation|Technical preview — no commercial offers published' /tmp/cowork-index.html; then
             echo "::error::Full marketplace still replaced by launch gate"
