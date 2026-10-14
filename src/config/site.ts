@@ -47,7 +47,9 @@ export const siteConfig = {
   // The historical Supabase lead table is opt-in, never a default fallback.
   leadFormMode: (coworkTenantApiEnabled ? "backend" : legacyLeadsEnabled ? (apiBaseUrl ? "backend" : "supabase") : "demo") as LeadFormMode,
   leadFormEndpoint: "",
-  bookingRequestMode: (apiBaseUrl ? "backend" : "demo") as BookingRequestMode,
+  // A URL-only switch cannot turn on booking: tenant API implements lead
+  // requests, not a transactional room/calendar reservation endpoint.
+  bookingRequestMode: "demo" as BookingRequestMode,
 
   // Auth (Supabase OTP + first-party Google OAuth; exact provider must be verified before production).
   // Keep visual routes visible without issuing OTPs against unverified historical auth.
