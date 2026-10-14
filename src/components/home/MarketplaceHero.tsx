@@ -5,12 +5,19 @@ import { MarketplaceSearch } from "@/components/search/MarketplaceSearch";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
 import { useT } from "@/i18n/LanguageProvider";
 import { locations } from "@/data/locations";
+import { siteConfig } from "@/config/site";
 import { operatorPath } from "@/data/marketplace-routes";
 import heroImage from "@/assets/hero-montreal.jpg";
 
 /** Photo-led marketplace hero: full-bleed Montreal workspace image, search on top, live listing strip below. */
 export function MarketplaceHero() {
   const { lang } = useT();
+  // Do not claim verified operators or response times while data is illustrative.
+  const trust = siteConfig.inventoryVerified && siteConfig.coworkTenantApiEnabled
+    ? M.hero.trust[lang]
+    : lang === "fr"
+      ? ["Annonces illustratives", "Lieux et prix non vérifiés", "Demandes pas encore ouvertes"]
+      : ["Illustrative listings", "Locations and prices not verified", "Inquiries not yet open"];
 
   return (
     <section id="top" className="relative border-b border-border bg-background">
@@ -37,7 +44,7 @@ export function MarketplaceHero() {
           </div>
 
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
-            {M.hero.trust[lang].map((item) => (
+            {trust.map((item) => (
               <li key={item} className="flex items-center gap-1.5 text-xs text-white/75">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {item}
@@ -47,7 +54,9 @@ export function MarketplaceHero() {
 
           <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild size="lg" className="rounded-full">
-              <a href="#featured">{M.hero.requestCta[lang]}</a>
+              <a href="#featured">{siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo"
+                ? M.hero.requestCta[lang]
+                : lang === "fr" ? "Explorer les exemples" : "Explore sample spaces"}</a>
             </Button>
             <Button asChild size="lg" variant="secondary" className="rounded-full">
               <Link to={operatorPath(lang)}>{M.operator.cta[lang]}</Link>
