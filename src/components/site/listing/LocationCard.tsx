@@ -5,6 +5,7 @@ import { amenityIcons, amenityLabel } from "@/data/amenities";
 import { availabilityLabels, locationBadgeLabels, type Location } from "@/data/locations";
 import { listingCopy } from "@/i18n/listings";
 import type { Lang } from "@/i18n/translations";
+import { siteConfig } from "@/config/site";
 
 type Props = {
   location: Location;
@@ -38,7 +39,7 @@ export function LocationCard({ location, lang, selected, onToggleCompare, eager 
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent" aria-hidden />
 
         <ul className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {location.badges.map((b) => (
+          {siteConfig.inventoryVerified && location.badges.map((b) => (
             <li
               key={b}
               className="rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-accent-foreground shadow-sm"
@@ -111,7 +112,7 @@ export function LocationCard({ location, lang, selected, onToggleCompare, eager 
         </ul>
 
         <ul className="mt-4 space-y-1">
-          {location.availability.map((a) => (
+          {siteConfig.inventoryVerified && location.availability.map((a) => (
             <li key={a} className="inline-flex items-center gap-1.5 text-xs text-brand">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
               {availabilityLabels[a][lang]}
@@ -125,9 +126,11 @@ export function LocationCard({ location, lang, selected, onToggleCompare, eager 
               {c.viewDetails} <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
             </Link>
           </Button>
-          <Button asChild variant="outline" className="flex-1 rounded-full">
-            <a href="#lead">{c.requestPricing}</a>
-          </Button>
+          {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
+            <Button asChild variant="outline" className="flex-1 rounded-full">
+              <a href="#lead">{c.requestPricing}</a>
+            </Button>
+          )}
         </div>
       </div>
     </article>
