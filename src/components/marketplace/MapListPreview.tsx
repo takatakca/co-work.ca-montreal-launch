@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
 import { locations } from "@/data/locations";
+import { siteConfig } from "@/config/site";
 
 /** Stylized Montreal map surface with pins. Placeholder until a real map provider is wired. */
 const PIN_POSITIONS = [
@@ -99,7 +100,9 @@ export function MapListPreview() {
       </div>
       <p className="flex items-center gap-2 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
         <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        {M.mapList.mapNote[lang]}
+        {siteConfig.inventoryVerified ? M.mapList.mapNote[lang] : lang === "fr"
+          ? "Illustration uniquement : les positions des épingles ne correspondent pas à des adresses vérifiées."
+          : "Illustration only: pin positions do not represent verified addresses."}
       </p>
     </div>
   );
@@ -111,7 +114,13 @@ export function MapListPreview() {
           <div className="max-w-2xl">
             <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">{M.mapList.eyebrow[lang]}</p>
             <h2 className="mt-3 text-3xl sm:text-4xl">{M.mapList.title[lang]}</h2>
-            <p className="mt-3 text-muted-foreground">{M.mapList.sub[lang]}</p>
+            <p className="mt-3 text-muted-foreground">
+              {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo"
+                ? M.mapList.sub[lang]
+                : lang === "fr"
+                  ? "Carte schématique avec des exemples d'emplacements, sans coordonnées réelles ni disponibilités confirmées."
+                  : "Schematic map with sample locations, not real coordinates or confirmed availability."}
+            </p>
           </div>
 
           <div className="inline-flex rounded-full border border-border bg-card p-1 lg:hidden" role="group">
