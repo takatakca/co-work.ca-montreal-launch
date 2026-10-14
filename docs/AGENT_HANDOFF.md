@@ -6,7 +6,7 @@
 ## Last completed deliverable
 Implemented source-aware deployment attestation to prevent a generic HTTPS 200 or a `success` job with skipped actions from being mislabeled as a verified production release. Built `dist/client/__release.json` containing SHA-256 allowlisted source digest. Nginx serves it without cache. Static CI checks the in-container fingerprint. Main Coolify deploy workflow now computes expected source fingerprint and requires equality from co-work.ca, www.co-work.ca and preview.co-work.ca after a **real** deployment; summary explicitly identifies outdated/superseded workflow skips.
 
-Added five required living documents, and modified `AGENTS.md` to require the handoff and avoid false production claims.
+Added five required living documents, and modified `AGENTS.md` to require the handoff and avoid false production claims. Hardened `src/lib/features.ts` to gate Auth/lead/staff availability badges and descriptions behind real flags, changed booking mode to `demo` regardless of a bare API URL, and required approved inventory before `coworkTenantApiEnabled` can accept real public inquiries. Cancel superseded CI runs so the latest source gets runner priority.
 
 ## Currently in progress
 Read back the **exact latest** main CI (all three jobs) and inspect the newest deploy workflow step results. A newly pushed commit starts its own CI; earlier green jobs cannot replace the exact-HEAD result.
@@ -17,16 +17,17 @@ Read back the **exact latest** main CI (all three jobs) and inspect the newest d
 - `package.json` (build + verify manifest)
 - `deploy/coolify/nginx.conf` (explicit noncached manifest route)
 - `.github/workflows/cowork-main-auto-deploy.yml` (exact source digest release gate)
-- `.github/workflows/cowork-preview-verify.yml` (local deployed-container manifest test)
+- `.github/workflows/cowork-preview-verify.yml` (local deployed-container manifest test and superseded-run concurrency)
+- `src/lib/features.ts`, `src/config/site.ts` (no deceptive active features or unverified lead/booking capture)
 - `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`.
 
 ## Last pushed commit reference
-Prior confirmed change before creating this handoff: `8e260f5e0c1292a7595db62ac7131e11ce99e6a0` (`AGENTS.md` update). **The commit containing this document or subsequent updates supersedes it.** Always read `main` HEAD on resume; storing the exact SHA of the file's own commit inside that file would be self-referential and cannot be immutable.
+Last pushed completed work-log commit **immediately before this handoff update:** `410adb4483e9db2cf832d8a406f198b6435e24bd`. **The commit containing this handoff is newer.** Read current `main` HEAD on resume; putting this file's own resulting SHA inside the file would be self-referential.
 
 ## Verification executed / proof boundaries
 - Read-only GitHub inspection: no open PR, issues #3 (legacy backups/office inventory/DNS), #4 (legacy Auth migration), #5 (TAKATAK V1 tenant API); GitHub write authorization exists on `main`.
 - Previous project HEAD `bca7352394fa96f9ef546d866d3ff9727640c749`: exact three-job CI succeeded, run `38609430488`. A later green `deploy` job `38610128296` **did not deploy**: `Keep existing Coolify source branch synchronized`, webhook, redeploy and live verification steps were all skipped.
-- New commits launched GitHub Actions automatically. At handoff-file creation, run `38613435456` (`8e260f5e0`) was QUEUED. The last CI is **not yet verified**; don't claim it has passed.
+- New changes launched GitHub Actions automatically. `11d2060272c17a5fd8b32b212bd7c80b61a270aa` had three CI jobs completed successfully (run `38613134210`); that is **not** latest HEAD. Later commits had CI queued, and obsolete runs may be canceled by the new concurrency policy. The exact final SHA still needs independent verification; do not claim it has passed.
 - No production DB or domain mutation was performed. Stage has isolated `cowork` tables, empty; V1 production lacked `cowork` schema on most recent read-only check.
 - No independent actual old-site file/database restore, office inventory approval, production tenant/Auth mapping or real booking E2E has been established.
 
