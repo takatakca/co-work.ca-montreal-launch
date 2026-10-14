@@ -4,6 +4,7 @@ import {
 } from "@/data/amenities";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useT } from "@/i18n/LanguageProvider";
+import { siteConfig } from "@/config/site";
 
 const CATEGORY_ORDER: AmenityCategory[] = ["essentials", "comfort", "business", "access"];
 
@@ -15,12 +16,14 @@ export function Amenities() {
     <section className="bg-surface py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="max-w-2xl text-3xl sm:text-4xl lg:text-5xl">
-          {lang === "fr" ? "Services inclus" : "Included amenities"}
+          {siteConfig.inventoryVerified
+            ? (lang === "fr" ? "Services inclus" : "Included amenities")
+            : (lang === "fr" ? "Services possibles" : "Potential amenities")}
         </h2>
         <p className="mt-3 max-w-xl text-muted-foreground">
           {lang === "fr"
-            ? "Tout ce qu'il faut pour bien travailler — inclus avec chaque abonnement."
-            : "Everything you need to do your best work — included with every membership."}
+            ? (siteConfig.inventoryVerified ? "Tout ce qu'il faut pour bien travailler — inclus avec chaque abonnement." : "Présentation des services possibles. Les équipements inclus dépendront de chaque espace vérifié.")
+            : (siteConfig.inventoryVerified ? "Everything you need to do your best work — included with every membership." : "A preview of possible amenities. Included features will depend on each verified workspace.")}
         </p>
 
         <div className="mt-10 space-y-8">
@@ -54,8 +57,8 @@ export function Amenities() {
             <h3 className="text-2xl sm:text-3xl">{lang === "fr" ? "Les services en détail" : "Amenities, in detail"}</h3>
             <p className="mt-3 text-muted-foreground">
               {lang === "fr"
-                ? "Sachez exactement ce qui est inclus avant votre visite."
-                : "Get to know exactly what's included before you visit."}
+                ? (siteConfig.inventoryVerified ? "Sachez exactement ce qui est inclus avant votre visite." : "Ces descriptions sont des exemples, pas des équipements confirmés.")
+                : (siteConfig.inventoryVerified ? "Get to know exactly what's included before you visit." : "These descriptions are examples, not confirmed amenities.")}
             </p>
           </div>
           <Accordion type="single" collapsible className="rounded-3xl border border-border bg-card px-4">
