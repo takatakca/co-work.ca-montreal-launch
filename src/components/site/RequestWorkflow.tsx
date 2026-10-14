@@ -62,8 +62,8 @@ export function RequestWorkflow() {
           </h2>
           <p className="mt-3 text-muted-foreground">
             {lang === "fr"
-              ? "Aujourd'hui, CO WORK.CA offre le jumelage IA, la capture de prospects, le pipeline admin et des flux d'espace sur demande. Notre équipe confirme la disponibilité avant toute finalisation."
-              : "Today CO WORK.CA supports AI matching, lead capture, an admin pipeline, and request-based workspace workflows. Our team confirms availability before any booking is finalized."}
+              ? "La recherche illustrative fonctionne. L'envoi de demandes, le traitement administratif et la réservation seront activés après validation des intégrations."
+              : "Illustrative search works now. Inquiries, staff review and bookings will open after their integrations are verified."}
           </p>
         </div>
 
