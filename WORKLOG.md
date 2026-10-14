@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-14 | ChatGPT (release identity & permanent handoff) | main → direct push | active | Repair misleading green deploy runs with exact source fingerprint attestation, add mandatory project status/queue/handoff/deployment/decisions docs and static regression checks | implement, run GitHub CI, inspect real Coolify deploy and record precise result
+
 - 2026-10-14 | ChatGPT (CO-WORK accurate catalogue preview) | main → direct pushes | done source; CI/deploy confirmation pending | Removed sample product request CTAs, fictitious popularity badges and category Available labels; reframed potential amenities and pricing as examples, preserved browseable full responsive catalogue | verify exact main HEAD CI 3 jobs and actual Coolify live deployment, then owner business validation of real spaces/prices/images and tenant/auth/backup/mail cutover
 
 - 2026-10-14 | ChatGPT (CO-WORK safe full-marketplace rollout round 2) | main → direct pushes | source done; latest CI/deploy confirmation pending | Hid inoperative detail-page tour, pricing, compare and AI request CTAs until verified; corrected misleading FAQ guarantees, sample map coordinates, signed-out login/signup and request-process claims; corrected README obsolete Lovable and invalid public.user_roles setup, kept master production DB unchanged | inspect exact SHA three-job CI and actual Coolify deploy steps; obtain original MochaHost backup/restore, real office inventory rights/prices, authorized TAKATAK V1 tenant/staff/Auth mappings and mail-safe DNS cutover before enabling live operations
