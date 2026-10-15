@@ -20,6 +20,8 @@ Latest review: 2026-10-15. These decisions represent confirmed owner choices and
 | CW-014 | Cancel outdated CI verifications on rapid main pushes. | Prevent redundant Docker runner backlog and accidental release checks for obsolete source; retain complete three-job checks on newest SHA. |
 | CW-015 | Reject legacy API integration-status overrides that claim unavailable CO-WORK bookings, Auth, leads, or admin are active. | `ConnectedTools` must honor tenant/inventory/Auth gates even when a generic backend reports `active`. |
 | CW-016 | Verify automated Coolify release against preview alone until the independently authorized public DNS cutover. | GitHub run 38616319461 proved webhook and branch sync worked but mandatory simultaneous apex/www/preview equality failed. Public domains remain separately checked read-only until backup/restore, MX and signoff issues #3–#5 are satisfied. |
+| CW-017 | Reject automatic HTTP redirects during per-host source attestation; force a unique cache-busting nonce and cap response text sizes. | A healthy alternate origin or CDN-cached old 404 must not be misattributed to the original hostname, nor should an oversized response exhaust the runner. |
+| CW-018 | Fingerprint only the static site build and runtime input files, not agent documentation or the independent tenant API. | Unrelated docs and backend commits should not rebuild the static image or change its identity; source fingerprint does not attest to differing build-time public environment flags. |
 
 Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
 
