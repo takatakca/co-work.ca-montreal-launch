@@ -15,7 +15,7 @@ npm run verify:static
 node scripts/write-co-work-release-manifest.mjs --digest
 docker build -f Dockerfile.coolify -t cowork-static:verify .
 ```
-The build generates `dist/client/__release.json`, with `{ "schema": 1, "product": "co-work.ca", "sourceDigest": "..." }`. `sourceDigest` is a SHA-256 digest of explicitly allowlisted files available in both GitHub checkout and Coolify Docker build context; **it is not the Git SHA** and is not a signature or proof of approved business inventory.
+The build generates `dist/client/__release.json`, with `{ "schema": 1, "product": "co-work.ca", "sourceDigest": "..." }`. `sourceDigest` is a SHA-256 digest of explicitly allowlisted **static build and Nginx runtime inputs** (client source, public files, dependency locks, Vite/TypeScript config, static Dockerfile and related build scripts). It intentionally excludes `WORKLOG.md`, `docs/`, and the separately deployed Fastify `server/`: editing these does not change the static image's identity. The digest is **not the Git SHA** and does **not** attest to different Coolify build-time `VITE_*` public flag values, Auth E2E or real business inventory.
 
 ## CI and source assurance
 - `.github/workflows/cowork-preview-verify.yml` must succeed for the **exact** `main` commit: `verify-static`, `verify-api`, `verify-db-isolation`.
@@ -36,8 +36,9 @@ Compare each JSON `sourceDigest` to `$EXPECTED`; check TLS/certificates and HTTP
 node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED" --hosts preview.co-work.ca
 node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED" --hosts co-work.ca,www.co-work.ca
 node --test scripts/ops/verify-cowork-release.test.mjs
+node --test scripts/verify-release-digest-scope.test.mjs
 ```
-Do not declare public publication merely because the preview passes.
+Any HTTP redirect from the requested hostname is intentionally rejected (strict per-host attestation); each polling call uses a random nonce to avoid stale cache responses and bounds HTML/manifest length. A legitimate `www` canonical redirect will not count as independently verified unless the release policy explicitly incorporates and safely verifies that redirect. Do not declare public publication merely because the preview passes.
 
 ## Service controls
 - Build-time public flags: `VITE_COWORK_INVENTORY_VERIFIED=false`, `VITE_COWORK_AUTH_VERIFIED=false`, `VITE_COWORK_LEADS_API_ENABLED=false`; `VITE_API_BASE_URL` unset until separately approved API E2E. Leads stay disabled unless both verified inventory and explicitly enabled tenant API are true; booking mode remains demo even if a generic API URL is supplied.
