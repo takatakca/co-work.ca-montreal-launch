@@ -1,6 +1,6 @@
 # CO-WORK.CA — Deployment & evidence contract
 
-Updated: 2026-10-14. Intended site runtime is Contabo/Coolify resource `CO-WORK / production / co-work-web-production`, Nginx on container port 8080. The API is a separate isolated resource built from `Dockerfile.cowork-api`, exposed internally on port 8787. The legacy website and other product data MUST NOT be overwritten without issue #3 gates.
+Updated: 2026-10-15. Intended site runtime is Contabo/Coolify resource `CO-WORK / production / co-work-web-production`, Nginx on container port 8080. The API is a separate isolated resource built from `Dockerfile.cowork-api`, exposed internally on port 8787. The legacy website and other product data MUST NOT be overwritten without issue #3 gates.
 
 ## Build and local verification
 Use Node.js 22 and npm lockfile:
@@ -19,9 +19,9 @@ The build generates `dist/client/__release.json`, with `{ "schema": 1, "product"
 
 ## CI and source assurance
 - `.github/workflows/cowork-preview-verify.yml` must succeed for the **exact** `main` commit: `verify-static`, `verify-api`, `verify-db-isolation`.
-- `.github/workflows/cowork-main-auto-deploy.yml` triggers from green CI, checks exact source/branch and latest main, pushes to existing Coolify source branch and calls the dedicated CO-WORK Coolify webhook ONLY with authorized GitHub secrets; its final HTTP checks compare the source digest on root, www and preview. No deployment is proven when gate steps are skipped due to newer main.
+- `.github/workflows/cowork-main-auto-deploy.yml` triggers from green CI, checks exact source/branch and latest main, synchronizes the existing Coolify branch, probes preview first (avoiding duplicate rebuilds), then sends the approved CO-WORK webhook only when needed. It **requires** noncached preview HTML + `/__release.json` fingerprint equality. Public root/www are a *separate read-only audit* until explicit documented `COWORK_PUBLIC_CUTOVER_APPROVED=true`; at that point they become mandatory. A green preview job **is not proof of public domain cutover**. Earlier green workflows with skipped steps were not deployments.
 - Read the **individual workflow steps**, not merely `conclusion=success`.
-- A verified `/__release.json` digest on all three domains is proof only of the source snapshot served by static image, **not** tenant API, Auth readiness, office truth or payment capability.
+- A verified `/__release.json` digest on `preview.co-work.ca` proves the preview static source snapshot; root/www require independent equality **after** documented apex DNS and backup/mail approval. None of these proves tenant API, Auth, real inventory or booking capability.
 - The `/__release.json` path must be served with `Cache-Control: no-store`; the whole web UI remains `noindex` until genuine inventory/consent and operations are approved.
 
 ## Manually comparing source and deployment
@@ -31,7 +31,13 @@ for HOST in co-work.ca www.co-work.ca preview.co-work.ca; do
   curl -fsS --max-time 15 "https://$HOST/__release.json?check=$(date +%s)"
 done
 ```
-Compare each JSON `sourceDigest` to `$EXPECTED`; check TLS/certificates and HTTP responses. Do not declare a customer release on digest alone.
+Compare each JSON `sourceDigest` to `$EXPECTED`; check TLS/certificates and HTTP responses. A 404, old source digest, invalid HTTPS response or wrong HTML is a failed attestation. Dedicated diagnostic:
+```sh
+node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED" --hosts preview.co-work.ca
+node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED" --hosts co-work.ca,www.co-work.ca
+node --test scripts/ops/verify-cowork-release.test.mjs
+```
+Do not declare public publication merely because the preview passes.
 
 ## Service controls
 - Build-time public flags: `VITE_COWORK_INVENTORY_VERIFIED=false`, `VITE_COWORK_AUTH_VERIFIED=false`, `VITE_COWORK_LEADS_API_ENABLED=false`; `VITE_API_BASE_URL` unset until separately approved API E2E. Leads stay disabled unless both verified inventory and explicitly enabled tenant API are true; booking mode remains demo even if a generic API URL is supplied.
