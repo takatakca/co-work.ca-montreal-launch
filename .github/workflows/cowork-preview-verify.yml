@@ -41,6 +41,8 @@ jobs:
         run: node --experimental-strip-types scripts/verify-inquiry-kinds.mjs
       - name: Verify isolated CO-WORK / TAKATAK V1 SQL boundary
         run: node scripts/verify-takatak-v1-boundary.mjs
+      - name: Test read-only release diagnostics and fail-closed host attestation
+        run: node --test scripts/ops/verify-cowork-release.test.mjs
       - name: TypeScript typecheck
         run: npx tsc --noEmit
       - run: npm run build
