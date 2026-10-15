@@ -43,6 +43,8 @@ jobs:
         run: node scripts/verify-takatak-v1-boundary.mjs
       - name: Test read-only release diagnostics and fail-closed host attestation
         run: node --test scripts/ops/verify-cowork-release.test.mjs
+      - name: Verify deterministic static image identity is unaffected by docs or API changes
+        run: node --test scripts/verify-release-digest-scope.test.mjs
       - name: TypeScript typecheck
         run: npx tsc --noEmit
       - run: npm run build
