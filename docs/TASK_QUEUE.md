@@ -1,10 +1,11 @@
 # CO-WORK.CA — Persistent development queue
 
-Queue reviewed 2026-10-14. Never fabricate accounts, physical inventory, online bookings, payments or production data to close tasks. Mark tasks done only with evidence.
+Queue reviewed 2026-10-15. Never fabricate accounts, physical inventory, online bookings, payments or production data to close tasks. Mark tasks done only with evidence.
 
 | Priority | Status | Task / acceptance criteria | Evidence or blocker |
 |---|---|---|---|
-| P0 | code done / live check pending | Reliable deployment attestation: build `/__release.json`, compare its digest with tested source on all HTTPS hostnames; differentiate skipped workflow from deployed release. | Main pipeline and Coolify deploy must run with required exact-SHA CI. |
+| P0 | code done / preview verification pending | Verify static `/__release.json` digest against the tested HEAD at the existing Coolify preview, with accurate per-host errors, repeat-suppression and automated tests. | Prior SHA `1d545bf` passed all 3 CI jobs, Coolify sync/webhook succeeded but 3-host live fingerprint check failed in run 38616319461; source fix to scope preview separately now pushed, latest CI/live response pending. |
+| P0 | blocked external | Move `co-work.ca` and `www` to Coolify after independently tested original-site restore, documented mail/MX separation and written approval; verify exact source on both domains only then. | Issue #3; current preview webhook success does not authorize public DNS changes. |
 | P0 | done | Add five canonical handoff/status/decisions/release files, update `AGENTS.md` to require them, track current SHA/steps. | All five files created; session handoff and worklog updated. |
 | P0 | blocked external | Independently restorable old MochaHost CO-WORK kitchen/restaurant backup and secure storage. | Issue #3; owner/operator only. |
 | P0 | blocked external | Verify real cowork locations, operator rights, photos, prices, availability, contact policy, legal content. | Issue #3; no guessed claims. |
