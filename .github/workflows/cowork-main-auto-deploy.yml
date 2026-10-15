@@ -1,4 +1,4 @@
-name: CO-WORK automatic production deployment from main
+name: CO-WORK gated Coolify preview deployment from main
 
 on:
   workflow_run:
@@ -96,8 +96,23 @@ jobs:
           }
           console.log('Verified CO-WORK-only webhook');
           NODE
-      - name: Redeploy approved main commit to Coolify
+      - name: Detect already deployed approved preview source
         if: steps.gate.outputs.current == 'true'
+        id: preview
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED_RELEASE_DIGEST" --hosts preview.co-work.ca; then
+            echo "already_live=true" >> "$GITHUB_OUTPUT"
+            echo "Coolify preview already serves this exact source; redundant webhook avoided."
+          else
+            echo "already_live=false" >> "$GITHUB_OUTPUT"
+            echo "Preview needs a new deployment; public apex is NOT part of this gate."
+          fi
+      - name: Redeploy approved main commit to Coolify
+        if: steps.gate.outputs.current == 'true' && steps.preview.outputs.already_live != 'true'
         env:
           HOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
           TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
@@ -107,48 +122,59 @@ jobs:
           curl --fail --silent --show-error --request POST "$HOOK" \
             --header "Authorization: Bearer $TOKEN" \
             --output /tmp/cowork-deploy-result.json
-          echo "Requested deploy of the CO-WORK Coolify resource."
-      - name: Verify exact source fingerprint on production and preview
+          # Webhook HTTP success only means accepted/queued, not live.
+          echo "Coolify accepted an authorized resource deployment. Checking actual preview bytes next."
+      - name: Verify Coolify preview serves exact approved source
         if: steps.gate.outputs.current == 'true'
-        shell: bash
         env:
           EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+        shell: bash
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 60); do
-            all_ready=true
-            for host in co-work.ca www.co-work.ca preview.co-work.ca; do
-              if ! curl --fail --silent --show-error --max-time 12 --header 'Cache-Control: no-cache' \
-                   "https://$host/?cowork_release=${{ github.event.workflow_run.head_sha }}" > "/tmp/${host//./-}-check.html"; then
-                all_ready=false
-                continue
-              fi
-              if ! grep -Fq 'data-cowork-full-ui="true"' "/tmp/${host//./-}-check.html" ||
-                 ! grep -Fq 'Illustrative preview' "/tmp/${host//./-}-check.html" ||
-                 ! grep -Eiq 'noindex' "/tmp/${host//./-}-check.html"; then
-                all_ready=false
-              fi
-              if ! curl --fail --silent --show-error --max-time 12 --header 'Cache-Control: no-cache' \
-                   "https://$host/__release.json?cowork_release=${{ github.event.workflow_run.head_sha }}" > "/tmp/${host//./-}-release.json" ||
-                 ! grep -Fq "\"sourceDigest\":\"$EXPECTED_RELEASE_DIGEST\"" "/tmp/${host//./-}-release.json"; then
-                all_ready=false
-              fi
-            done
-            if [ "$all_ready" = true ]; then
-              echo "Exact tested CO-WORK source fingerprint is served over HTTPS by root, www and preview."
+          for attempt in $(seq 1 36); do
+            if output="$(node scripts/ops/verify-cowork-release.mjs \
+                --expected "$EXPECTED_RELEASE_DIGEST" --hosts preview.co-work.ca 2>&1)"; then
+              echo "$output"
+              echo "Verified the exact source running at preview.co-work.ca"
               exit 0
             fi
-            if [ $((attempt % 6)) -eq 0 ]; then echo "Waiting for Coolify build, routes and cached pages ($attempt/60)"; fi
+            if [ "$attempt" -eq 1 ] || [ $((attempt % 6)) -eq 0 ]; then
+              echo "Preview release not yet attested ($attempt/36):"
+              echo "$output"
+            fi
             sleep 10
           done
-          echo "::error::Coolify accepted deploy but the tested source digest is not verified at all public hostnames."
+          echo "::error::Dedicated Coolify resource failed to serve the expected source on preview.co-work.ca. Check its build/deployment logs and HTTPS proxy; no public cutover was attempted."
           exit 1
+      - name: Audit public apex and www without premature cutover
+        if: steps.gate.outputs.current == 'true'
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+          PUBLIC_CUTOVER_APPROVED: ${{ vars.COWORK_PUBLIC_CUTOVER_APPROVED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$PUBLIC_CUTOVER_APPROVED" = "true" ]; then
+            # Only set this repository variable AFTER issue #3 backup, mail,
+            # old-site restore and documented hostname/DNS change approval.
+            node scripts/ops/verify-cowork-release.mjs \
+              --expected "$EXPECTED_RELEASE_DIGEST" --hosts co-work.ca,www.co-work.ca
+            echo "Public hostname release identity confirmed."
+          else
+            echo "Public web cutover remains unapproved: performing READ-ONLY best-effort audit."
+            node scripts/ops/verify-cowork-release.mjs \
+              --expected "$EXPECTED_RELEASE_DIGEST" --hosts co-work.ca,www.co-work.ca || true
+            echo "The public domains are NOT declared deployed by the preview-only release gate."
+          fi
       - name: Release result
         if: always()
         run: |
           if [ "${{ steps.gate.outputs.current }}" = "true" ]; then
-            echo "Deployment path executed for current main. See the exact-fingerprint smoke step for proof of served source." >> "$GITHUB_STEP_SUMMARY"
+            echo "Coolify preview release was attempted or already matched. Check the PREVIEW fingerprint step for attestation, and the separate public hostname audit." >> "$GITHUB_STEP_SUMMARY"
+            if [ "${{ vars.COWORK_PUBLIC_CUTOVER_APPROVED }}" != "true" ]; then
+              echo "PUBLIC CUTOVER GATED: co-work.ca / www are not claimed deployed until legacy backup+restore, mail/DNS and business gates are approved." >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
-            echo "SKIPPED: a newer main commit superseded this CI run. GitHub workflow success is NOT a deployment." >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIPPED: newer main superseded this CI run. GitHub workflow success is NOT a deployment." >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "A demo banner/noindex remains while example locations, pricing, authentication, and backend are unverified." >> "$GITHUB_STEP_SUMMARY"
