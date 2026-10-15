@@ -3,6 +3,31 @@
 **Updated:** 2026-10-15 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
 **Mandatory on resume:** read `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`. Query GitHub HEAD and CI again. No competing PR was open at start.
 
+## Latest intervention — 2026-10-15, private-repository CI and static release hardening
+
+**Last completed task:** harden release verification against HTTP redirects, stale CDN caches and unexpectedly large responses; restrict reproducible static SHA-256 to deployable web/Nginx inputs. All code/docs changes pushed to `main`. This session's last worklog commit before handoff: `be73894cfae301c0f2de89ed743ebc0b480c8c5e`. This handoff file's own commit will be newer; re-fetch GitHub `main` HEAD rather than inventing a self-referential SHA.
+
+**Currently in progress:** recovery of GitHub-hosted Actions execution on private repositories, tracked in [issue #7](https://github.com/takatakca/co-work.ca-montreal-launch/issues/7). Latest source still needs exact-HEAD `verify-static`, `verify-api`, `verify-db-isolation` and a real Coolify preview release proof. Do not bypass the missing CI.
+
+**Files changed in this intervention:**
+- `scripts/ops/verify-cowork-release.mjs` — `redirect: manual`; no cross-host false proof; unique cache-busting nonce per poll; rejects oversized HTML/manifest values.
+- `scripts/ops/verify-cowork-release.test.mjs` — three additional regressions (redirection, cached requests, malformed/oversized payload); ten checks total.
+- `scripts/write-co-work-release-manifest.mjs` — fingerprint only static build inputs and Nginx runtime, no docs/WORKLOG or independent Fastify API.
+- `scripts/verify-release-digest-scope.test.mjs` — new deterministic fixture verifies docs/API do not change static digest but frontend/Nginx edits do.
+- `.github/workflows/cowork-preview-verify.yml` — added static digest-scope test.
+- `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DECISIONS.md`, `docs/DEPLOYMENT.md` and this file — release gates, diagnostics, and handoff.
+- Issue #7 updated with cross-repository diagnostics; issue #3 updated with historical public-site content parity warning.
+
+**Checks actually executed:** using Node.js 22.16.0 on a separate local fixture/harness that reproduces the updated probe logic: **10/10** network/redirect/HTML/source checks passed; scoped fingerprint fixture: **1/1** passed. The full repository `npm ci`, TypeScript build, RLS HTTP tests and Docker builds **could not be rerun locally from the private GitHub checkout**. Do not relabel these focused harness checks as full CI. Previously validated commit `1d545bffa19098ee291a451b3c34e327913890f8` had all three actual GitHub jobs pass (run `38614632415`); later source changes have no proven green CI.
+
+**Precise CI failure and scope:** CO-WORK's CI jobs fail with zero recorded steps and missing job log blobs, even after the previously documented single controlled retry. Public `takatak-v1` (run `38792338349`) executes dozens of normal steps; public `Alkao.ca` (run `38775093020`) passed, while **private** `pppmtl` (run `38792640131`), `on2goca` (run `38792627967`), `promohavanaca` (run `38792591689`) and CO-WORK (run `38792688837`) all fail before a job step. Strong evidence for private-repository runner entitlement, billing/usage or account policy issue, but exact cause remains **unverified**; no evidence of a global GitHub Actions outage. Evidence posted to issue #7. Do not repeatedly retry before checking account Settings → Billing & Licensing → Actions and repository Settings → Actions → General / GitHub Support.
+
+**Real deployed status:** the Coolify tracking branch `ops/coolify-co-work-pilot-20261011` was confirmed at `1d545bf` following an earlier webhook acceptance; neither current preview origin nor public root/www have been independently proven to serve current `main` static digest. A historical web crawl of the apex (dated October 14) showed older unsupported tour/operator claims; this is not a live current-byte audit. DNS/MX unchanged; no production Supabase, Auth migration, backup, customer account or billing mutation.
+
+**Required access / external evidence:** operator-controlled GitHub account private Actions billing/limits/policy or Support; original MochaHost archive and isolated restore; owner-approved office rights/offer/photo/pricing; owner-reviewed TAKATAK V1 tenant/Auth mapping and restricted DB login; dedicated Coolify API setup and safe MX/DNS cutover. **Never publish secrets in issues, docs, tests or terminal output.**
+
+**Exact next action:** 1) user/admin verifies private Actions billing and runner permissions in issue #7; 2) re-fetch `main` SHA, run latest required three-job CI once the underlying issue is corrected and fix any real logged tests; 3) inspect dedicated Coolify preview deploy steps, noncached same-host `/__release.json` source hash, and truthful noindex HTML; 4) keep root/www separate until issue #3 recovery+mail+business approvals; 5) continue issue #4/#5 authorized tenant/Auth/API E2E. GitHub issue #7 and this handoff are authoritative.
+
 ## Last completed deliverable
 Implemented source-aware deployment attestation to prevent a generic HTTPS 200 or a `success` job with skipped actions from being mislabeled as a verified production release. Built `dist/client/__release.json` containing SHA-256 allowlisted source digest. Nginx serves it without cache. Static CI checks the in-container fingerprint. Main Coolify deploy workflow now computes expected source fingerprint and requires equality from co-work.ca, www.co-work.ca and preview.co-work.ca after a **real** deployment; summary explicitly identifies outdated/superseded workflow skips.
 
@@ -29,7 +54,7 @@ Added five required living documents, and modified `AGENTS.md` to require the ha
 - `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`.
 
 ## Last pushed commit reference
-Last pushed completed work-log commit **immediately before this handoff update:** `7fc1327dc1fda9217a494101911a829071eb3ad6`. **The commit containing this handoff is newer.** Read current `main` HEAD on resume; putting this file's own resulting SHA inside the file would be self-referential.
+Last pushed work-log commit before the most recent 2026-10-15 handoff: `be73894cfae301c0f2de89ed743ebc0b480c8c5e`. See latest intervention above; this document's own commit is newer. **The commit containing this handoff is newer.** Read current `main` HEAD on resume; putting this file's own resulting SHA inside the file would be self-referential.
 
 ## Verification executed / proof boundaries
 
