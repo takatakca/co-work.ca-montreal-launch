@@ -1,6 +1,6 @@
 # CO-WORK.CA — Architecture and release decisions
 
-Latest review: 2026-10-14. These decisions represent confirmed owner choices and technical risk controls, not approval of unresolved operational facts.
+Latest review: 2026-10-15. These decisions represent confirmed owner choices and technical risk controls, not approval of unresolved operational facts.
 
 | ID | Decision | Rationale / constraint |
 |---|---|---|
@@ -19,6 +19,7 @@ Latest review: 2026-10-14. These decisions represent confirmed owner choices and
 | CW-013 | Only real functionality can be labelled active in customer capability cards. | The booking service has no transactional implementation; Auth, tenant leads and staff views remain setup-required until explicitly approved. |
 | CW-014 | Cancel outdated CI verifications on rapid main pushes. | Prevent redundant Docker runner backlog and accidental release checks for obsolete source; retain complete three-job checks on newest SHA. |
 | CW-015 | Reject legacy API integration-status overrides that claim unavailable CO-WORK bookings, Auth, leads, or admin are active. | `ConnectedTools` must honor tenant/inventory/Auth gates even when a generic backend reports `active`. |
+| CW-016 | Verify automated Coolify release against preview alone until the independently authorized public DNS cutover. | GitHub run 38616319461 proved webhook and branch sync worked but mandatory simultaneous apex/www/preview equality failed. Public domains remain separately checked read-only until backup/restore, MX and signoff issues #3–#5 are satisfied. |
 
 Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
 
