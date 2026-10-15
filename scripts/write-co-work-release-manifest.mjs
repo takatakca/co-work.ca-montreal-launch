@@ -12,12 +12,16 @@ import { relative, resolve, join } from "node:path";
 
 const root = resolve(process.cwd());
 const output = resolve(root, "dist/client/__release.json");
+// Hash only files that can change the static website image or Nginx runtime.
+// GitHub handoffs, README changes, API code and test fixtures are intentionally
+// not part of the static artifact's identity. This avoids redundant Coolify
+// rebuilds whenever an agent updates documentation or the separate API.
 const inputs = [
-  "AGENTS.md", "WORKLOG.md", "README.md", "BRAND.md",
-  "package.json", "package-lock.json", "vite.config.ts",
-  "Dockerfile.coolify", "Dockerfile.cowork-api",
-  "src", "public", "scripts", "docs", "deploy", "server/src", "server/prisma",
-  "server/package.json", "server/package-lock.json",
+  ".dockerignore", "package.json", "package-lock.json", "vite.config.ts",
+  "tsconfig.json", "Dockerfile.coolify", "src", "public",
+  "deploy/coolify/nginx.conf",
+  "scripts/normalize-native-static-output.mjs",
+  "scripts/write-co-work-release-manifest.mjs",
 ];
 const ignore = (name) => name === "node_modules" || name === "dist" ||
   name === ".output" || name === ".git" || name === ".env" || name.startsWith(".env.");
