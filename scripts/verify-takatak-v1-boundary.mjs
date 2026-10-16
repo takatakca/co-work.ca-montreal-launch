@@ -44,5 +44,12 @@ assert.match(staffApi, /app\.get\('\/api\/v1\/cowork\/me\/access'/,
   "Server must provide its staff access verification endpoint");
 assert.match(staffApi, /const staff = await requireCoworkStaff\(request\)/,
   "Staff endpoint must enforce canonical Auth and tenant membership");
+const previewSession = readFileSync(new URL("../src/hooks/use-session.ts", import.meta.url), "utf8");
+const authCallback = readFileSync(new URL("../src/components/site/AuthCallback.tsx", import.meta.url), "utf8");
+assert.match(previewSession, /if \(!siteConfig\.authEnabled\)/,
+  "Preview must not initialize unapproved or legacy browser Auth sessions");
+assert.match(authCallback, /if \(!siteConfig\.authEnabled\)/,
+  "Auth callback must reject session exchange on unapproved preview");
+
 
 console.log("CO-WORK schema isolation checks passed — proposal only; NOT applied to database.");
