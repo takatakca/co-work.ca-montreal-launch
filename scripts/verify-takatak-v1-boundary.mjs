@@ -27,4 +27,22 @@ assert.ok(!/using\s*\(tenant_id\s*=\s*nullif\(current_setting\('app\.cowork_tena
 assert.ok(!/grant\s+(?:all|insert|update|select)\s+on\s+(?:cowork\.|all tables in schema cowork)[^;]*\s+to\s+anon\b/i.test(cleaned), "CO-WORK anonymous table grants forbidden");
 assert.ok(!/create\s+(?:table|schema)\s+(?:if not exists\s+)?public\./i.test(cleaned), "Do not modify shared public tables in CO-WORK schema proposal");
 assert.ok(!/\b(?:insert\s+into|delete\s+from|truncate\s+table|drop\s+table|drop\s+schema|alter\s+table\s+public\.)\b/i.test(cleaned), "Migration proposal must not mutate existing public data");
+// Independent guard against reintroducing legacy direct public table reads
+// in the NEW CO-WORK frontend. This does not migrate/delete historical users.
+const adminPage = readFileSync(new URL("../src/routes/admin.leads.tsx", import.meta.url), "utf8");
+const authHelpers = readFileSync(new URL("../src/lib/auth.ts", import.meta.url), "utf8");
+const staffApi = readFileSync(new URL("../server/src/routes/cowork.ts", import.meta.url), "utf8");
+for (const [label, code] of [["admin UI", adminPage], ["Auth navigation helper", authHelpers]]) {
+  assert.doesNotMatch(code, /\.from\(["'](?:user_roles|workspace_leads)["']\)/,
+    `${label} must not read or mutate legacy public role/lead tables`);
+}
+assert.match(adminPage, /!siteConfig\.authEnabled\s*\|\|\s*!siteConfig\.coworkTenantApiEnabled/,
+  "Staff UI must fail closed unless TAKATAK Auth and the isolated tenant API are approved");
+assert.match(authHelpers, /\/api\/v1\/cowork\/me\/access/,
+  "Staff navigation must use CO-WORK-scoped server entitlement");
+assert.match(staffApi, /app\.get\('\/api\/v1\/cowork\/me\/access'/,
+  "Server must provide its staff access verification endpoint");
+assert.match(staffApi, /const staff = await requireCoworkStaff\(request\)/,
+  "Staff endpoint must enforce canonical Auth and tenant membership");
+
 console.log("CO-WORK schema isolation checks passed — proposal only; NOT applied to database.");
