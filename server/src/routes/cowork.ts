@@ -159,6 +159,15 @@ export async function coworkRoutes(app: FastifyInstance) {
     return reply.code(result.duplicate ? 200 : 201).send(result);
   });
 
+  // Dedicated role check for the browser UI. Never trust an email allowlist,
+  // legacy public.user_roles, or a caller-supplied tenant/user identifier.
+  // Require TAKATAK V1 identity and a scoped CO-WORK membership on the server.
+  app.get('/api/v1/cowork/me/access', async (request, reply) => {
+    const staff = await requireCoworkStaff(request);
+    reply.header('Cache-Control', 'no-store');
+    return { authorized: true, role: staff.role };
+  });
+
   app.get('/api/v1/cowork/admin/leads', async (request, reply) => {
     const staff = await requireCoworkStaff(request);
     // Privacy and accessibility requests require CO-WORK admin entitlement;
