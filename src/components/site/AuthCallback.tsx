@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { supabase } from "@/integrations/supabase/client";
+import { siteConfig } from "@/config/site";
 import { dashboardPath, loginPath, safeRedirect } from "@/lib/auth";
 
 export function AuthCallback({ lang }: { lang: Lang }) {
@@ -12,6 +13,13 @@ export function AuthCallback({ lang }: { lang: Lang }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Do not exchange tokens or revive an unapproved historical Auth provider.
+    if (!siteConfig.authEnabled) {
+      setError(lang === "fr"
+        ? "La connexion TAKATAK n’est pas encore activée pour CO-WORK."
+        : "TAKATAK sign-in is not yet enabled for CO-WORK.");
+      return;
+    }
     let cancelled = false;
     (async () => {
       // Supabase-js parses the URL hash / query automatically on load.
