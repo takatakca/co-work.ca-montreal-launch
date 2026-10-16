@@ -59,7 +59,7 @@ test("does not follow redirects to another host even if HTML there is valid", as
     seen.push({ url, redirect: options.redirect });
     return new Response(null, { status: 302, headers: { Location: "https://elsewhere.example/" } });
   };
-  const result = await probeHost("preview.co-work.ca", DIGEST, request);
+  const result = await probeHost("preview.co-work.ca", DIGEST, CONFIG, request);
   assert.equal(result.ok, false);
   assert.match(result.page, /redirect refused/);
   assert.deepEqual(seen.length, 1);
@@ -72,8 +72,8 @@ test("every live poll has a fresh cache-busting nonce", async () => {
     seen.push(new URL(url));
     return responder()(url);
   };
-  assert.equal((await probeHost("preview.co-work.ca", DIGEST, request)).ok, true);
-  assert.equal((await probeHost("preview.co-work.ca", DIGEST, request)).ok, true);
+  assert.equal((await probeHost("preview.co-work.ca", DIGEST, CONFIG, request)).ok, true);
+  assert.equal((await probeHost("preview.co-work.ca", DIGEST, CONFIG, request)).ok, true);
   assert.equal(seen.length, 4);
   assert.equal(new Set(seen.map((u) => u.searchParams.get("probe"))).size, 2);
   assert.equal(seen.every((u) => u.hostname === "preview.co-work.ca"), true);
@@ -83,7 +83,7 @@ test("oversized untrusted release metadata fails closed", async () => {
   const request = async (url) => url.includes("__release.json")
     ? new Response("x".repeat(4500), { status: 200 })
     : new Response(MARKUP, { status: 200 });
-  const result = await probeHost("preview.co-work.ca", DIGEST, request);
+  const result = await probeHost("preview.co-work.ca", DIGEST, CONFIG, request);
   assert.equal(result.ok, false);
   assert.match(result.manifest, /unexpectedly large/);
 });
