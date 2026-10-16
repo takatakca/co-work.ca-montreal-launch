@@ -74,8 +74,17 @@ const publicBuildKeys = [
   "VITE_COWORK_AUTH_VERIFIED",
   "VITE_COWORK_LEGACY_LEADS_ENABLED",
 ];
+const booleanBuildFlags = new Set([
+  "VITE_COWORK_LEADS_API_ENABLED", "VITE_COWORK_INVENTORY_VERIFIED",
+  "VITE_COWORK_AUTH_VERIFIED", "VITE_COWORK_LEGACY_LEADS_ENABLED",
+]);
+// Dockerfile.coolify passes explicit "false" while GitHub Actions may leave
+// the equivalent safe default unset. Treat both as the same effective feature
+// state, otherwise exact-source CI could never attest its own Docker image.
 const buildConfig = Object.fromEntries(publicBuildKeys.map((key) => [
-  key, process.env[key] || "",
+  key, booleanBuildFlags.has(key)
+    ? (process.env[key]?.toLowerCase() === "true" ? "true" : "false")
+    : (process.env[key] || ""),
 ]));
 const buildConfigDigest = createHash("sha256")
   .update(JSON.stringify(buildConfig)).digest("hex");
