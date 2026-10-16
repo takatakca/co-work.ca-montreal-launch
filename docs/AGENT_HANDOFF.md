@@ -1,7 +1,33 @@
 # CO-WORK.CA — Agent handoff
 
-**Updated:** 2026-10-15 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
+**Updated:** 2026-10-16 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
 **Mandatory on resume:** read `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`. Query GitHub HEAD and CI again. No competing PR was open at start.
+
+## Latest intervention — 2026-10-16, canonical tenant staff Auth and legacy-admin isolation
+
+**Last completed source task:** harden canonical TAKATAK V1 staff bearer validation and replace legacy CO-WORK admin permissions with server-verified, tenant-scoped entitlement. Historical customer/user records remain untouched; no production schema or permission changes. Main commit immediately before this handoff: `91fd86d119ceaaed06a49b146f6ea165bfe625a4` (worklog closure). The commit recording this handoff is newer by definition; re-fetch its exact SHA.
+
+**Current task and external blocker:** GitHub-hosted Actions execution on private repositories must be restored, tracked in [issue #7](https://github.com/takatakca/co-work.ca-montreal-launch/issues/7). Exact-previous-HEAD static CI run [38953048643](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/38953048643) failed `verify-static`, `verify-api`, `verify-db-isolation`, each with `steps: []`. The dependent Coolify run skipped. **Do not retry without new runner/eligibility/billing evidence or bypass full CI.**
+
+**Files changed this session:**
+- `server/src/lib/cowork-auth.ts`: strict `redirect: manual`, no-store provider verification, provider redirect/429/5xx fail closed; no legacy Auth fallback.
+- `server/src/routes/cowork.ts`: `GET /api/v1/cowork/me/access`, canonical user verification + isolated tenant `staff_memberships` check, `Cache-Control: no-store`.
+- `server/test/cowork.integration.test.ts`: synthetic admin/staff entitlement 200, outside-tenant and unentitled 403, anonymous 401, unsafe provider redirect/429 503, never copy provider credentials.
+- `src/lib/auth.ts`: staff navigation resolves through tenant role API with verified active session, never `public.user_roles`.
+- `src/routes/admin.leads.tsx`: delete legacy public role/lead query and write fallback; fail closed when real CO-WORK tenant API and TAKATAK Auth are not authorized.
+- `src/hooks/use-session.ts`, `src/components/site/AuthCallback.tsx`: no browser session bootstrap or OAuth callback exchange while Auth is disabled on preview.
+- `scripts/verify-takatak-v1-boundary.mjs`: existing GitHub CI script now checks no legacy frontend role/lead usage, tenant access API and preview Auth gates.
+- `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` and this handoff updated.
+
+**Verification executed:** GitHub connector re-fetched all changed source and verified **10/10 static source assertions** for forbidden legacy table queries, scoped role API, preview guards, integration test cases and provider redirect behavior. This was a read-only **source inspection**, not a transpilation, `npm ci`, Vite/TypeScript build, Node/Fastify/PostgreSQL RLS test, actual browser run or Docker health check. Repository checkout via container failed because external `github.com` DNS was unavailable. GitHub CI runner still fails before first step and logs are unavailable. Previously demonstrated three-job green commit remains `1d545bffa19098ee291a451b3c34e327913890f8` on 2026-10-14, run `38614632415`.
+
+**Deployment truth:** Coolify tracking branch `ops/coolify-co-work-pilot-20261011` still points to **`1d545bffa19098ee291a451b3c34e327913890f8`**. No evidence that `preview.co-work.ca` or public apex/www serves this newest source or its schema-2 static+build-config digest; attempts to read `/__release.json` via web retrieval tool were inaccessible. Neither a job labeled `success` with skipped steps nor a legacy webhook success attests a release. No DNS/MX, old MochaHost account, real customers, Supabase tenant production schema, provider secrets or billable projects were changed.
+
+**Needed authorized external evidence:** GitHub private Actions account billing/usage/permissions/support case for issue #7; recoverable independent legacy MochaHost file+SQL backup and restore, office claims/photo/price rights, safe MX routing and release approval for issue #3; old user/Auth provider reconciliation for issue #4; TAKATAK V1 tenant staff membership and restricted DB role for issue #5. Do not expose passwords/tokens, create paid Supabase projects, or declare customer data ready.
+
+**Exact next action:** 1. Re-read `main` SHA and three required jobs; if all zero steps, investigate owner-controlled GitHub private Actions spending/eligibility or support rather than rerunning blindly. 2. After runners are restored, run three required CI jobs including new SQL/frontend boundary regressions and synthetic tenant/Auth E2E. Fix any real code failures without weakening gates. 3. Only after green exact-SHA CI, run existing gated Coolify branch sync/webhook and attest the preview's **schema-2 source and build-config fingerprints** and `previewSafe=true`. 4. Keep apex/www gated on independent old-site restore, mail/DNS, real inventory and owner approval; commercial Auth/lead use must pass independently. 5. Update `WORKLOG.md` + this handoff with each actual result.
+
+---
 
 ## Latest intervention — 2026-10-15, v2 preview public build attestation
 
