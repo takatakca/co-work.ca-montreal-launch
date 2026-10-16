@@ -94,6 +94,10 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
     globalThis.fetch = async (input, init) => {
       assert.equal(String(input), 'https://pcjfahhlozsseqqevimi.supabase.co/auth/v1/user');
       const headers = new Headers(init?.headers);
+      // The fetch must never follow provider redirects with a privileged
+      // bearer token or anon key to an unrelated origin.
+      assert.equal(init?.redirect, 'manual');
+      assert.equal(init?.cache, 'no-store');
       assert.equal(headers.get('apikey'), 'ci-public-anon-key');
       verifiedAgainstExpectedProvider = true;
       switch (headers.get('authorization')) {
@@ -107,6 +111,10 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
           return Response.json({ id: '33333333-3333-4333-8333-333333333333' });
         case 'Bearer synthetic-auth-outage':
           throw new Error('Simulated identity outage');
+        case 'Bearer synthetic-auth-redirect':
+          return Response.redirect('https://untrusted.example/identity', 302);
+        case 'Bearer synthetic-auth-throttled':
+          return Response.json({ message: 'Slow down' }, { status: 429 });
         default:
           return Response.json({ msg: 'Invalid JWT' }, { status: 401 });
       }
@@ -152,6 +160,16 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
         headers: { authorization: 'Bearer synthetic-auth-outage' },
       });
       assert.equal(authDown.statusCode, 503);
+
+      for (const upstreamCase of ['synthetic-auth-redirect', 'synthetic-auth-throttled']) {
+        const unverified = await app.inject({
+          method: 'GET', url: '/api/v1/cowork/admin/leads',
+          headers: { authorization: `Bearer ${upstreamCase}` },
+        });
+        assert.equal(unverified.statusCode, 503, upstreamCase);
+        assert.equal(unverified.json().error.code, 'cowork_auth_unavailable');
+        assert.ok(!unverified.body.includes('untrusted.example'));
+      }
 
       const updateOwn = await app.inject({
         method: 'PATCH',
