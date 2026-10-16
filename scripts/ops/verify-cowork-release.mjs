@@ -5,7 +5,7 @@
  * - Does not take credentials, mutate DNS or expose returned HTML.
  * - Only allows the project's three approved public hostnames.
  *
- * node scripts/ops/verify-cowork-release.mjs --expected <64-hex-digest> --hosts preview.co-work.ca
+ * node scripts/ops/verify-cowork-release.mjs --expected <source-digest> --expected-config <config-digest> --hosts preview.co-work.ca
  */
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
@@ -13,9 +13,10 @@ import { randomUUID } from "node:crypto";
 const ALLOWED = new Set(["co-work.ca", "www.co-work.ca", "preview.co-work.ca"]);
 const HEX = /^[0-9a-f]{64}$/;
 
-export async function probeHost(host, expectedDigest, request = fetch) {
+export async function probeHost(host, expectedDigest, expectedConfigDigest, request = fetch) {
   if (!ALLOWED.has(host)) throw new Error("Unexpected host " + host);
   if (!HEX.test(expectedDigest)) throw new Error("Expected 64-digit SHA-256 digest");
+  if (!HEX.test(expectedConfigDigest)) throw new Error("Expected 64-digit public build configuration digest");
   const url = "https://" + host;
   const options = {
     // Following a redirect could pass a different host as this deployment.
@@ -67,7 +68,9 @@ export async function probeHost(host, expectedDigest, request = fetch) {
       return outcome;
     }
     const body = JSON.parse(payload);
-    if (body?.schema !== 1 || body?.product !== "co-work.ca" || !HEX.test(body?.sourceDigest)) {
+    if (body?.schema !== 2 || body?.product !== "co-work.ca" ||
+        !HEX.test(body?.sourceDigest) || !HEX.test(body?.buildConfigDigest) ||
+        typeof body?.previewSafe !== "boolean") {
       outcome.manifest = "invalid or missing CO-WORK source manifest";
       return outcome;
     }
@@ -76,7 +79,16 @@ export async function probeHost(host, expectedDigest, request = fetch) {
         " expected " + expectedDigest.slice(0, 12);
       return outcome;
     }
-    outcome.manifest = "source SHA-256 verified: " + expectedDigest.slice(0, 12);
+    if (!body.previewSafe) {
+      outcome.manifest = "unsafe public build flags: commercial preview is not approved";
+      return outcome;
+    }
+    if (body.buildConfigDigest !== expectedConfigDigest) {
+      outcome.manifest = "public build configuration mismatch: deployed " +
+        body.buildConfigDigest.slice(0, 12) + " expected " + expectedConfigDigest.slice(0, 12);
+      return outcome;
+    }
+    outcome.manifest = "source and public build configuration SHA-256 verified: " + expectedDigest.slice(0, 12);
     outcome.ok = true;
   } catch (e) {
     outcome.manifest = "unreachable or invalid JSON: " + (e.cause?.code || e.code || e.name || "request error");
@@ -90,9 +102,10 @@ export async function main(argv = process.argv.slice(2), request = fetch) {
     return i >= 0 ? argv[i + 1] : undefined;
   };
   const expected = arg("--expected");
+  const expectedConfig = arg("--expected-config");
   const hostList = arg("--hosts");
-  if (!HEX.test(expected ?? "") || !hostList) {
-    throw new Error("Usage: --expected <64-hex-digest> --hosts <comma-separated approved hosts>");
+  if (!HEX.test(expected ?? "") || !HEX.test(expectedConfig ?? "") || !hostList) {
+    throw new Error("Usage: --expected <source-sha256> --expected-config <public-config-sha256> --hosts <comma-separated approved hosts>");
   }
   const hosts = hostList.split(",").filter(Boolean);
   if (!hosts.length || new Set(hosts).size !== hosts.length || hosts.some((h) => !ALLOWED.has(h))) {
@@ -100,7 +113,7 @@ export async function main(argv = process.argv.slice(2), request = fetch) {
   }
   let okay = true;
   for (const host of hosts) {
-    const result = await probeHost(host, expected, request);
+    const result = await probeHost(host, expected, expectedConfig, request);
     console.log((result.ok ? "PASS" : "NOT VERIFIED") + " " + result.host + " | " +
       result.page + " | " + result.manifest);
     if (!result.ok) okay = false;
