@@ -37,7 +37,6 @@ type AuthState =
 function AdminLeadsPage() {
   const [auth, setAuth] = useState<AuthState>({ kind: "loading" });
   const [leads, setLeads] = useState<Lead[] | null>(null);
-  const [loadingLeads, setLoadingLeads] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState({ status: "all", interest: "all", hood: "all", kind: "all" });
 
@@ -45,6 +44,14 @@ function AdminLeadsPage() {
 
 
   useEffect(() => {
+    // Fail closed on static/unverified previews. Historical Supabase users,
+    // global roles and customer inquiries must not be queried until a
+    // documented owner-approved migration to the tenant API is complete.
+    if (!siteConfig.authEnabled || !siteConfig.coworkTenantApiEnabled) {
+      setAuth({ kind: "error", message: "CO-WORK staff access is not yet configured." });
+      setLeads(null);
+      return;
+    }
     let active = true;
     const refresh = async () => {
       try {
@@ -81,20 +88,9 @@ function AdminLeadsPage() {
           setAuth({ kind: "signed-in", email: user.email ?? "", isAdmin: true });
           return;
         }
-        // Legacy project path remains intact until an approved migration.
-        const { data: rolesData, error: rolesError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id);
-        if (rolesError) throw rolesError;
-        if (!active) return;
-        const roles = (rolesData ?? []).map((r) => r.role);
-        if (!roles.includes("admin") && !roles.includes("staff")) {
-          setAuth({ kind: "no-access", email: user.email ?? "" });
-          setLeads(null);
-          return;
-        }
-        setAuth({ kind: "signed-in", email: user.email ?? "", isAdmin: true });
+        // Even when a feature flag changes, never fall back to legacy roles.
+        setAuth({ kind: "error", message: "CO-WORK tenant authorization unavailable." });
+        setLeads(null);
       } catch {
         if (active) {
           setAuth({ kind: "error", message: "CO-WORK admin authentication is unavailable." });
@@ -106,22 +102,6 @@ function AdminLeadsPage() {
     const { data: sub } = supabase.auth.onAuthStateChange(() => { void refresh(); });
     return () => { active = false; sub.subscription.unsubscribe(); };
   }, []);
-
-  useEffect(() => {
-    if (auth.kind !== "signed-in" || siteConfig.coworkTenantApiEnabled) return;
-    setLoadingLeads(true);
-    setError(null);
-    supabase
-      .from("workspace_leads")
-      .select("id,created_at,first_name,last_name,email,phone,company,team_size,workspace_interest,preferred_neighborhood,message,language,status,source_path")
-      .order("created_at", { ascending: false })
-      .limit(500)
-      .then(({ data, error }) => {
-        if (error) setError(error.message);
-        else setLeads((data ?? []) as Lead[]);
-        setLoadingLeads(false);
-      });
-  }, [auth.kind]);
 
   const filtered = useMemo(() => {
     if (!leads) return [];
@@ -140,22 +120,17 @@ function AdminLeadsPage() {
 
   const updateStatus = async (id: string, status: string) => {
     try {
-      if (siteConfig.coworkTenantApiEnabled) {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) throw new Error("Session expired. Sign in again.");
-        const response = await apiFetch(
-          `/api/v1/cowork/admin/leads/${encodeURIComponent(id)}/status`,
-          { method: "PATCH", token, body: JSON.stringify({ status }) },
-        );
-        if (!response.ok) throw new Error(response.error);
-      } else {
-        const { error: updateError } = await supabase
-          .from("workspace_leads")
-          .update({ status: status as "new" | "contacted" | "qualified" | "closed" | "spam" })
-          .eq("id", id);
-        if (updateError) throw updateError;
+      if (!siteConfig.coworkTenantApiEnabled || !siteConfig.authEnabled) {
+        throw new Error("CO-WORK tenant staff service is not available.");
       }
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Session expired. Sign in again.");
+      const response = await apiFetch(
+        `/api/v1/cowork/admin/leads/${encodeURIComponent(id)}/status`,
+        { method: "PATCH", token, body: JSON.stringify({ status }) },
+      );
+      if (!response.ok) throw new Error(response.error);
       setLeads((cur) => cur?.map((l) => l.id === id ? { ...l, status } : l) ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update the request");
@@ -255,9 +230,7 @@ function AdminLeadsPage() {
 
         {error && <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
 
-        {loadingLeads ? (
-          <Centered><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></Centered>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground">
             No leads match the current filters.
           </div>
