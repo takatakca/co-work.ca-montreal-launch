@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { probeHost, main } from "./verify-cowork-release.mjs";
 
 const DIGEST = "a".repeat(64);
+const CONFIG = "c".repeat(64);
 const MARKUP = '<html><meta name="robots" content="noindex"><main data-cowork-full-ui="true">Illustrative preview</main></html>';
-function responder(html = MARKUP, digest = DIGEST, manifestStatus = 200) {
+function responder(html = MARKUP, digest = DIGEST, manifestStatus = 200, configDigest = CONFIG, previewSafe = true) {
   return async (url) => {
     if (url.includes("__release.json")) return new Response(
-      manifestStatus === 200 ? JSON.stringify({ schema: 1, product: "co-work.ca", sourceDigest: digest }) : "Not Found",
+      manifestStatus === 200 ? JSON.stringify({ schema: 2, product: "co-work.ca", sourceDigest: digest, buildConfigDigest: configDigest, previewSafe }) : "Not Found",
       { status: manifestStatus },
     );
     return new Response(html, { status: 200 });
@@ -15,27 +16,27 @@ function responder(html = MARKUP, digest = DIGEST, manifestStatus = 200) {
 }
 
 test("exact safe preview and source snapshot are confirmed", async () => {
-  const x = await probeHost("preview.co-work.ca", DIGEST, responder());
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG, responder());
   assert.equal(x.ok, true);
-  assert.match(x.manifest, /source SHA-256 verified/);
+  assert.match(x.manifest, /source and public build configuration SHA-256 verified/);
 });
 test("old source does not pass even if HTML is healthy", async () => {
-  const x = await probeHost("preview.co-work.ca", DIGEST, responder(MARKUP, "b".repeat(64)));
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG, responder(MARKUP, "b".repeat(64)));
   assert.equal(x.ok, false);
   assert.match(x.manifest, /source mismatch/);
 });
 test("missing manifest is an explicit failed attestation", async () => {
-  const x = await probeHost("preview.co-work.ca", DIGEST, responder(MARKUP, DIGEST, 404));
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG, responder(MARKUP, DIGEST, 404));
   assert.equal(x.ok, false);
   assert.match(x.manifest, /HTTP 404/);
 });
 test("a different site cannot masquerade as the illustrative preview", async () => {
-  const x = await probeHost("co-work.ca", DIGEST, responder("<html>old kitchen website</html>"));
+  const x = await probeHost("co-work.ca", DIGEST, CONFIG, responder("<html>old kitchen website</html>"));
   assert.equal(x.ok, false);
   assert.match(x.page, /markers missing/);
 });
 test("network failure is reported without leaking HTML or credentials", async () => {
-  const x = await probeHost("preview.co-work.ca", DIGEST, async () => {
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG, async () => {
     throw Object.assign(new Error("secret must stay hidden"), { code: "ETIMEDOUT" });
   });
   assert.equal(x.ok, false);
@@ -43,12 +44,12 @@ test("network failure is reported without leaking HTML or credentials", async ()
   assert.doesNotMatch(x.page, /secret/);
 });
 test("only the approved CO-WORK hosts are probed", async () => {
-  await assert.rejects(() => probeHost("example.com", DIGEST), /Unexpected host/);
-  await assert.rejects(() => probeHost("co-work.ca", "oops"), /SHA-256/);
-  await assert.rejects(() => main(["--expected", DIGEST, "--hosts", "example.com"]), /Host list/);
+  await assert.rejects(() => probeHost("example.com", DIGEST, CONFIG), /Unexpected host/);
+  await assert.rejects(() => probeHost("co-work.ca", "oops", CONFIG), /SHA-256/);
+  await assert.rejects(() => main(["--expected", DIGEST, "--expected-config", CONFIG, "--hosts", "example.com"]), /Host list/);
 });
 test("CLI returns failure when an HTTPS hostname does not match", async () => {
-  const result = await main(["--expected", DIGEST, "--hosts", "preview.co-work.ca"], responder(MARKUP, "b".repeat(64)));
+  const result = await main(["--expected", DIGEST, "--expected-config", CONFIG, "--hosts", "preview.co-work.ca"], responder(MARKUP, "b".repeat(64)));
   assert.equal(result, 1);
 });
 
@@ -85,4 +86,25 @@ test("oversized untrusted release metadata fails closed", async () => {
   const result = await probeHost("preview.co-work.ca", DIGEST, request);
   assert.equal(result.ok, false);
   assert.match(result.manifest, /unexpectedly large/);
+});
+
+test("rejects identical static source built with different public environment flags", async () => {
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG,
+    responder(MARKUP, DIGEST, 200, "d".repeat(64)));
+  assert.equal(x.ok, false);
+  assert.match(x.manifest, /public build configuration mismatch/);
+});
+test("rejects a commercial preview built with unapproved lead or auth flags", async () => {
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG,
+    responder(MARKUP, DIGEST, 200, CONFIG, false));
+  assert.equal(x.ok, false);
+  assert.match(x.manifest, /unsafe public build flags/);
+});
+test("refuses legacy v1 manifest without public build attestation", async () => {
+  const requester = async (url) => url.includes("__release.json")
+    ? Response.json({ schema: 1, product: "co-work.ca", sourceDigest: DIGEST })
+    : new Response(MARKUP);
+  const x = await probeHost("preview.co-work.ca", DIGEST, CONFIG, requester);
+  assert.equal(x.ok, false);
+  assert.match(x.manifest, /invalid or missing/);
 });
