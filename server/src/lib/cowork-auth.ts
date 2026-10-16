@@ -32,6 +32,10 @@ export async function requireCoworkIdentity(request: FastifyRequest): Promise<Co
   try {
     response = await fetch(`${authBaseUrl}/auth/v1/user`, {
       method: 'GET',
+      // A provider redirect must never relay CO-WORK's bearer token or
+      // apikey to another host, even if a proxy or IdP is misconfigured.
+      redirect: 'manual',
+      cache: 'no-store',
       headers: {
         Authorization: `Bearer ${token}`,
         apikey: env.supabaseAnonKey,
@@ -45,7 +49,11 @@ export async function requireCoworkIdentity(request: FastifyRequest): Promise<Co
     throw new ApiError(503, 'cowork_auth_unavailable', 'Identity verification temporarily unavailable');
   }
   if (!response.ok) {
-    if (response.status >= 500) {
+    // Redirects and provider throttling are upstream availability failures,
+    // NOT proof that a token is valid or an opportunity to fall back to a
+    // different tenant's session. Only explicit provider 4xx can deny it.
+    if (response.status >= 300 && response.status < 400 ||
+        response.status === 429 || response.status >= 500) {
       throw new ApiError(503, 'cowork_auth_unavailable', 'Identity verification temporarily unavailable');
     }
     throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
