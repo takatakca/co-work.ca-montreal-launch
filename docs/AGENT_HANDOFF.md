@@ -3,6 +3,30 @@
 **Updated:** 2026-10-15 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
 **Mandatory on resume:** read `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`. Query GitHub HEAD and CI again. No competing PR was open at start.
 
+## Latest intervention — 2026-10-15, v2 preview public build attestation
+
+**Last completed task:** replaced the insufficient source-only deployment proof with version-2 `/__release.json` containing `schema=2`, `product`, `sourceDigest`, `buildConfigDigest`, and `previewSafe`. Digest all frontend-public `VITE_*` inputs (including provider details only as a SHA-256, never raw), normalize unset vs literal `false` feature flags, reject unsafe preview builds (inventory, lead API, legacy leads, Auth, or API URL enabled). The release verifier checks both tested digests and explicit preview-safe flag. Production static Docker smoke and GitHub→Coolify preview workflow enforce the same; schema-1 images now fail close.
+
+**Work claimed and closed:** `WORKLOG.md`, last committed `main` worklog before this handoff `905e7d16659cb1df9bbabb3995716a4a567e4fc5`. The handoff's own commit will be newer and must be read from `main` on restart, to avoid a self-referential SHA.
+
+**Files changed:** `scripts/write-co-work-release-manifest.mjs`, `scripts/ops/verify-cowork-release.mjs`, `scripts/ops/verify-cowork-release.test.mjs`, `scripts/verify-release-digest-scope.test.mjs`, `.github/workflows/cowork-main-auto-deploy.yml`, `.github/workflows/cowork-preview-verify.yml`, `AGENTS.md`, `WORKLOG.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, and this handoff.
+
+**Verification actually performed:** in a synthetic standalone Node.js 22 environment reproducing the checked-in Node source under test, `node --test scripts/ops/verify-cowork-release.test.mjs scripts/verify-release-digest-scope.test.mjs` returned **15/15 passing** (13 hostname/source/config/redirect/network cases; 2 digest scope/public build flag cases). This isolated copy was built from reviewed repo source; the full private repository checkout, `npm ci`, Vite/TypeScript build, Docker build, PostgreSQL RLS and HTTP API integration were **not** reexecuted. Never claim a green full CI on this basis.
+
+**Latest repo state at start:** `main=b5a7e51f3020ed2098650a48bf2328a36bca613a` (prior session); no open PR or intervening source edits. Multiple authorized commits for v2 work were then pushed directly to main. CI for exact new HEAD is blocked until GitHub Actions runners on private repositories can start (issue #7). The last definitively green full three-job CI remains `1d545bffa19098ee291a451b3c34e327913890f8`, run `38614632415` from October 14.
+
+**Live deployment truth:** current Coolify tracking branch `ops/coolify-co-work-pilot-20261011` was at old `1d545bf` on last GitHub ref inspection; the webhook had earlier accepted a deploy but exact hosted source was never attested. Independent HTTPS attempts to read `preview.co-work.ca/__release.json`, `co-work.ca/__release.json`, `www.co-work.ca/__release.json` were inaccessible through the web retrieval tool: **not proof of a network outage or a successful deployment**. No production DNS, MX, customer data, restricted tenant schema, credentials, Auth or billing changes were executed.
+
+**Current task/blocker:** resolve privately hosted GitHub Actions runners (issue #7). CO-WORK and other private repos had multiple workflows with `steps: []` and no downloadable log; public repos' runners executed normally. Account-level private Actions billing/limits/permissions are a plausible, unverified cause, not yet proven. Do not run endless retries or weaken gates. Physical workspace facts/original-site restore/mail/DNS (issue #3), old customer identities (issue #4), approved TAKATAK V1 tenant RLS credentials (issue #5) remain external release blockers.
+
+**Exact next action:**
+1. Read current `main` SHA, issue #7 and newest three-job `CO WORK static preview verification`. If all three jobs again show zero steps, request that the authorized account operator checks GitHub billing/usage/Actions policy or GitHub Support before any retry.
+2. After runners are restored, run exact-SHA CI. Investigate real failed build/test logs if present and repair code. Require static Docker smoke to confirm schema 2 + source/config digests + `previewSafe=true`, along with API and Postgres isolation success.
+3. Then check full Coolify workflow *individual steps*: sync approved commit, accepted webhook (unless already live), and **confirmed** preview HTTPS source/config hashes. Root and www remain read-only until issue #3 release approval. Keep API/Auth/business verification independent.
+4. Update `WORKLOG.md` and this handoff with exact SHA, actual CI and external release evidence. Preserve prior work and never introduce fake production inventory/permissions.
+
+---
+
 ## Latest intervention — 2026-10-15, private-repository CI and static release hardening
 
 **Last completed task:** harden release verification against HTTP redirects, stale CDN caches and unexpectedly large responses; restrict reproducible static SHA-256 to deployable web/Nginx inputs. All code/docs changes pushed to `main`. This session's last worklog commit before handoff: `be73894cfae301c0f2de89ed743ebc0b480c8c5e`. This handoff file's own commit will be newer; re-fetch GitHub `main` HEAD rather than inventing a self-referential SHA.
