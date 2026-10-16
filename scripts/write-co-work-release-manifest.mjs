@@ -4,7 +4,7 @@
  * Coolify builds without .git: hash an allowlisted source tree instead of
  * claiming a commit SHA that the container cannot verify.
  *
- * Usage: node scripts/write-co-work-release-manifest.mjs [--digest|--verify]
+ * Usage: node scripts/write-co-work-release-manifest.mjs [--digest|--config-digest|--verify]
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -59,10 +59,42 @@ for (const path of paths) {
   hash.update("\0");
 }
 const sourceDigest = hash.digest("hex");
-const manifest = { schema: 1, product: "co-work.ca", sourceDigest };
+
+// Vite bakes public VITE_* values into the output. Two images with identical
+// source files can behave differently if Coolify supplies different build ARGs.
+// Include only a SHA-256 fingerprint of the public configuration, never the
+// values themselves (which may contain a provider URL or publishable key).
+const publicBuildKeys = [
+  "VITE_SUPABASE_URL",
+  "VITE_SUPABASE_PUBLISHABLE_KEY",
+  "VITE_SUPABASE_PROJECT_ID",
+  "VITE_API_BASE_URL",
+  "VITE_COWORK_LEADS_API_ENABLED",
+  "VITE_COWORK_INVENTORY_VERIFIED",
+  "VITE_COWORK_AUTH_VERIFIED",
+  "VITE_COWORK_LEGACY_LEADS_ENABLED",
+];
+const buildConfig = Object.fromEntries(publicBuildKeys.map((key) => [
+  key, process.env[key] || "",
+]));
+const buildConfigDigest = createHash("sha256")
+  .update(JSON.stringify(buildConfig)).digest("hex");
+// This identifies the restricted commercial preview. It does not claim that
+// any configured provider, lead API, or physical office is verified.
+const previewSafe =
+  !buildConfig.VITE_API_BASE_URL.trim() &&
+  !["VITE_COWORK_LEADS_API_ENABLED", "VITE_COWORK_INVENTORY_VERIFIED",
+    "VITE_COWORK_AUTH_VERIFIED", "VITE_COWORK_LEGACY_LEADS_ENABLED"]
+    .some((key) => buildConfig[key].toLowerCase() === "true");
+const manifest = {
+  schema: 2, product: "co-work.ca", sourceDigest, buildConfigDigest,
+  previewSafe,
+};
 
 if (process.argv.includes("--digest")) {
   process.stdout.write(sourceDigest + "\n");
+} else if (process.argv.includes("--config-digest")) {
+  process.stdout.write(buildConfigDigest + "\n");
 } else if (process.argv.includes("--verify")) {
   const actual = JSON.parse(readFileSync(output, "utf8"));
   if (JSON.stringify(actual) !== JSON.stringify(manifest)) {
