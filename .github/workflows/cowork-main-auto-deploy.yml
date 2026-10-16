@@ -64,6 +64,7 @@ jobs:
           NODE
           # Fingerprint only allowed source files, independent of .git inside Docker.
           echo "source_digest=$(node scripts/write-co-work-release-manifest.mjs --digest)" >> "$GITHUB_OUTPUT"
+          echo "config_digest=$(node scripts/write-co-work-release-manifest.mjs --config-digest)" >> "$GITHUB_OUTPUT"
           echo "current=true" >> "$GITHUB_OUTPUT"
       - name: Keep existing Coolify source branch synchronized with main
         if: steps.gate.outputs.current == 'true'
@@ -101,10 +102,11 @@ jobs:
         id: preview
         env:
           EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+          EXPECTED_CONFIG_DIGEST: ${{ steps.gate.outputs.config_digest }}
         shell: bash
         run: |
           set -euo pipefail
-          if node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED_RELEASE_DIGEST" --hosts preview.co-work.ca; then
+          if node scripts/ops/verify-cowork-release.mjs --expected "$EXPECTED_RELEASE_DIGEST" --expected-config "$EXPECTED_CONFIG_DIGEST" --hosts preview.co-work.ca; then
             echo "already_live=true" >> "$GITHUB_OUTPUT"
             echo "Coolify preview already serves this exact source; redundant webhook avoided."
           else
@@ -128,12 +130,13 @@ jobs:
         if: steps.gate.outputs.current == 'true'
         env:
           EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+          EXPECTED_CONFIG_DIGEST: ${{ steps.gate.outputs.config_digest }}
         shell: bash
         run: |
           set -euo pipefail
           for attempt in $(seq 1 36); do
             if output="$(node scripts/ops/verify-cowork-release.mjs \
-                --expected "$EXPECTED_RELEASE_DIGEST" --hosts preview.co-work.ca 2>&1)"; then
+                --expected "$EXPECTED_RELEASE_DIGEST" --expected-config "$EXPECTED_CONFIG_DIGEST" --hosts preview.co-work.ca 2>&1)"; then
               echo "$output"
               echo "Verified the exact source running at preview.co-work.ca"
               exit 0
@@ -150,6 +153,7 @@ jobs:
         if: steps.gate.outputs.current == 'true'
         env:
           EXPECTED_RELEASE_DIGEST: ${{ steps.gate.outputs.source_digest }}
+          EXPECTED_CONFIG_DIGEST: ${{ steps.gate.outputs.config_digest }}
           PUBLIC_CUTOVER_APPROVED: ${{ vars.COWORK_PUBLIC_CUTOVER_APPROVED }}
         shell: bash
         run: |
@@ -158,12 +162,12 @@ jobs:
             # Only set this repository variable AFTER issue #3 backup, mail,
             # old-site restore and documented hostname/DNS change approval.
             node scripts/ops/verify-cowork-release.mjs \
-              --expected "$EXPECTED_RELEASE_DIGEST" --hosts co-work.ca,www.co-work.ca
+              --expected "$EXPECTED_RELEASE_DIGEST" --expected-config "$EXPECTED_CONFIG_DIGEST" --hosts co-work.ca,www.co-work.ca
             echo "Public hostname release identity confirmed."
           else
             echo "Public web cutover remains unapproved: performing READ-ONLY best-effort audit."
             node scripts/ops/verify-cowork-release.mjs \
-              --expected "$EXPECTED_RELEASE_DIGEST" --hosts co-work.ca,www.co-work.ca || true
+              --expected "$EXPECTED_RELEASE_DIGEST" --expected-config "$EXPECTED_CONFIG_DIGEST" --hosts co-work.ca,www.co-work.ca || true
             echo "The public domains are NOT declared deployed by the preview-only release gate."
           fi
       - name: Release result
