@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { siteConfig } from "@/config/site";
 
 export type SessionState =
   | { status: "loading"; session: null }
@@ -11,6 +12,11 @@ export function useSession(): SessionState {
   const [state, setState] = useState<SessionState>({ status: "loading", session: null });
 
   useEffect(() => {
+    // A non-approved preview must not initialize legacy Supabase sessions.
+    if (!siteConfig.authEnabled) {
+      setState({ status: "unauthenticated", session: null });
+      return;
+    }
     let mounted = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
