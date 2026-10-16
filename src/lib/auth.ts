@@ -3,6 +3,7 @@
 import { supabase } from "@/integrations/supabase/client";
 // Native Supabase Auth — no Lovable token broker or editor callbacks.
 import { siteConfig } from "@/config/site";
+import { apiFetch } from "@/lib/api";
 import { trackEvent as track } from "@/lib/analytics";
 import type { Lang } from "@/i18n/translations";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -112,16 +113,23 @@ export async function getSession() {
   return data.session;
 }
 
-/** Safe admin/staff role check. Returns false on any error. */
+/**
+ * Navigation role hint only; server routes independently enforce membership.
+ * Never use the legacy Supabase public.user_roles or global TAKATAK roles.
+ * If canonical Auth or the isolated CO-WORK API is not approved, fail closed.
+ */
 export async function isAdminOrStaff(userId: string): Promise<boolean> {
+  if (!siteConfig.authEnabled || !siteConfig.coworkTenantApiEnabled) return false;
   try {
-    const { data, error } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId);
-    if (error) return false;
-    const roles = (data ?? []).map((r) => r.role);
-    return roles.includes("admin") || roles.includes("staff");
+    const { data, error } = await supabase.auth.getSession();
+    const session = data.session;
+    if (error || !session || session.user.id !== userId) return false;
+    const result = await apiFetch<{ authorized: boolean; role: "staff" | "admin" }>(
+      "/api/v1/cowork/me/access",
+      { method: "GET", token: session.access_token },
+    );
+    return result.ok && result.data?.authorized === true &&
+      (result.data.role === "staff" || result.data.role === "admin");
   } catch {
     return false;
   }
