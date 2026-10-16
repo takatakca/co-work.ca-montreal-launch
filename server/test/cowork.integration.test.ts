@@ -120,6 +120,31 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       }
     };
     try {
+      const accessAdmin = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/me/access',
+        headers: { authorization: 'Bearer synthetic-staff-A' },
+      });
+      assert.equal(accessAdmin.statusCode, 200, accessAdmin.body);
+      assert.deepEqual(accessAdmin.json(), { authorized: true, role: 'admin' });
+      assert.equal(accessAdmin.headers['cache-control'], 'no-store');
+
+      const accessStaff = await app.inject({
+        method: 'GET', url: '/api/v1/cowork/me/access',
+        headers: { authorization: 'Bearer synthetic-staff-A-nonadmin' },
+      });
+      assert.equal(accessStaff.statusCode, 200, accessStaff.body);
+      assert.deepEqual(accessStaff.json(), { authorized: true, role: 'staff' });
+
+      for (const denied of ['synthetic-staff-B', 'synthetic-unentitled']) {
+        const result = await app.inject({
+          method: 'GET', url: '/api/v1/cowork/me/access',
+          headers: { authorization: `Bearer ${denied}` },
+        });
+        assert.equal(result.statusCode, 403, result.body);
+      }
+      const unsigned = await app.inject({ method: 'GET', url: '/api/v1/cowork/me/access' });
+      assert.equal(unsigned.statusCode, 401);
+
       const admin = await app.inject({
         method: 'GET', url: '/api/v1/cowork/admin/leads',
         headers: { authorization: 'Bearer synthetic-staff-A' },
