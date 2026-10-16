@@ -66,9 +66,13 @@ jobs:
           test "$(curl -fsS http://127.0.0.1:18080/healthz)" = "ok"
           # This catches source drift even when an old container serves HTTP 200.
           expected_digest="$(node scripts/write-co-work-release-manifest.mjs --digest)"
+          expected_config="$(node scripts/write-co-work-release-manifest.mjs --config-digest)"
           curl -fsS http://127.0.0.1:18080/__release.json > /tmp/cowork-docker-release.json
+          grep -Fq "\"schema\":2" /tmp/cowork-docker-release.json
           grep -Fq "\"sourceDigest\":\"$expected_digest\"" /tmp/cowork-docker-release.json
-          echo "Release source digest matches the checked-out CI commit."
+          grep -Fq "\"buildConfigDigest\":\"$expected_config\"" /tmp/cowork-docker-release.json
+          grep -Fq "\"previewSafe\":true" /tmp/cowork-docker-release.json
+          echo "Release source and public build configuration match the checked-out safe-preview CI snapshot."
           for route in / /fr/contact/ /coworking-space/montreal-qc/ /login/ /auth/callback /robots.txt /sitemap.xml; do
             echo "Checking $route"
             curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:18080$route"
