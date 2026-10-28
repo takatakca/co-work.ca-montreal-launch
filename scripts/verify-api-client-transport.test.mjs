@@ -65,6 +65,18 @@ test("canonical bearer is not overridable; redirects and cookies are blocked", a
   assert.equal(calls, 1);
 });
 
+test("caller headers cannot supply Authorization without a canonical session token", async () => {
+  const apiFetch = client(async (_url, init) => {
+    assert.equal(init.headers.has("Authorization"), false);
+    assert.equal(init.credentials, "omit");
+    assert.equal(init.redirect, "error");
+    return Response.json({ ok: true });
+  });
+  assert.deepEqual(await apiFetch("/api/public/integrations/status", {
+    headers: { Authorization: "Bearer forged-session" },
+  }), { ok: true, data: { ok: true } });
+});
+
 test("cross-origin redirect or network failure cannot leak upstream errors", async () => {
   const apiFetch = client(async () => {
     throw new Error("SYNTHETIC-SESSION was redirected to https://evil.invalid/");
