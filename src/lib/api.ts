@@ -20,24 +20,46 @@ export async function apiFetch<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // The target is a configured CO-WORK service, not an arbitrary redirect
+    // destination. Never forward a canonical TAKATAK bearer token or browser
+    // cookies to a different origin, even if the API proxy is misconfigured.
+    const requestHeaders = new Headers(headers);
+    requestHeaders.set("Accept", "application/json");
+    requestHeaders.set("Content-Type", "application/json");
+    if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
     const res = await fetch(url(path), {
       ...rest,
+      redirect: "error",
+      credentials: "omit",
+      cache: token ? "no-store" : rest.cache,
       signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...headers,
-      },
+      headers: requestHeaders,
     });
+    if (!(res.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+      return { ok: false, error: "invalid_api_response", status: res.status };
+    }
     const text = await res.text();
-    const json = text ? JSON.parse(text) : null;
+    if (text.length > 262144) {
+      return { ok: false, error: "api_response_too_large", status: res.status };
+    }
+    let json: unknown;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      return { ok: false, error: "invalid_api_response", status: res.status };
+    }
     if (!res.ok) {
-      const message = json?.error?.message ?? `Request failed (${res.status})`;
+      const value = json as { error?: { message?: unknown } } | null;
+      const provided = value?.error?.message;
+      const message = typeof provided === "string" && provided.length <= 300
+        ? provided : `Request failed (${res.status})`;
       return { ok: false, error: message, status: res.status };
     }
     return { ok: true, data: json as T };
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "network_error" };
+  } catch {
+    // Network, timeout and disallowed redirect errors are deliberately
+    // generic: do not reflect upstream URLs, headers or credentials to UI.
+    return { ok: false, error: "network_error" };
   } finally {
     clearTimeout(timer);
   }
