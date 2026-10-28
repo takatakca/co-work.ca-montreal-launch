@@ -1,6 +1,6 @@
 # CO-WORK.CA — Deployment & evidence contract
 
-Updated: 2026-10-15. Intended site runtime is Contabo/Coolify resource `CO-WORK / production / co-work-web-production`, Nginx on container port 8080. The API is a separate isolated resource built from `Dockerfile.cowork-api`, exposed internally on port 8787. The legacy website and other product data MUST NOT be overwritten without issue #3 gates.
+Updated: 2026-10-28. Intended site runtime is Contabo/Coolify resource `CO-WORK / production / co-work-web-production`, Nginx on container port 8080. The API is a separate isolated resource built from `Dockerfile.cowork-api`, exposed internally on port 8787. The legacy website and other product data MUST NOT be overwritten without issue #3 gates.
 
 ## Build and local verification
 Use Node.js 22 and npm lockfile:
@@ -8,6 +8,7 @@ Use Node.js 22 and npm lockfile:
 npm ci --no-audit --no-fund
 node --experimental-strip-types scripts/verify-auth-redirects.mjs
 node --experimental-strip-types scripts/verify-inquiry-kinds.mjs
+node --test scripts/verify-api-client-transport.test.mjs
 node scripts/verify-takatak-v1-boundary.mjs
 npx tsc --noEmit
 npm run build
