@@ -1,6 +1,6 @@
 # CO-WORK.CA — Architecture and release decisions
 
-Latest review: 2026-10-15. These decisions represent confirmed owner choices and technical risk controls, not approval of unresolved operational facts.
+Latest review: 2026-10-28. These decisions represent confirmed owner choices and technical risk controls, not approval of unresolved operational facts.
 
 | ID | Decision | Rationale / constraint |
 |---|---|---|
@@ -26,6 +26,8 @@ Latest review: 2026-10-15. These decisions represent confirmed owner choices and
 
 | CW-020 | Staff navigation and admin lead access must use only TAKATAK V1 identity plus CO-WORK tenant-bound API membership, with no runtime fallback to legacy `public.user_roles` or `public.workspace_leads`. | Existing historical users and leads must be preserved for owner-approved migration, but their global role rows cannot authorize the independent CO-WORK product. Add `GET /api/v1/cowork/me/access` (server-enforced membership); all preview/admin paths remain unavailable until verified Auth and tenant API activation. |
 | CW-021 | Do not follow redirects when verifying staff bearer tokens against the canonical Auth provider; treat provider redirects, rate limits and 5xx as unavailable. | Avoid forwarding credentials to an unexpected redirect target or misleading an invalid/failing provider as success. Preserve 401/403 canonical access checks, no fallback to public email/role tables. |
+| CW-022 | CO-WORK browser API requests must not follow provider redirects or automatically send cookies; an explicit session is the only source of the Authorization header. | A misconfigured proxy/identity redirect must never lead to the browser leaking an authenticated API request. Invalid, HTML, malformed or oversized upstream responses must fail closed with bounded generic diagnostics. The static CI runs synthetic transport regression tests. |
+| CW-023 | Do not infer all private TAKATAK Actions are broken from CO-WORK pre-step failures. | Private PPPMTL ran real 11-step CI jobs successfully on 2026-10-28, while CO-WORK/other private jobs can still fail before setup. Diagnose the actual repository/runner entitlement; never make private source public or weaken CI as a workaround. |
 
 Changes requiring explicit approval: production database schema/recovery operation, historical user/customer import, privileged tenant grants, new billable external resources, web/DNS cutover, real purchase/booking activation and final office inventory claims.
 
