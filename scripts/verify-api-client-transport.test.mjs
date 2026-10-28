@@ -33,7 +33,8 @@ function client(fetchImpl, base = "https://api.co-work.ca") {
     fetch: fetchImpl,
   };
   runInNewContext(compiled.outputText, sandbox, { filename: "api.cjs" });
-  return exports.apiFetch;
+  // Normalize the vm realm's result into this test realm for strict equality.
+  return async (...args) => JSON.parse(JSON.stringify(await exports.apiFetch(...args)));
 }
 
 test("unconfigured API never transmits credentials or contacts network", async () => {
