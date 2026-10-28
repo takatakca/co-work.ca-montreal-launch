@@ -1,7 +1,44 @@
 # CO-WORK.CA — Agent handoff
 
-**Updated:** 2026-10-16 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
+**Updated:** 2026-10-28 UTC. **Repository:** `takatakca/co-work.ca-montreal-launch`; **branch:** `main`.
 **Mandatory on resume:** read `AGENTS.md`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`. Query GitHub HEAD and CI again. No competing PR was open at start.
+
+## Latest intervention — 2026-10-28, browser bearer transport and GitHub/Drive reconciliation
+
+**Session identity and scope:** ChatGPT GPT-6, directly authorized `main`. Repository `takatakca/co-work.ca-montreal-launch`. Last actual source SHA at start `79d02604c09132369a957190acd9cc3b1558d7f9`; branches unchanged (`main`, `copilot/fix-code-errors`, `ops/coolify-co-work-pilot-20261011`, `ops/cowork-native-vite-validation-20261012`); no open PR. Existing `AGENTS.md`, `WORKLOG.md` and all five canonical docs read before modification. Issues #3, #4, #5 and #7 remain open. No concurrent agent edits observed.
+
+**Google Drive note:** A search did not identify a clearly named preexisting CO-WORK agent handoff. Created a dedicated [CO-WORK technical continuity document, 2026-10-28](https://docs.google.com/document/d/1_she7F-30qJts-N2kRaUc04pHlycixNMDb2YocsfVdg/edit?usp=drivesdk), and filled it with verified initial SHA, issue/CI status, explicit blocked publication, this session's pushed SHA sequence and focused test evidence. Did not modify KLEAN or another agent's Drive notes. Keep this document aligned with GitHub handoff; **GitHub remains source of truth.**
+
+**Completed implementation:**
+- `src/lib/api.ts` — authenticated browser API requests explicitly use `redirect: "error"`, `credentials: "omit"`, no-store token requests, canonical bearer only (strip caller-supplied `Authorization` first); reject non-JSON, malformed JSON or bodies over 256 KiB; do not display upstream redirect URLs or network exception text.
+- `scripts/verify-api-client-transport.test.mjs` — seven synthetic tests exercising the checked-in TS client through TypeScript transpilation and isolated VM: no backend => no request, canonical bearer beats forged headers, forged header without token removed, redirect/network leak fails closed, HTML proxy response denied, oversized and malformed JSON denied, bounded provider error. No live network, production token or customer data.
+- `.github/workflows/cowork-preview-verify.yml` — static CI now executes this test after `npm ci`; no jobs or required release gates removed.
+- `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` — synchronized with fresh evidence and Drive note.
+
+**Exact source/CI/docs commits pushed in order:**
+1. `7a7726ac87f52fc8a6efa2d53ab8bd03b78fe3a9` — claim worklog and Drive handoff.
+2. `5992dded3be72d7d976ff84149eb7a3c4cdc03be` — API redirect/cookie/json safety.
+3. `c5309055e7b4b7880cbe3aa1b2dd0dde9af74c85` — synthetic HTTP transport test.
+4. `d3a9f2a9f67a61b53a6055048f3702de831d715b` — deterministic VM realm comparisons.
+5. `deb6f7c991cd9a76911144ad05aec2da4ca40d25` — include transport test in CI.
+6. `39c7fb74c8d1c28e22a3245b16cfb2e897f1bd84` — strip forged authorization when token absent.
+7. `81433e5a22dc6c634857bf13bcfb9065ac22bd54` — regression for unauthorized headers.
+8. `647d419d9bb757900b13981d94ab433073b41bfb` — verified project status.
+9. `9764412de950a021a8443e391fa3b70abc70a4e6` — persistent task queue.
+10. `4ef1bbe09214d6927a2ea84702af30232ca192b0` — deployment runbook test command.
+11. `4a2b380c1ffa149b3b8d12190877a4d88a2a7619` — architecture and CI decisions.
+12. `b9985b8b3e6051b8c0c5f3f6d3cec095e8048736` — close WORKLOG after checks.
+This handoff commit itself will be newer; get its immutable SHA by reading GitHub `main` after the write rather than referring to itself.
+
+**Verifications actually performed:** GitHub re-read changed `src/lib/api.ts`, test file, CI YAML and verified bearer/redirect/content limits and 7 test registrations. Local Node.js **22.16.0** with TypeScript transpilations ran a **manually reconstructed isolated mirror** of the updated module and **7/7 focused synthetic tests PASS**. This is **NOT** a complete checked-out private repo test, npm ci, Vite/TypeScript full build, DB/RLS test, image build or authenticated browser E2E. Attempted container `curl` for private GitHub source, but resolver could not resolve github.com. The production website `https://co-work.ca/` is publicly readable and displays illustrative/no-booking disclaimers; public and preview `/__release.json` endpoints were not accessible to the read-only web fetch, so **no current source version can be attested.**
+
+**Exact CI and deployment:** latest reviewed `main` before closing worklog `4a2b380c1ffa149b3b8d12190877a4d88a2a7619` CI [40740449936](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/40740449936) failed all three jobs `verify-static`, `verify-api`, `verify-db-isolation`, each **zero steps**, with dependent deploy skipped. Running jobs had already been zero-step since 2026-10-15. Coolify tracking branch `ops/coolify-co-work-pilot-20261011` still `1d545bffa19098ee291a451b3c34e327913890f8`. **No new actual deployment executed or validated.** Verified fresh cross-repo distinction: private PPPMTL [40660324160](https://github.com/takatakca/pppmtl/actions/runs/40660324160) **succeeded with two jobs of 11 recorded steps** on 2026-10-28; ON2GO and PROMOHAVANA private jobs still show zero-step failures. This refutes an absolute claim that all private TAKATAK repos are currently blocked. Issue #7 received a corrective diagnosis comment.
+
+**Access/evidence required:** operator-controlled GitHub repo Actions runner policy and account billing/usage/eligibility or GitHub Support. Old MochaHost backup + isolated restore, mail/MX and legal office/price/photo approval (#3), old user mapping (#4), and TAKATAK V1 restricted tenant API/identity and DB grants (#5) remain blockers. Never disclose secrets or change production DNS/DB/clients or create paid resources to work around them.
+
+**Exact next action for following agent:** re-fetch latest `main` SHA, issue #7, last CI jobs and this handoff, read the Drive mirror. If CO-WORK CI still fails before job setup, **do not blindly retry or bypass required tests**; have owner inspect exact repo settings and Actions private billing/runner policy. Meanwhile continue safe independent source/test work and keep notes. Once all three jobs actually pass at the exact current SHA, permit existing gated Coolify webhook, then verify preview `/__release.json` schema 2 exact source/build-config digests and `previewSafe=true`. Public co-work.ca/www remain separately gated by #3 and identity/tenant readiness by #4/#5. Record every SHA on main and in Drive; don't claim 100% completion without live evidence.
+
+---
 
 ## Latest intervention — 2026-10-16, canonical tenant staff Auth and legacy-admin isolation
 
