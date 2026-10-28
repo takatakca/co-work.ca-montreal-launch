@@ -26,6 +26,9 @@ export async function apiFetch<T>(
     const requestHeaders = new Headers(headers);
     requestHeaders.set("Accept", "application/json");
     requestHeaders.set("Content-Type", "application/json");
+    // Only the caller-approved session parameter may authorize a request.
+    // Never honor an ad-hoc Authorization header supplied without a session.
+    requestHeaders.delete("Authorization");
     if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
     const res = await fetch(url(path), {
       ...rest,
