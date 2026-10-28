@@ -1,10 +1,17 @@
 # CO-WORK.CA — Verified project status
 
-Last audited: 2026-10-15 UTC. Repository: `takatakca/co-work.ca-montreal-launch`; publication branch: `main`.
+Last audited: 2026-10-28 UTC. Repository: `takatakca/co-work.ca-montreal-launch`; publication branch: `main`.
 Authoritative running status: GitHub Actions and independently served HTTPS sources, **not** documentation status labels.
 
 ## Product scope
 Bilingual Montréal coworking / flexible commercial space discovery marketplace built using React 19, TypeScript, TanStack Start, Vite, Tailwind, and a separately deployable Node/Fastify/Prisma tenant API. Respect the CO-WORK product UI boundary; GROUPE TAKATAK remains the master identity/data authority. Never disclose cross-tenant records.
+
+## Latest 2026-10-28 source and CI evidence
+- GitHub still identified `main=79d02604c09132369a957190acd9cc3b1558d7f9` at session entry; no open PR and Coolify branch `ops/coolify-co-work-pilot-20261011=1d545bffa19098ee291a451b3c34e327913890f8`. No newer live build was attested.
+- Read-only Google Drive search found no clearly named, preexisting CO-WORK-specific agent handoff; a new verified native [CO-WORK technical handoff note](https://docs.google.com/document/d/1_she7F-30qJts-N2kRaUc04pHlycixNMDb2YocsfVdg/edit) was created and updated with exact commit SHAs. Existing unrelated KLEAN notes were not overwritten.
+- The browser API client `src/lib/api.ts` now blocks HTTP redirect following, excludes cookies, binds Authorization exclusively to a supplied canonical session, suppresses upstream error/secret text, rejects non-JSON, malformed, and oversized JSON responses. Added `scripts/verify-api-client-transport.test.mjs` and required it in `verify-static` CI. **7/7 focused tests passed in a separately reconstructed local TypeScript/VM harness using Node 22**, not a full private repository checkout/build or PostgreSQL test. Full CI result still not proven.
+- CO-WORK's CI for the new code still fails `verify-static`, `verify-api`, `verify-db-isolation` before the first step, e.g. [40740091800](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/40740091800); deploy skipped. The older conclusion “all private repositories are blocked” is **no longer correct**: `takatakca/pppmtl` private CI [40660324160](https://github.com/takatakca/pppmtl/actions/runs/40660324160) succeeded with two 11-step jobs on 2026-10-28. Other private repos still show pre-job failures. Investigate CO-WORK-specific policy/runner/eligibility and account spending, see issue #7.
+- The public apex `https://co-work.ca/` was crawlable on 2026-10-28 and displayed explicit illustrative/no-booking disclaimers. The website response is **not a current Git commit or release digest attestation**; preview and public `/__release.json` were not accessible by the read-only web retrieval tool. No production DNS, Auth, customers or database changes.
 
 ## Confirmed implementation
 - Full bilingual EN/FR browseable marketplace, routes, search/matching, categories, cards and comparisons. Frontend feature status badges now follow inventory/Auth/tenant activation flags, not a bare API URL. Legacy API status responses also cannot override closed tenant/Auth/booking gates.
