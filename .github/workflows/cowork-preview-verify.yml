@@ -75,7 +75,9 @@ jobs:
           grep -Fq "\"buildConfigDigest\":\"$expected_config\"" /tmp/cowork-docker-release.json
           grep -Fq "\"previewSafe\":true" /tmp/cowork-docker-release.json
           echo "Release source and public build configuration match the checked-out safe-preview CI snapshot."
-          for route in / /fr/contact/ /coworking-space/montreal-qc/ /login/ /auth/callback /robots.txt /sitemap.xml; do
+          # curl --fail accepts 301; assert actual proxy-safe Location headers.
+          node scripts/verify-nginx-redirects.mjs http://127.0.0.1:18080
+          for route in / /fr/contact/ /coworking-space/montreal-qc/ /login/ /auth/callback/ /robots.txt /sitemap.xml; do
             echo "Checking $route"
             curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:18080$route"
           done
