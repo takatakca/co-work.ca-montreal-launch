@@ -1,5 +1,7 @@
+- 2026-11-07 | Codex — ChatGPT Work | fix/proxy-safe-nginx-redirects → PR #12 | done (source and full candidate CI verified; final deployment receipt in PR #12) | Relative Nginx canonical redirects; actual old-config regression fails and corrected config passes 10 GET/HEAD cases; native Dockerfile rewrite disabled without changing build values | Candidate 801eb751 passed all three jobs in 42378021379; require final checkpoint/main CI and native proof, recorded in PR #12
 - 2026-11-07 | Codex — ChatGPT Work | release/verified-cowork-20261107 → PR #10 | done (source correction verified; deployment receipt in PR) | Candidate b2db6b06 passes all three actual CI jobs in run 42376164334; Node API no-store header and tenant assertion fixed, #8/#9 preserved, rollback rehearsed | next: exact receipt-commit checks, authorized merge and native source/config proof in PR #10; #3–#5 remain gated
 # Work log
+
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
