@@ -1,3 +1,19 @@
+# Current continuation — 2026-11-07, Codex
+
+Current native target is VPS2 Coolify application `co-work-web-production` (id 12), UUID rxwptzgd2n5uomq6ogrbv1to, branch ops/coolify-co-work-pilot-20261011, Dockerfile.coolify, Nginx 8080. The original-controller webhook must be checked against this actual target before trusting it. Existing preview/apex/www already resolve to VPS2 and return the same schema-1 bytes; this observation is not an original-site recovery or new DNS-cutover approval.
+
+Runner diagnosis is now evidenced: run 40740654561 originally failed before setup with GitHub's account-payment/spending-limit annotation. Read-only November usage showed included capacity, so one controlled retry was justified. That retry executed real steps: verify-static and verify-db-isolation passed; verify-api failed at `server/src/lib/cowork-auth.ts:38` with TS2353 (`cache` is absent from the pinned Node RequestInit). This supersedes the earlier assumption that no source failure could be diagnosed.
+
+Rollback: the existing static image and private compose were retained; a network-isolated copy of the rollback image returned healthy `/healthz` and the identical previous release manifest, then the test container was removed. The live static container has no mounted persistent data. This is static-app recovery evidence only, not a MochaHost legacy-site or shared V1 database backup.
+
+No public commercial launch: #3–#5 remain open. No original customer data, V1 production schema, DNS/MX, provider identity settings, real inventory, payment or email changes. Preview inventory/Auth/leads/API must stay disabled. A generic HTTP 200 or skipped deployment step never counts as release proof.
+
+Local backend verification: frozen npm install, Prisma client generation, Node22 typecheck, synthetic unconfigured Fastify HTTP test and production TypeScript build passed. The local test used `node --import tsx --test` because the tsx CLI IPC socket is unavailable in this environment. No production database/provider was contacted. Full GitHub PostgreSQL/static/API jobs for the corrected integration remain required before merge/release.
+
+Signed: Codex — ChatGPT Work.
+
+---
+
 # CO-WORK.CA — Deployment & evidence contract
 
 Updated: 2026-10-28. Intended site runtime is Contabo/Coolify resource `CO-WORK / production / co-work-web-production`, Nginx on container port 8080. The API is a separate isolated resource built from `Dockerfile.cowork-api`, exposed internally on port 8787. The legacy website and other product data MUST NOT be overwritten without issue #3 gates.

@@ -97,7 +97,7 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
       // The fetch must never follow provider redirects with a privileged
       // bearer token or anon key to an unrelated origin.
       assert.equal(init?.redirect, 'manual');
-      assert.equal(init?.cache, 'no-store');
+      assert.equal(headers.get('cache-control'), 'no-store');
       assert.equal(headers.get('apikey'), 'ci-public-anon-key');
       verifiedAgainstExpectedProvider = true;
       switch (headers.get('authorization')) {
