@@ -1,4 +1,4 @@
-- 2026-11-07 | Codex — ChatGPT Work | release/verified-cowork-20261107 → source PR | active (local checks passed; exact full CI pending) | Recovered runner execution; baseline static and DB isolation pass, API TS2353 fixed with no-store HTTP header and existing assertion; integrate historical docs #8/#9 without discarding history; static rollback rehearsed | next: all three exact-head CI jobs, source merge, native schema-2 preview proof; #3–#5 remain gated
+- 2026-11-07 | Codex — ChatGPT Work | release/verified-cowork-20261107 → PR #10 | done (source correction verified; deployment receipt in PR) | Candidate b2db6b06 passes all three actual CI jobs in run 42376164334; Node API no-store header and tenant assertion fixed, #8/#9 preserved, rollback rehearsed | next: exact receipt-commit checks, authorized merge and native source/config proof in PR #10; #3–#5 remain gated
 # Work log
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
