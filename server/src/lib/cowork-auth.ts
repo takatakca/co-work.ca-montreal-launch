@@ -35,8 +35,10 @@ export async function requireCoworkIdentity(request: FastifyRequest): Promise<Co
       // A provider redirect must never relay CO-WORK's bearer token or
       // apikey to another host, even if a proxy or IdP is misconfigured.
       redirect: 'manual',
-      cache: 'no-store',
       headers: {
+        // Node's fetch has no browser HTTP cache; proxies must also avoid
+        // storing or reusing a response to this authorization check.
+        'Cache-Control': 'no-store',
         Authorization: `Bearer ${token}`,
         apikey: env.supabaseAnonKey,
         Accept: 'application/json',
