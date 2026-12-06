@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, X, GitCompareArrows } from "lucide-react";
+import { MapPin, X, GitCompareArrows, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { locations } from "@/data/locations";
 import { amenityLabel, type AmenityKey } from "@/data/amenities";
 import { useT } from "@/i18n/LanguageProvider";
 import { listingCopy } from "@/i18n/listings";
+import { buildSearchPermalink, readSearchFilters } from "@/lib/search-permalink";
 import { LocationCard } from "@/components/site/listing/LocationCard";
 import { CompareDialog } from "@/components/site/listing/CompareDialog";
 import { ListingEmpty } from "@/components/site/listing/ListingStates";
@@ -18,6 +19,8 @@ export function LocationCards() {
   const { lang } = useT();
   const c = listingCopy[lang];
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "manual">("idle");
+  const [manualLink, setManualLink] = useState<string | null>(null);
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [limitNotice, setLimitNotice] = useState(false);
@@ -43,6 +46,44 @@ export function LocationCards() {
     for (const l of locations) l.amenities.forEach((a) => set.add(a));
     return [...set].sort((a, b) => amenityLabel(a, lang).localeCompare(amenityLabel(b, lang), lang));
   }, [lang]);
+
+  const permalinkOptions = useMemo(() => ({
+    neighborhoods: new Set<string>(locations.map((l) => l.neighborhood.en)),
+    workspaceTypes: new Set<string>(locations.flatMap((l) => l.workspaceTypes)),
+    amenities: new Set<string>(locations.flatMap((l) => l.amenities)),
+  }), []);
+
+  // URLs describe search criteria only; no unverified listing becomes bookable.
+  // Restore the selection after hydration without coupling it to a provider.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.location.search.includes("cw_")) return;
+    setFilters(readSearchFilters(window.location.search, defaultFilters, permalinkOptions));
+  }, [permalinkOptions]);
+
+  const updateFilters = (next: FilterState) => {
+    setFilters(next);
+    setShareStatus("idle");
+    setManualLink(null);
+  };
+
+  const shareSearch = async () => {
+    if (typeof window === "undefined") return;
+    const link = buildSearchPermalink(
+      { origin: window.location.origin, pathname: window.location.pathname },
+      filters, defaultFilters, permalinkOptions,
+    );
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText)
+        throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText(link);
+      setManualLink(null);
+      setShareStatus("copied");
+    } catch {
+      // Functional manual-copy fallback even when Clipboard API is denied.
+      setManualLink(link);
+      setShareStatus("manual");
+    }
+  };
 
   const visible = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
@@ -116,14 +157,35 @@ export function LocationCards() {
         <ListingFilters
           lang={lang}
           value={filters}
-          onChange={setFilters}
+          onChange={updateFilters}
           neighborhoods={neighborhoods}
           amenityOptions={amenityOptions}
           resultCount={visible.length}
         />
 
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-xl text-xs text-muted-foreground">{c.locations.shareDescription}</p>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              {shareStatus === "copied" ? c.locations.shareCopied : shareStatus === "manual" ? c.locations.shareManual : ""}
+            </span>
+            <Button type="button" size="sm" variant="outline" onClick={() => { void shareSearch(); }}
+              className="gap-2 rounded-full">
+              <Link2 className="h-4 w-4" aria-hidden="true" />
+              {c.locations.shareSearch}
+            </Button>
+          </div>
+          {manualLink && (
+            <input type="text" readOnly value={manualLink}
+              onFocus={(event) => event.currentTarget.select()}
+              aria-label={c.locations.shareManual}
+              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs"
+            />
+          )}
+        </div>
+
         {visible.length === 0 ? (
-          <ListingEmpty lang={lang} onReset={() => setFilters(defaultFilters)} />
+          <ListingEmpty lang={lang} onReset={() => updateFilters(defaultFilters)} />
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {visible.map((loc, i) => (
