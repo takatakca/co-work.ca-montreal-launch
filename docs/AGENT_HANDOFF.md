@@ -1,3 +1,33 @@
+# CO-WORK — CURRENT HANDOFF — 2026-12-05 (GPT-6)
+
+**Repository / publish branch:** `takatakca/co-work.ca-montreal-launch` / `main`. **Before work:** main `eba0350423b969d2525a7fc5cd88bb1fcf2a7fb8`, Coolify tracking branch `ops/coolify-co-work-pilot-20261011` same SHA, no open PRs or issues. `AGENTS.md`, five canonical docs, `WORKLOG.md`, existing Google Drive handoff and last 3 CI/auto-deploy runs read before code modifications. Last worklog commit before this handoff: **`0da401231007f8636624b076dccf0acbb9e2b11a`**. This handoff's own commit is necessarily newer; read live `main` HEAD after it is pushed.
+
+**Verified baseline (Nov 7):** all three `verify-static`, `verify-api`, `verify-db-isolation` jobs **PASSED with actual steps** on `eba035...` in [run 42378364973](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378364973). Its [deploy 42378506543](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378506543) passed source/main/CI/resource checks and synced branch, but native preview HTTP probe observed **old source `fd79e4bd53c8...`** against required **`29cc61ea1e44...`**, then webhook POST failed **HTTP401**. Remaining preview attestation steps were skipped. Green source CI and synced branch **DO NOT** prove the current image is published.
+
+**Root cause found:** the webhook URL/token still fails scoped Coolify authorization (operator-only GitHub secrets/VPS2 resource validation). Additionally, previous deploy workflow computed `--config-digest` from GitHub CI's *blank provider values*, producing `687a05656a5a80f2457bf76fa4d9dc908619c189b5e892c4934d7ad37d172635`, while a previously reviewed safe native VPS2 preview preserved two existing publishable browser provider values, with **buildConfigDigest `2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6`** and `previewSafe=true`. Never print raw provider values or replace their config just to achieve a match.
+
+**Source tasks completed and pushed:**
+1. `41e333171943be68cb1333b3c248e8db0e3b96e4` — claimed active WORKLOG session.
+2. `45801b821d2d2cc418827be9aff1841e3f0b5e8f` — updated `.github/workflows/cowork-main-auto-deploy.yml`: use the reviewed native config digest by default or explicitly reviewed `vars.COWORK_APPROVED_PREVIEW_CONFIG_DIGEST` SHA-256; keep exact main/3-job CI gates, existing approved hostname/UUID target and full same-host preview source+config attestation; fail with clear HTTP401/403 errors, no response body/token leak, truthful job summary.
+3. `9302c6c2518648dcd1d265b20e37c0e9c5c092b5` — new `scripts/ops/verify-cowork-deploy-workflow.test.mjs`: structural regressions for pinned native build hash, mandatory CI jobs, resource-scoped secrets and no webhook-only success.
+4. `a34a33c0a499f3396ae6563291fd90c872bb8c55` — require new regression in `.github/workflows/cowork-preview-verify.yml` static CI.
+5. `70a5035e47b939ff7a9c3fd49f01bb0b1659bfda` — updated `docs/PROJECT_STATUS.md`.
+6. `8640f6c6d31ce28e9124b950729a71f884180f51` — updated `docs/TASK_QUEUE.md`.
+7. `179fecf115ed8dbb41e7f0aba7f7da2718c5ba2d` — updated `docs/DEPLOYMENT.md`.
+8. `c6a6af2009262afd94f8568f078f17cd3077de96` — updated `docs/DECISIONS.md`.
+9. `0da401231007f8636624b076dccf0acbb9e2b11a` — closed WORKLOG entry; no real new deploy claimed.
+10. Handoff commit: resolve actual `main` SHA after this write, never invent a self-reference.
+
+**Issues / non-code blockers:** [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) tracks native scoped webhook 401 and exact preview source/config release, [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) tracks original-site backup+restore, mail/MX/DNS, real office/pricing/image rights and owner-reviewed TAKATAK V1 tenant/Auth/lead API E2E. Historical #3–#5 and #11 closed **not_planned** on Nov 29 (not proven complete); CI runner #7 is resolved. No DB migrations, DNS/MX, customer data, provider/Auth credentials, billing, commercial feature switches or live VPS resources changed in this session.
+
+**Verification conducted:** read actual green November CI and failed deployment job-step logs; re-fetched changed workflow and confirmed no CI bypass, no raw secrets, explicit 401/403 and both source/config checks. Read-only live URL retrieval via web and container DNS was unavailable: **not proof of an actual outage or successful deployment**. GitHub's latest December CI runs started as the new changes were pushed; verify the **exact final SHA** job results before any deployment claim. The four structural regression tests are committed to CI but must be executed by that CI before claiming pass. No local full repo checkout, npm build, Docker start or PostgreSQL/real identity integration was performed.
+
+**Exact next action:** 1) re-fetch final `main`, three CI job steps, and dependent Coolify run. 2) If all three are green, verify the webhook status and actual `https://preview.co-work.ca/__release.json` schema2 sourceDigest, reviewed buildConfigDigest, `previewSafe=true`, noindex and safe relative HTTPS redirects. 3) If HTTP401 persists, owner/operator must validate only existing VPS2 `COWORK_COOLIFY_DEPLOY_WEBHOOK` and scoped `COWORK_COOLIFY_DEPLOY_TOKEN` / UUID; never log secrets or broaden permissions. 4) After real native publish, update full handoff/Drive with version, source and config hashes. 5) Keep public apex and commercial Auth/leads/bookings gated by #14. Never claim 100% without release and business evidence.
+
+**Google Drive mirror:** https://docs.google.com/document/d/1_she7F-30qJts-N2kRaUc04pHlycixNMDb2YocsfVdg/edit
+
+---
+
 # Proxy-safe redirect checkpoint — 2026-11-07
 
 Last merged source: `9786b46eedc948343ea37342774830715b44855c` (PR #10), exact full main CI `42376570853` passed all three jobs. Runner issue #7 is resolved. Automatic webhook deployment `42376699213` failed HTTP401; follow-up #11 remains open.
