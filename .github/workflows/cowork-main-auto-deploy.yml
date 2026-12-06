@@ -79,6 +79,43 @@ jobs:
           fi
           echo "config_digest=$APPROVED_NATIVE_CONFIG_DIGEST" >> "$GITHUB_OUTPUT"
           echo "current=true" >> "$GITHUB_OUTPUT"
+      - name: Require live preview DNS before any Coolify or Git branch writes
+        id: preview_dns
+        if: steps.gate.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Node fetch/HTTPS uses the runner's host resolver, so check it
+          # before attempting another authorized but unverifiable deploy.
+          # DNS is read-only; no registration, TXT/A/CNAME changes or emails.
+          node --input-type=module <<'NODE'
+          import { lookup } from 'node:dns/promises';
+          const host = 'preview.co-work.ca';
+          try {
+            const addresses = await Promise.race([
+              lookup(host, { all: true }),
+              new Promise((_, reject) => setTimeout(
+                () => reject(Object.assign(new Error('DNS timeout'), { code: 'DNS_TIMEOUT' })),
+                10000,
+              )),
+            ]);
+            if (!Array.isArray(addresses) || addresses.length === 0) {
+              throw Object.assign(new Error('No usable DNS address'), { code: 'DNS_EMPTY' });
+            }
+            if (!addresses.every(({ family, address }) =>
+              (family === 4 || family === 6) && typeof address === 'string' && address.length > 0)) {
+              throw Object.assign(new Error('Invalid address response'), { code: 'DNS_INVALID' });
+            }
+            console.log('Verified dedicated CO-WORK preview hostname resolves on this GitHub runner.');
+          } catch (error) {
+            const code = ['ENOTFOUND', 'EAI_AGAIN', 'DNS_TIMEOUT', 'DNS_EMPTY', 'DNS_INVALID']
+              .includes(error?.code) ? error.code : 'DNS_UNAVAILABLE';
+            console.error('::error::CO-WORK preview DNS is not usable (' + code +
+              '). No Coolify webhook or branch synchronization was attempted. ' +
+              'Verify authoritative preview.co-work.ca DNS and the existing VPS2 app HTTPS hostname; see issue #13.');
+            process.exitCode = 1;
+          }
+          NODE
       - name: Keep existing Coolify source branch synchronized with main
         if: steps.gate.outputs.current == 'true'
         shell: bash
@@ -205,12 +242,18 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.gate.outputs.current }}" = "true" ]; then
-            if [ "${{ steps.preview.outputs.already_live }}" = "true" ]; then
+            if [ "${{ steps.preview_dns.conclusion }}" = "failure" ]; then
+              echo "PREVIEW DNS UNRESOLVABLE: no Coolify webhook or tracking-branch update was attempted. The release was NOT verified." >> "$GITHUB_STEP_SUMMARY"
+            elif [ "${{ steps.preview.outputs.already_live }}" = "true" ]; then
               echo "EXACT PREVIEW ATTESTED: check source/config fingerprint probe results. No webhook needed." >> "$GITHUB_STEP_SUMMARY"
             elif [ "${{ steps.webhook.conclusion }}" = "failure" ]; then
               echo "COOLIFY WEBHOOK FAILED: preview release was NOT verified. Check the safe HTTP status above; no public cutover." >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "COOLIFY DEPLOY REQUEST ACCEPTED (not live proof). Require exact preview source/config fingerprint verification." >> "$GITHUB_STEP_SUMMARY"
+              if [ "${{ steps.webhook.outputs.accepted }}" = "true" ]; then
+                echo "COOLIFY DEPLOY REQUEST ACCEPTED (not live proof). Require exact preview source/config fingerprint verification." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "NO CONFIRMED DEPLOY REQUEST OR PREVIEW RELEASE. Inspect the failed gate; do not claim a live version." >> "$GITHUB_STEP_SUMMARY"
+              fi
             fi
             if [ "${{ vars.COWORK_PUBLIC_CUTOVER_APPROVED }}" != "true" ]; then
               echo "PUBLIC CUTOVER GATED: co-work.ca / www are not claimed deployed until legacy backup+restore, mail/DNS and business gates are approved." >> "$GITHUB_STEP_SUMMARY"
