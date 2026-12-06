@@ -34,6 +34,11 @@ jobs:
           CI_RUN_ID: ${{ github.event.workflow_run.id }}
           CI_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           CI_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          # SHA-256 of the previously VERIFIED safe native Coolify build
+          # configuration. No raw provider URLs/keys are embedded in GitHub.
+          # An operator may change this digest only after independently
+          # reviewing a new native preview build configuration.
+          APPROVED_NATIVE_CONFIG_DIGEST: ${{ vars.COWORK_APPROVED_PREVIEW_CONFIG_DIGEST || '2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -64,7 +69,15 @@ jobs:
           NODE
           # Fingerprint only allowed source files, independent of .git inside Docker.
           echo "source_digest=$(node scripts/write-co-work-release-manifest.mjs --digest)" >> "$GITHUB_OUTPUT"
-          echo "config_digest=$(node scripts/write-co-work-release-manifest.mjs --config-digest)" >> "$GITHUB_OUTPUT"
+          # GitHub's blank-provider build is NOT the native Coolify build;
+          # two existing Supabase public values are preserved in the latter.
+          # Comparing to the blank-provider digest gave a permanent false
+          # mismatch even when the exact approved source was deployed.
+          if ! [[ "$APPROVED_NATIVE_CONFIG_DIGEST" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid approved native build configuration digest (expected SHA-256)."
+            exit 1
+          fi
+          echo "config_digest=$APPROVED_NATIVE_CONFIG_DIGEST" >> "$GITHUB_OUTPUT"
           echo "current=true" >> "$GITHUB_OUTPUT"
       - name: Keep existing Coolify source branch synchronized with main
         if: steps.gate.outputs.current == 'true'
@@ -115,17 +128,35 @@ jobs:
           fi
       - name: Redeploy approved main commit to Coolify
         if: steps.gate.outputs.current == 'true' && steps.preview.outputs.already_live != 'true'
+        id: webhook
         env:
           HOOK: ${{ secrets.COWORK_COOLIFY_DEPLOY_WEBHOOK }}
           TOKEN: ${{ secrets.COWORK_COOLIFY_DEPLOY_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --request POST "$HOOK" \
-            --header "Authorization: Bearer $TOKEN" \
-            --output /tmp/cowork-deploy-result.json
-          # Webhook HTTP success only means accepted/queued, not live.
-          echo "Coolify accepted an authorized resource deployment. Checking actual preview bytes next."
+          # Never print the request URL, Authorization header, or provider
+          # response body: only the HTTP status is needed for safe diagnosis.
+          if ! http_code="$(curl --silent --show-error --max-time 30 \
+              --output /dev/null --write-out '%{http_code}' \
+              --request POST "$HOOK" --header "Authorization: Bearer $TOKEN")"; then
+            echo "::error::The dedicated CO-WORK Coolify webhook is unreachable. No release was attested."
+            exit 1
+          fi
+          case "$http_code" in
+            200|201|202)
+              echo "accepted=true" >> "$GITHUB_OUTPUT"
+              echo "Coolify acknowledged an authorized deployment request; verifying preview next."
+              ;;
+            401|403)
+              echo "::error::Dedicated CO-WORK Coolify webhook returned HTTP $http_code. Check only the approved VPS2 resource endpoint and scoped token in GitHub secrets; no deploy occurred."
+              exit 1
+              ;;
+            *)
+              echo "::error::Dedicated CO-WORK Coolify webhook returned HTTP $http_code; deployment was not accepted."
+              exit 1
+              ;;
+          esac
       - name: Verify Coolify preview serves exact approved source
         if: steps.gate.outputs.current == 'true'
         env:
@@ -174,7 +205,13 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.gate.outputs.current }}" = "true" ]; then
-            echo "Coolify preview release was attempted or already matched. Check the PREVIEW fingerprint step for attestation, and the separate public hostname audit." >> "$GITHUB_STEP_SUMMARY"
+            if [ "${{ steps.preview.outputs.already_live }}" = "true" ]; then
+              echo "EXACT PREVIEW ATTESTED: check source/config fingerprint probe results. No webhook needed." >> "$GITHUB_STEP_SUMMARY"
+            elif [ "${{ steps.webhook.conclusion }}" = "failure" ]; then
+              echo "COOLIFY WEBHOOK FAILED: preview release was NOT verified. Check the safe HTTP status above; no public cutover." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "COOLIFY DEPLOY REQUEST ACCEPTED (not live proof). Require exact preview source/config fingerprint verification." >> "$GITHUB_STEP_SUMMARY"
+            fi
             if [ "${{ vars.COWORK_PUBLIC_CUTOVER_APPROVED }}" != "true" ]; then
               echo "PUBLIC CUTOVER GATED: co-work.ca / www are not claimed deployed until legacy backup+restore, mail/DNS and business gates are approved." >> "$GITHUB_STEP_SUMMARY"
             fi
