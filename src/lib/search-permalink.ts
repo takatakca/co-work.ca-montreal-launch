@@ -30,7 +30,7 @@ const sorts: readonly SortKey[] = ["recommended", "priceAsc", "nameAsc"];
 const QUERY_MAX = 80;
 
 function cleanQuery(query: string): string {
-  return query.trim().replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").slice(0, QUERY_MAX);
+  return query.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, QUERY_MAX);
 }
 
 export function readSearchFilters(
