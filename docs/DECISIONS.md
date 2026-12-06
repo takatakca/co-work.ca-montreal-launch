@@ -1,3 +1,24 @@
+## Décisions nouvelles 2026-12-06
+
+- **CW-039 :** Comparer **un seul** concurrent direct, LiquidSpace. Ne pas importer ses lieux, ses tarifs, ses photos ou de prétendues disponibilités. Source : `docs/COMPETITOR_LIQUIDSPACE_2026-12-06.md`.
+- **CW-040 :** Les critères d'une recherche peuvent être conservés dans un lien URL de même origine, sans stockage tiers, profil client, courriel, alerte ou partage automatique. Les 7 filtres sont validés et les paramètres étrangers/sensibles exclus; repli manuel si Clipboard API indisponible.
+- **CW-041 :** Ne jamais utiliser la CI verte d'un ancien SHA ni l'existence d'un commit source comme preuve de publication. Le dernier source `6e6ddbc7593c6a6b36aa13a637c52a7ef7bf9139` est en attente de validation exacte, et le DNS/routeur empêchent toujours le LIVE.
+- **CW-042 :** Directive Matt « finaliser à 100 % » n'efface pas les autorisations par élément ni l'exigence de vérité; il est interdit de publier de faux locaux/avis/prix ou d'activer un paiement/une réservation sans inventaire et autorisations réelles.
+
+---
+
+## Reprise finale CO-WORK — 6 décembre 2026, éléments réellement vérifiés
+
+- **Source sur main avant cette relève** : `6e6ddbc7593c6a6b36aa13a637c52a7ef7bf9139`. Code de recherche partageable ajouté, **pas encore certifié par une CI complète sur ce SHA et non publié en LIVE**.
+- **État de CI** : [47666484902](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47666484902) `pending` / **zéro job** au dernier contrôle. Un run antérieur [47666320695](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47666320695) demeure `in_progress` sans étapes réelles pour deux jobs. Issue [#15](https://github.com/takatakca/co-work.ca-montreal-launch/issues/15). **Dernière CI 3/3 réellement réussie** : [47661815555](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815555), mais sur **ancien SHA** `87ad11eac3d372f16793f6e01a0e4e6f140ea15f`.
+- **Déploiement LIVE** : toujours **NON ATTESTÉ**. [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) : `preview.co-work.ca` NXDOMAIN, HTTPS/SNI direct vers origine renvoie 418 sur `/`, `/healthz`, `/__release.json`, jeton de lecture Coolify non disponible/403. Dernier contrôle enregistré : [47661815637](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815637), les domaines publics servent l'ancienne empreinte source `83b3c48c713f…`. Le webhook automatique doit continuer à refuser les écritures tant que DNS/route ne sont pas prouvés.
+- **Un seul concurrent analysé** : [LiquidSpace Montréal](https://liquidspace.com/ca/qc/montreal), [recherche officielle](https://liquidspace.com/s/montr%C3%A9al%20qc) et [FAQ](https://em.liquidspace.com/faq). Réservation horaire/journalière, inventaire réel, filtres avancés et recherches sauvegardées/alertes : publiés sur son site; CO-WORK avait déjà filtres FR/EN, matching et comparaison (jusqu'à trois espaces). Étude détaillée : `docs/COMPETITOR_LIQUIDSPACE_2026-12-06.md`.
+- **Ajout réellement poussé, sans nouveau fournisseur, achat ni envoi externe** : `src/lib/search-permalink.ts` (7 critères validés, contrôle de la longueur et de l'URL, sans jetons), `src/components/site/LocationCards.tsx` (chargement des paramètres depuis URL, bouton Copier le lien/Copy search link et copie manuelle si nécessaire), `src/i18n/listings.ts` (bilingue), `scripts/verify-search-permalink.test.mjs` + étape CI. Les liens décrivent des filtres, **pas une disponibilité ou une réservation vérifiée**. Aucune alerte/soumission/synchronisation n'a été envoyée.
+- **Toujours dépendant du propriétaire — non exécuté** : [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) : sauvegarde restaurable de l'ancien site, vrais opérateurs et adresses, tarifs, disponibilité, photos/droits, identité/tenancy TAKATAK V1, consentement, politique MX et activation commerciale. Les offres fictives ne peuvent pas être publiées comme réelles. [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) exige séparément l'accord de Matt pour DNS `preview` et configuration routeur Coolify après identification précise de la ressource. Aucune modification DNS/MX, client, paiement, fournisseur, ni communication externe.
+- **Vérité de complétion** : le projet **NE PEUT PAS** être annoncé « complété à 100 % d'après GitHub et Drive » sans la CI de ce SHA, l'empreinte servie réellement en HTTPS et les preuves commerciales/tenant autorisées. Ne pas remplacer les preuves manquantes par un mode démo ou des réservations inventées.
+
+---
+
 # CO-WORK — 2026-12-06 LIVE-only decisions
 
 - **CW-035:** Intra-origin strict TLS and HTTP routing are separate checks: valid certificate under explicit SNI does not imply the preview router serves CO-WORK. Observed `HTTP 418` on all three preview paths; root cause unverified. Never treat an origin-only forced DNS request as public preview release evidence.
