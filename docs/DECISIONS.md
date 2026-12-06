@@ -1,3 +1,12 @@
+# CO-WORK — Current architecture/release decisions (2026-12-05)
+
+- **CW-024:** The static GitHub CI image and native VPS2 Coolify image can share source files while compiling different *public* provider settings. Attest the safe native build against its independently reviewed `buildConfigDigest` (`2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6`) or an operator-reviewed successor in `COWORK_APPROVED_PREVIEW_CONFIG_DIGEST`; never force the blank-provider CI digest as a substitute or publish raw provider values.
+- **CW-025:** Webhook HTTP401/403 is a **failed**, not queued, deployment. Diagnose only the status; preserve the GitHub secret boundary, exact resource allowlist, CI and same-host source/config HTTPS attestation. The app may be green in CI without being a new live release.
+- **CW-026:** Historical commercial go-live issues #3–#5 and webhook issue #11 closed `not_planned` on Nov 29, with unresolved acceptance evidence. Track the unfinished work transparently in new issues [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) and [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14), never represent issue closure as successful backup, identity activation, inventory verification or launch.
+- **CW-027:** Never repoint a production webhook, broaden token scopes, create paid providers, change MochaHost/DNS/MX or write master production data without independent operator proof and the repository's approved cutover gates.
+
+---
+
 # Proxy-safe redirect checkpoint — 2026-11-07
 
 Last merged source: `9786b46eedc948343ea37342774830715b44855c` (PR #10), exact full main CI `42376570853` passed all three jobs. Runner issue #7 is resolved. Automatic webhook deployment `42376699213` failed HTTP401; follow-up #11 remains open.
