@@ -39,6 +39,8 @@ jobs:
         run: node --experimental-strip-types --test scripts/verify-search-permalink.test.mjs
       - name: Verify reviewed Coolify preview deployment gate remains fail closed
         run: node --test scripts/ops/verify-cowork-deploy-workflow.test.mjs
+      - name: Verify safe docs-only CI ancestry using disposable git fixtures
+        run: node --test scripts/ops/verify-docs-only-forward.test.mjs
       - name: Prevent Docker PostgreSQL transient startup socket CI race
         run: node --test scripts/ops/verify-cowork-ci-postgres.test.mjs
       - name: Test strict TLS origin diagnostic with synthetic data only
