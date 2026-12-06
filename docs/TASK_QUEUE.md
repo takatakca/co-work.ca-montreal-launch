@@ -1,3 +1,17 @@
+# Final release queue — December 5, 2026
+
+**P0, external:** Restore or validate dedicated `preview.co-work.ca` DNS/HTTPS for existing VPS2 CO-WORK Coolify resource. The exact source passed all three GitHub CI jobs; webhook accepted but [47593989783](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593989783) failed after 36 `ENOTFOUND` preview probes. Owner/operator must verify authoritative DNS and approved preview-only mapping, not touch root/www/MX without #14. Once DNS resolves, rerun read-only schema-2 source + native config digest/noindex/redirect attestation; check native deploy receipt. See [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13).
+
+**P0, commercial:** Real original MochaHost recoverable backup, mail-safe DNS plan, actual office listings and approvals, TAKATAK V1 tenant/identity/lead E2E remain [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14). No public launch until passed. No fake bookings/payments.
+
+## Final December 5 release verification (2026-12-06 01:43 UTC)
+
+- **Exact tested app-source SHA:** `dc80d830e90b6b0f7f670e781bd52436ebcf759f`; complete GitHub CI [47593828421](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593828421) **SUCCESS**: verify-static, verify-api and verify-db-isolation executed and passed, including new release workflow regressions, Nginx image, independent Fastify image and disposable PostgreSQL RLS.
+- **Automated deploy run [47593989783](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593989783) FAILED after accepted webhook.** Exact source/CI gate, Coolify branch synchronization, dedicated target configuration, initial host probe and webhook POST all succeeded. Live preview attestation failed because `preview.co-work.ca` returned `ENOTFOUND` across all 36 checks, so no current source/build configuration or HTTPS route could be verified. The previous HTTP401 is not currently reproducible.
+- **New active blocker:** [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) now tracks preview hostname DNS/HTTPS mapping, not historic webhook authorization. Check authoritative `preview` record, correct VPS2 target and TLS read-only before any scoped, approved preview-only DNS repair. Never guess an IP or modify production apex/www/MX. Original-site backup/real inventory/TAKATAK V1 Auth/tenant approvals remain independent [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14).
+- **No live release proof or commercial launch claim.** Public-site DNS or customer/prod database mutations were not performed. All code SHA source files remain exactly as tested. This is a documentation-only update; its GitHub commit intentionally contains `[skip ci]` to avoid retrying a validated code build against an unresolved DNS host. Future source-code changes require new full CI.
+
+---
 # CO-WORK — Current executable queue (2026-12-05)
 
 | Priority | State | Acceptance | Evidence |

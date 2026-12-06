@@ -1,3 +1,13 @@
+# Final live release verification — December 5, 2026
+
+## Final December 5 release verification (2026-12-06 01:43 UTC)
+
+- **Exact tested app-source SHA:** `dc80d830e90b6b0f7f670e781bd52436ebcf759f`; complete GitHub CI [47593828421](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593828421) **SUCCESS**: verify-static, verify-api and verify-db-isolation executed and passed, including new release workflow regressions, Nginx image, independent Fastify image and disposable PostgreSQL RLS.
+- **Automated deploy run [47593989783](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593989783) FAILED after accepted webhook.** Exact source/CI gate, Coolify branch synchronization, dedicated target configuration, initial host probe and webhook POST all succeeded. Live preview attestation failed because `preview.co-work.ca` returned `ENOTFOUND` across all 36 checks, so no current source/build configuration or HTTPS route could be verified. The previous HTTP401 is not currently reproducible.
+- **New active blocker:** [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) now tracks preview hostname DNS/HTTPS mapping, not historic webhook authorization. Check authoritative `preview` record, correct VPS2 target and TLS read-only before any scoped, approved preview-only DNS repair. Never guess an IP or modify production apex/www/MX. Original-site backup/real inventory/TAKATAK V1 Auth/tenant approvals remain independent [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14).
+- **No live release proof or commercial launch claim.** Public-site DNS or customer/prod database mutations were not performed. All code SHA source files remain exactly as tested. This is a documentation-only update; its GitHub commit intentionally contains `[skip ci]` to avoid retrying a validated code build against an unresolved DNS host. Future source-code changes require new full CI.
+
+---
 # CO-WORK — Current verified status (2026-12-05)
 
 At start, `main` and Coolify tracking branch both pointed to `eba0350423b969d2525a7fc5cd88bb1fcf2a7fb8`. All **three real CI jobs PASSED** in [42378364973](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378364973). Deploy [42378506543](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378506543) synced source, verified target and checked preview, then received **HTTP 401** from the Coolify webhook: preview was still serving old source `fd79e4bd53c8...`, not required `29cc61ea1e44...`. Deploy step failed, preview attestation skipped: **not a verified current release**.

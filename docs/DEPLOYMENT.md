@@ -1,3 +1,16 @@
+# Latest deployment evidence — December 5, 2026
+
+## Final December 5 release verification (2026-12-06 01:43 UTC)
+
+- **Exact tested app-source SHA:** `dc80d830e90b6b0f7f670e781bd52436ebcf759f`; complete GitHub CI [47593828421](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593828421) **SUCCESS**: verify-static, verify-api and verify-db-isolation executed and passed, including new release workflow regressions, Nginx image, independent Fastify image and disposable PostgreSQL RLS.
+- **Automated deploy run [47593989783](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47593989783) FAILED after accepted webhook.** Exact source/CI gate, Coolify branch synchronization, dedicated target configuration, initial host probe and webhook POST all succeeded. Live preview attestation failed because `preview.co-work.ca` returned `ENOTFOUND` across all 36 checks, so no current source/build configuration or HTTPS route could be verified. The previous HTTP401 is not currently reproducible.
+- **New active blocker:** [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) now tracks preview hostname DNS/HTTPS mapping, not historic webhook authorization. Check authoritative `preview` record, correct VPS2 target and TLS read-only before any scoped, approved preview-only DNS repair. Never guess an IP or modify production apex/www/MX. Original-site backup/real inventory/TAKATAK V1 Auth/tenant approvals remain independent [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14).
+- **No live release proof or commercial launch claim.** Public-site DNS or customer/prod database mutations were not performed. All code SHA source files remain exactly as tested. This is a documentation-only update; its GitHub commit intentionally contains `[skip ci]` to avoid retrying a validated code build against an unresolved DNS host. Future source-code changes require new full CI.
+
+---
+
+**Operator exact next read-only check:** query current authoritative DNS for `preview.co-work.ca`; validate that existing VPS2 CO-WORK app's approved HTTPS domain and certificate match. Do not invent IPs or make unrelated DNS changes. Recheck `https://preview.co-work.ca/__release.json` only once DNS is resolvable; require version 2 with sourceDigest for current tested source and reviewed buildConfigDigest `2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6`, `previewSafe=true`. Confirm `/healthz` and safe public-origin relative redirects. Historic HTTP401 is superseded by accepted webhook in 47593989783; DNS remains the failing gate.
+
 # CO-WORK — Current native preview deployment gate (2026-12-05)
 
 1. Verify **exact current main SHA** and all three `verify-static`, `verify-api`, `verify-db-isolation` jobs PASSED with actual steps. 2026-11-07 run [42378364973](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378364973) was green on `eba0350423...`; any newer main requires its own green CI.
