@@ -62,6 +62,7 @@ function dig(server, host) {
 
 function strictHttpsAtOrigin(path, dir) {
   const output = join(dir, randomUUID() + '.body');
+  const headersOutput = join(dir, randomUUID() + '.headers');
   const url = 'https://' + HOST + path + '?cowork_origin_probe=' + randomUUID();
   try {
     // --resolve changes ONLY this one request's socket destination. Curl still
@@ -72,12 +73,20 @@ function strictHttpsAtOrigin(path, dir) {
       '--connect-timeout', '5', '--max-filesize', '2000000',
       '--proto', '=https', '--resolve', HOST + ':443:' + REVIEWED_ORIGIN_IPV4,
       '--header', 'Cache-Control: no-cache', '--output', output,
+      '--dump-header', headersOutput,
       '--write-out', '%{http_code}|%{ssl_verify_result}|%{remote_ip}', url,
     ], 4096).trim();
     const [code, tls, ip] = metrics.split('|');
-    if (code !== '200' || tls !== '0' || ip !== REVIEWED_ORIGIN_IPV4)
-      return { verifiedTransport: false, status: code || 'not-returned' };
-    return { verifiedTransport: true, status: code, body: readFileSync(output, 'utf8') };
+    const tlsVerified = tls === '0' && ip === REVIEWED_ORIGIN_IPV4;
+    const rawHeaders = readFileSync(headersOutput, 'utf8').slice(0, 16384);
+    // Only allow non-sensitive structural metadata in the GitHub job logs.
+    // Never print Set-Cookie, Authorization, Location or full response bodies.
+    const serverLine = rawHeaders.split(/\\r?\\n/).filter(x => /^server:/i.test(x)).at(-1) ?? '';
+    const server = serverLine.slice(7).trim().replace(/[^a-zA-Z0-9 ._\\/-]/g, '').slice(0, 72);
+    if (code !== '200' || !tlsVerified)
+      return { verifiedTransport: false, tlsVerified, status: code || 'not-returned', server };
+    return { verifiedTransport: true, tlsVerified, status: code,
+      server, body: readFileSync(output, 'utf8') };
   } catch { return { verifiedTransport: false, status: 'unreachable-or-TLS-unverified' }; }
 }
 
@@ -103,6 +112,7 @@ export async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'cowork-origin-only-'));
   try {
     const page = strictHttpsAtOrigin('/', dir);
+    const health = strictHttpsAtOrigin('/healthz', dir);
     const manifestResponse = strictHttpsAtOrigin('/__release.json', dir);
     let manifest = null;
     if (manifestResponse.verifiedTransport && manifestResponse.body.length <= 4096) {
@@ -114,9 +124,11 @@ export async function main() {
     });
     console.log('LIVE_ORIGIN_READONLY_RESULT', JSON.stringify({
       host: HOST, publicPreviewDnsVerified, forcedSniOnly: true,
-      htmlHttp: page.status, manifestHttp: manifestResponse.status,
-      htmlStrictTlsVerified: page.verifiedTransport,
-      manifestStrictTlsVerified: manifestResponse.verifiedTransport,
+      htmlHttp: page.status, healthHttp: health.status, manifestHttp: manifestResponse.status,
+      htmlStrictTlsVerified: page.tlsVerified === true,
+      healthStrictTlsVerified: health.tlsVerified === true,
+      manifestStrictTlsVerified: manifestResponse.tlsVerified === true,
+      htmlServer: page.server || null, manifestServer: manifestResponse.server || null,
       observedSourceDigest: HEX64.test(manifest?.sourceDigest ?? '') ? manifest.sourceDigest : null,
       observedBuildConfigDigest: HEX64.test(manifest?.buildConfigDigest ?? '') ? manifest.buildConfigDigest : null,
       ...verdict,
