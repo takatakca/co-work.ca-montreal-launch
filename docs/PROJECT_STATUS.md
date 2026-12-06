@@ -1,3 +1,13 @@
+# CO-WORK — Current verified status (2026-12-05)
+
+At start, `main` and Coolify tracking branch both pointed to `eba0350423b969d2525a7fc5cd88bb1fcf2a7fb8`. All **three real CI jobs PASSED** in [42378364973](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378364973). Deploy [42378506543](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378506543) synced source, verified target and checked preview, then received **HTTP 401** from the Coolify webhook: preview was still serving old source `fd79e4bd53c8...`, not required `29cc61ea1e44...`. Deploy step failed, preview attestation skipped: **not a verified current release**.
+
+2026-12-05 source changes to workflow: native reviewed public build config SHA-256 `2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6` now used for native preview attestation, rather than CI's unrelated blank-provider digest; optional repo var `COWORK_APPROVED_PREVIEW_CONFIG_DIGEST` allows an explicitly reviewed successor. Webhook HTTP status diagnosed without logging response/body/secret; HTTP 401/403 still fails. Added regression tests to exact three-job CI. Latest new SHA and resulting CI must be re-fetched. Neither web retrieval nor isolated container DNS could read the live manifest this session, so no current hosted release claim can be made.
+
+Historical issues #3–#5 and #11 were closed **not_planned** on 2026-11-29, NOT completed; current open tracking is [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) (native safe preview publication) and [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) (legacy backup/restore, real offices, email/DNS, owner-approved TAKATAK V1 Auth/tenant production E2E). Issue #7 CI runner problem is resolved. No customer data, provider values, DNS, MX, TAKATAK production schema or commercial flags changed.
+
+--- 
+
 # Proxy-safe redirect checkpoint — 2026-11-07
 
 Last merged source: `9786b46eedc948343ea37342774830715b44855c` (PR #10), exact full main CI `42376570853` passed all three jobs. Runner issue #7 is resolved. Automatic webhook deployment `42376699213` failed HTTP401; follow-up #11 remains open.
