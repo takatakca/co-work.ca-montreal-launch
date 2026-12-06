@@ -124,19 +124,25 @@ jobs:
             -e POSTGRES_PASSWORD=cowork-local-only \
             -e POSTGRES_DB=cowork_ci \
             postgres:17-alpine
-          # pg_isready alone can report ready during image bootstrap before
-          # POSTGRES_DB is created; wait for a query against the exact test DB.
+          # The Docker postgres entrypoint starts an INITIALIZATION-only
+          # postmaster on a Unix socket, then deliberately shuts it down
+          # before starting the final TCP-bound server. A socket SELECT 1 can
+          # pass during that temporary phase, then subsequent fixture SQL
+          # fails with "database system is shutting down" (observed run
+          # 47605745506). Require TCP 127.0.0.1 readiness against the real
+          # cowork_ci database, with the synthetic CI-only password.
+          # This never contacts TAKATAK or production PostgreSQL.
           for attempt in $(seq 1 60); do
-            if docker exec cowork-schema-ci psql -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' 2>/dev/null | grep -qx 1; then
+            if docker exec -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' 2>/dev/null | grep -qx 1; then
               break
             fi
             sleep 1
           done
-          docker exec cowork-schema-ci psql -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' | grep -qx 1
-          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
-          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
-          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
-          docker exec -i cowork-schema-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
+          docker exec -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -U postgres -d cowork_ci -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' | grep -qx 1
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-fixture.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
