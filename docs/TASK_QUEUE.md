@@ -1,3 +1,16 @@
+# CO-WORK — Current executable queue (2026-12-05)
+
+| Priority | State | Acceptance | Evidence |
+|---|---|---|---|
+| P0 | code fix pushed / latest CI pending | Three exact-main CI jobs pass; deployment verifies same-host preview source + reviewed native build-config SHA-256 and previewSafe, or reports webhook 401/403 without leaking secrets. | [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13), last known deploy 42378506543 HTTP401; new gate regression runs in static CI. |
+| P0 | operator-gated | Correct CO-WORK-only VPS2 Coolify API token and approved resource endpoint; verify real native preview release/HTTPS and 10 Nginx redirect cases. Never downgrade security or rewrite providers just to make CI green. | Previous workflow targeted `coolify.takatak.ca`, while actual resource is on VPS2; exact correct authenticated target and token require authorized operator verification. |
+| P0 | blocked by external business/identity approval | Recoverable original-site backup+restore, mail/DNS rollback, real licensed office inventory, canonical TAKATAK tenant and identities, real lead/Auth E2E, public cutover approval. | [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14); historical #3–#5 closed *not_planned* not proven complete. |
+| P1 | ready after preview + owner prerequisites | Publish approved commercial customer flows and source attestation without exposing other tenant data, false bookings, OTP or payments. | Inventory/Auth/leads/API flags remain off, preview remains illustrative/noindex. |
+
+**Superseded below:** older queue entries suggesting all private GitHub Actions runners remain broken are historical, not current (three jobs succeeded Nov 7). Earlier #3–#5 and #11 links are still useful as provenance but their closure does not satisfy the gates.
+
+---
+
 # Proxy-safe redirect checkpoint — 2026-11-07
 
 Last merged source: `9786b46eedc948343ea37342774830715b44855c` (PR #10), exact full main CI `42376570853` passed all three jobs. Runner issue #7 is resolved. Automatic webhook deployment `42376699213` failed HTTP401; follow-up #11 remains open.
