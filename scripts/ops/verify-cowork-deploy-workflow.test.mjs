@@ -48,3 +48,16 @@ test("a webhook acceptance alone never proves release or public cutover", () => 
   assert.match(workflow, /COOLIFY WEBHOOK FAILED/);
   assert.match(workflow, /WEBHOOK.*NOT verified|preview release was NOT verified/i);
 });
+
+test("runner resolves the LIVE preview hostname before any branch sync or webhook request", () => {
+  const dns = workflow.indexOf("Require live preview DNS before any Coolify or Git branch writes");
+  const sync = workflow.indexOf("Keep existing Coolify source branch synchronized with main");
+  const hook = workflow.indexOf("Redeploy approved main commit to Coolify");
+  assert.ok(dns > 0 && dns < sync && sync < hook, "DNS preflight precedes writes");
+  assert.match(workflow, /lookup\(host, \{ all: true \}\)/);
+  assert.match(workflow, /const host = 'preview\.co-work\.ca'/);
+  assert.match(workflow, /No Coolify webhook or branch synchronization was attempted/);
+  assert.match(workflow, /steps\.preview_dns\.conclusion/);
+  assert.match(workflow, /PREVIEW DNS UNRESOLVABLE/);
+  assert.match(workflow, /NO CONFIRMED DEPLOY REQUEST OR PREVIEW RELEASE/);
+});
