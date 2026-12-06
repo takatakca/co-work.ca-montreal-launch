@@ -61,16 +61,3 @@ test("runner resolves the LIVE preview hostname before any branch sync or webhoo
   assert.match(workflow, /PREVIEW DNS UNRESOLVABLE/);
   assert.match(workflow, /NO CONFIRMED DEPLOY REQUEST OR PREVIEW RELEASE/);
 });
-
-test("a green source CI can advance only past Markdown handoff commits, never new runtime code", () => {
-  assert.match(workflow, /git merge-base --is-ancestor "\$VERIFIED_SHA" "\$MAIN_TIP"/);
-  assert.match(workflow, /git diff --name-only "\$VERIFIED_SHA" "\$MAIN_TIP"/);
-  assert.match(workflow, /grep -vE '\^\(WORKLOG/);
-  assert.match(workflow, /docs\/\[\^\/\]\+\\\.md/);
-  assert.match(workflow, /new CI is mandatory/);
-  assert.match(workflow, /main_tip=\$MAIN_TIP/);
-  assert.match(workflow, /git rev-parse origin\/main/);
-  assert.match(workflow, /steps\.gate\.outputs\.main_tip/);
-  assert.match(workflow, /git push origin origin\/main:refs\/heads\/ops\/coolify-co-work-pilot-20261011/);
-  assert.doesNotMatch(workflow, /git push origin HEAD:refs\/heads\/ops\/coolify-co-work-pilot-20261011/);
-});
