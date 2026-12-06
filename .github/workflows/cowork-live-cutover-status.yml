@@ -117,6 +117,72 @@ jobs:
             }
           }catch(e){console.log('Coolify read-only check not available: '+(e instanceof Error?e.name:'network error'));}
           NODE
+      - name: Inspect approved CO-WORK Coolify resource with existing config credential (read only)
+        if: always()
+        env:
+          APP_UUID: ${{ vars.COWORK_COOLIFY_RESOURCE_UUID }}
+          CONFIG_TOKEN: ${{ secrets.COWORK_COOLIFY_CONFIG_TOKEN }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const id=process.env.APP_UUID||'';
+          const token=process.env.CONFIG_TOKEN||'';
+          if(!/^[A-Za-z0-9_-]{12,80}$/.test(id)||!token){
+            console.log('CO-WORK READONLY CONFIG: scoped config token/UUID unavailable. No change.');
+            process.exit(0);
+          }
+          try {
+            const response=await fetch('https://coolify.takatak.ca/api/v1/applications/'+encodeURIComponent(id),{
+              method:'GET',redirect:'error',cache:'no-store',
+              headers:{Authorization:'Bearer '+token,Accept:'application/json'},
+              signal:AbortSignal.timeout(12000),
+            });
+            if(response.status!==200){
+              console.log('CO-WORK READONLY CONFIG: HTTP '+response.status+'; no change or permission escalation.');
+              process.exit(0);
+            }
+            const app=await response.json();
+            const repo=String(app.git_repository||app.git_full_url||'');
+            const correctRepo=repo.includes('takatakca/co-work.ca-montreal-launch');
+            if(!correctRepo){
+              console.log('CO-WORK READONLY CONFIG: resource repository identity NOT VERIFIED; no metadata shown.');
+              process.exit(0);
+            }
+            const domains=String(app.fqdn||'').split(',').map(s=>s.trim()).filter(Boolean);
+            const previewConfigured=domains.some(s=>{
+              try {const u=new URL(s);return u.protocol==='https:'&&u.hostname==='preview.co-work.ca';}
+              catch{return false;}
+            });
+            console.log('CO-WORK READONLY CONFIG:',JSON.stringify({
+              repositoryConfirmed:true,
+              previewHttpsHostConfigured:previewConfigured,
+              hostCount:domains.length,
+              correctDockerfile:String(app.dockerfile_location||'').endsWith('Dockerfile.coolify'),
+              servesPort8080:String(app.ports_exposes||'').split(',').includes('8080'),
+              branchMatchesTracking:String(app.git_branch||'')==='ops/coolify-co-work-pilot-20261011',
+              status:String(app.status||'').slice(0,40),
+              writePerformed:false,
+            }));
+          }catch(error){
+            console.log('CO-WORK READONLY CONFIG: inspection unavailable ('+
+              (error instanceof Error?error.name:'network')+'); no changes.');
+          }
+          NODE
+      - name: Audit current apex and www exact preview release bytes without publication (read only)
+        if: always()
+        shell: bash
+        env:
+          APPROVED_NATIVE_CONFIG_DIGEST: ${{ vars.COWORK_APPROVED_PREVIEW_CONFIG_DIGEST || '2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6' }}
+        run: |
+          set -euo pipefail
+          source_digest="$(node scripts/write-co-work-release-manifest.mjs --digest)"
+          if node scripts/ops/verify-cowork-release.mjs \
+              --expected "$source_digest" --expected-config "$APPROVED_NATIVE_CONFIG_DIGEST" \
+              --hosts co-work.ca,www.co-work.ca; then
+            echo 'PUBLIC READONLY: exact source/config and safe preview bytes currently match. Not commercial approval.'
+          else
+            echo 'PUBLIC READONLY: exact current source/config release NOT VERIFIED on apex/www. No changes made.'
+          fi
       - name: Publish an explicit verdict
         if: always()
         env:
