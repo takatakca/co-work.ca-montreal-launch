@@ -54,6 +54,29 @@ jobs:
             echo "$resolver A:"; dig +time=3 +tries=1 +short "@$resolver" co-work.ca A || true
             echo "$resolver MX:"; dig +time=3 +tries=1 +short "@$resolver" co-work.ca MX || true
           done
+      - name: Compare LIVE preview hostname across authoritative and public DNS (read-only)
+        if: always()
+        shell: bash
+        run: |
+          # Do not write DNS, trigger a deploy, or infer a new target IP
+          # from the October historical migration packet.
+          set -u
+          host=preview.co-work.ca
+          for resolver in 1.1.1.1 8.8.8.8 9.9.9.9; do
+            for type in A AAAA CNAME; do
+              echo "=== PUBLIC $resolver $host $type ==="
+              dig +time=3 +tries=1 "@$resolver" "$host" "$type" \
+                +noall +comments +answer | grep -E 'status:|IN[[:space:]]+(A|AAAA|CNAME)' || true
+            done
+          done
+          for ns in ns1.mysecurecloudhost.com ns2.mysecurecloudhost.com ns3.mysecurecloudhost.com ns4.mysecurecloudhost.com; do
+            for type in A CNAME; do
+              echo "=== HISTORICAL AUTHORITATIVE HOST $ns $host $type ==="
+              dig +time=3 +tries=1 "@$ns" "$host" "$type" \
+                +noall +comments +answer | grep -E 'status:|IN[[:space:]]+(A|CNAME)' || true
+            done
+          done
+          echo "These DNS observations are read-only and do not authorize a DNS write or public go-live."
       - name: Inspect only this application's Coolify domain configuration (read-only)
         if: always()
         env:
