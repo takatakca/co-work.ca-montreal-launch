@@ -35,6 +35,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Reject cross-origin bearer redirects and unsafe backend responses
         run: node --test scripts/verify-api-client-transport.test.mjs
+      - name: Verify shareable search URLs preserve safe valid criteria
+        run: node --experimental-strip-types --test scripts/verify-search-permalink.test.mjs
       - name: Verify reviewed Coolify preview deployment gate remains fail closed
         run: node --test scripts/ops/verify-cowork-deploy-workflow.test.mjs
       - name: Prevent Docker PostgreSQL transient startup socket CI race
