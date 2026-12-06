@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/cowork-live-cutover-status.yml
       - scripts/ops/verify-co-work-live-cutover.mjs
+      - scripts/ops/verify-cowork-origin-live.mjs
   workflow_dispatch:
 
 permissions:
@@ -77,6 +78,11 @@ jobs:
             done
           done
           echo "These DNS observations are read-only and do not authorize a DNS write or public go-live."
+      - name: Inspect reviewed preview origin with strict TLS and SNI (read only)
+        if: always()
+        env:
+          COWORK_APPROVED_PREVIEW_CONFIG_DIGEST: ${{ vars.COWORK_APPROVED_PREVIEW_CONFIG_DIGEST }}
+        run: node scripts/ops/verify-cowork-origin-live.mjs
       - name: Inspect only this application's Coolify domain configuration (read-only)
         if: always()
         env:
