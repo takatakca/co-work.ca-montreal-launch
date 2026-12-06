@@ -39,6 +39,8 @@ jobs:
         run: node --test scripts/ops/verify-cowork-deploy-workflow.test.mjs
       - name: Prevent Docker PostgreSQL transient startup socket CI race
         run: node --test scripts/ops/verify-cowork-ci-postgres.test.mjs
+      - name: Test strict TLS origin diagnostic with synthetic data only
+        run: node --test scripts/ops/verify-cowork-origin-live.test.mjs
       - name: Verify local backup integrity tool with synthetic archives ONLY
         run: node scripts/verify-backup-preflight.mjs
       - name: Verify same-origin auth redirects
