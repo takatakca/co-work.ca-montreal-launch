@@ -7,6 +7,10 @@ export const listingCopy = {
       title: "Explore coworking spaces in Montreal",
       sub: "Compare flexible workspace options across central Montreal neighborhoods.",
       viewMap: "View map",
+      shareSearch: "Copy search link",
+      shareCopied: "Search link copied",
+      shareManual: "Select and copy this link",
+      shareDescription: "Save these filters as a bookmark or share them. This link does not confirm live availability or make a reservation.",
     },
     products: {
       title: "Coworking space at your fingertips",
@@ -112,6 +116,10 @@ export const listingCopy = {
       title: "Explorez les espaces de coworking à Montréal",
       sub: "Comparez des espaces de travail flexibles dans les quartiers centraux de Montréal.",
       viewMap: "Voir la carte",
+      shareSearch: "Copier le lien de recherche",
+      shareCopied: "Lien de recherche copié",
+      shareManual: "Sélectionnez et copiez ce lien",
+      shareDescription: "Enregistrez ces filtres comme favori ou partagez-les. Ce lien ne confirme aucune disponibilité et ne réserve aucun espace.",
     },
     products: {
       title: "Des espaces de coworking à portée de main",
