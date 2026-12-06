@@ -75,7 +75,7 @@ export function buildSearchPermalink(
   const safe = readSearchFilters(
     new URLSearchParams(Object.entries(KEYS).map(([key, name]) => [
       name, String(filters[key as keyof FilterState]),
-    ])).toString(),
+    ] as [string, string])).toString(),
     defaults, allowed,
   );
   const fields: (keyof FilterState)[] = [
