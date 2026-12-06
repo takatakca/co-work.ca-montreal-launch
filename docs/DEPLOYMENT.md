@@ -1,3 +1,15 @@
+# CO-WORK — Current native preview deployment gate (2026-12-05)
+
+1. Verify **exact current main SHA** and all three `verify-static`, `verify-api`, `verify-db-isolation` jobs PASSED with actual steps. 2026-11-07 run [42378364973](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/42378364973) was green on `eba0350423...`; any newer main requires its own green CI.
+2. `.github/workflows/cowork-main-auto-deploy.yml` pins the reviewed **native** preview public build-config digest `2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6`, allowing an explicitly reviewed successor in repository variable `COWORK_APPROVED_PREVIEW_CONFIG_DIGEST`. Do not substitute CI's blank-provider digest: Coolify preserves two existing browser-publishable Supabase config values. Never commit or log their raw values.
+3. Existing dedicated webhook `COWORK_COOLIFY_DEPLOY_WEBHOOK`, `COWORK_COOLIFY_DEPLOY_TOKEN`, `COWORK_COOLIFY_RESOURCE_UUID` must target **only approved VPS2 CO-WORK resource**. 2026-11-07 run 42378506543 failed at the webhook with HTTP401. Workflow now logs only status and fails closed on HTTP401/403; operator must correct **approved scoped credentials/resource route**, not reissue general admin tokens or bypass release checks.
+4. Following webhook acceptance (not itself proof), require same-host HTTPS `preview.co-work.ca` response to show the exact `sourceDigest`, **approved** `buildConfigDigest`, `previewSafe=true`, noindex and illustrative markup. Native preview redirect rules must keep public HTTPS origin, never internal `http:8080`. A public 200 or Coolify Running state alone does not suffice.
+5. **Public apex/www and all customer/booking/Auth/lead operations remain disallowed** until independent historical MochaHost offsite file/DB restore rehearsal, DNS/MX-safe switch, operator-approved real office/pricing/image rights, canonical TAKATAK V1 tenant login and provider E2E, and explicit written approval. See open [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14).
+
+Read-only HTTPS manifest checks from this runtime were unavailable (DNS lookup fails); do not equate that tooling limitation with a verified outage. The previous 11/07 Actions deploy log read the hosted preview serving **old** source digest `fd79e4bd53c8...` while expected `29cc61ea1e44...`. Re-check natively after authorized deploy. Do not edit production DNS, DB, provider settings, old customer records or commercial flags as part of this workflow repair.
+
+---
+
 # Proxy-safe redirect checkpoint — 2026-11-07
 
 Last merged source: `9786b46eedc948343ea37342774830715b44855c` (PR #10), exact full main CI `42376570853` passed all three jobs. Runner issue #7 is resolved. Automatic webhook deployment `42376699213` failed HTTP401; follow-up #11 remains open.
