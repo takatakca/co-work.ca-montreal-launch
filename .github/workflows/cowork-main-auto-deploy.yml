@@ -45,11 +45,13 @@ jobs:
           test "$CI_HEAD_BRANCH" = main
           test "$CI_HEAD_REPO" = 'takatakca/co-work.ca-montreal-launch'
           git fetch --no-tags origin main ops/coolify-co-work-pilot-20261011
-          if [ "$(git rev-parse origin/main)" != "$VERIFIED_SHA" ]; then
-            echo "main has moved past CI-approved SHA, so this older deployment is skipped"
+          MAIN_TIP="$(git rev-parse origin/main)"
+          if ! bash scripts/ops/verify-docs-only-forward.sh "$VERIFIED_SHA" "$MAIN_TIP"; then
+            echo "New CI is required: current main differs from this verified source."
             echo "current=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "main_tip=$MAIN_TIP" >> "$GITHUB_OUTPUT"
           test "$(git rev-parse HEAD)" = "$VERIFIED_SHA"
           node --input-type=module <<'NODE'
           const repo=process.env.GITHUB_REPOSITORY;
@@ -122,12 +124,12 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin main ops/coolify-co-work-pilot-20261011
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ] && [ "$(git rev-parse origin/main)" != "${{ github.event.workflow_run.head_sha }}" ]; then
-            echo "Main changed while preparing release. Wait for latest CI."
+          if [ "$(git rev-parse origin/main)" != "${{ steps.gate.outputs.main_tip }}" ]; then
+            echo "Main moved after exact-source and docs-only verification. No release."
             exit 1
           fi
-          git merge-base --is-ancestor origin/ops/coolify-co-work-pilot-20261011 HEAD
-          git push origin HEAD:refs/heads/ops/coolify-co-work-pilot-20261011
+          git merge-base --is-ancestor origin/ops/coolify-co-work-pilot-20261011 origin/main
+          git push origin origin/main:refs/heads/ops/coolify-co-work-pilot-20261011
           echo "Existing Coolify tracking branch now matches the tested main commit."
       - name: Check dedicated CO-WORK webhook configuration
         if: steps.gate.outputs.current == 'true'
