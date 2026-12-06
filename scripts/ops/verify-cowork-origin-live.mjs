@@ -81,7 +81,7 @@ function strictHttpsAtOrigin(path, dir) {
     const rawHeaders = readFileSync(headersOutput, 'utf8').slice(0, 16384);
     // Only allow non-sensitive structural metadata in the GitHub job logs.
     // Never print Set-Cookie, Authorization, Location or full response bodies.
-    const serverLine = rawHeaders.split(/\\r?\\n/).filter(x => /^server:/i.test(x)).at(-1) ?? '';
+    const serverLine = rawHeaders.split('\n').filter(x => /^server:/i.test(x)).at(-1) ?? '';
     const server = serverLine.slice(7).trim().replace(/[^a-zA-Z0-9 ._\\/-]/g, '').slice(0, 72);
     if (code !== '200' || !tlsVerified)
       return { verifiedTransport: false, tlsVerified, status: code || 'not-returned', server };
