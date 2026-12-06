@@ -1,3 +1,15 @@
+# CO-WORK — Read-only release receipt and next authorized operations (2026-12-06)
+
+1. **Current green source:** `87ad11eac3d372f16793f6e01a0e4e6f140ea15f`, all three CI jobs succeeded [47661815555](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815555).
+2. **Current release:** **NOT ATTESTED**. [Deploy 47661992986](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661992986) stopped at `preview.co-work.ca ENOTFOUND` before Git tracking-branch sync or Coolify webhook. Historical Coolify tracking head remains `dc80d830e90b6b0f7f670e781bd52436ebcf759f` until separately verified.
+3. **Origin diagnostic:** [47661815637](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815637) read 31.220.96.134 from seven apex DNS resolvers and verified TLS on forced-preview SNI, but received **HTTP 418** for homepage, healthz and manifest. This cannot establish a configured/healthy proxy route. A current Coolify application read is unavailable (GET 403 under deploy token; no config token).
+4. **Live public domains:** apex/www manifest sourceDigest prefix `83b3c48c713f`, current expected `29cc61ea1e44`; do NOT label published. Apex/www are not a shortcut for the approved preview-only release gate.
+5. **Operator actions:** with Matt's separate per-item approvals for (A) preview-only DNS record (verified target, zone backup, TTL, rollback) and (B) Coolify preview-only HTTPS domain/port/router change, inspect and correct *only* the existing CO-WORK resource. Preserve mail MX and root/www. Never print tokens or run broad domain-repair workflows.
+6. **Proof required AFTER changes:** public `preview.co-work.ca` must resolve; strict same-host HTTPS GET on `/`, `/healthz`, `/__release.json` must yield the **current** exact source+native config digests, schema 2, previewSafe, illustrative/noindex HTML, and safe HTTPS redirects. Coolify webhook acceptance and HTTP200 on another host do not suffice. Finally preserve #14 business and mail requirements.
+
+Reference: [Coolify domain/routing documentation](https://coolify.io/docs/core/networking/domains) describes matching an HTTPS hostname to a specific resource and port, but **does not diagnose this account's actual 418 without access**.
+
+---
 # CO-WORK — état courant et instructions de relève
 
 ## Point de relais LIVE — 2026-12-05 (23 h, Montréal)

@@ -1,3 +1,20 @@
+# CO-WORK — Latest LIVE handoff, 2026-12-06
+
+**HEAD source before final documentation:** `87ad11eac3d372f16793f6e01a0e4e6f140ea15f`. **Green CI:** [47661815555](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815555) 3/3 jobs actually passed. **Latest automatic deploy:** [47661992986](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661992986) failed safely at `preview.co-work.ca ENOTFOUND` before branch sync or webhook. No new live release attested, no consumer or commercial activation.
+
+**New read-only original-host probe:** `scripts/ops/verify-cowork-origin-live.mjs` pins the historically reviewed/apex currently corroborated origin IP `31.220.96.134` only after all seven DNS queries agree; `curl --resolve` retains HTTPS SNI and certificate verification, no insecure mode or credentials. Synthetic test file `scripts/ops/verify-cowork-origin-live.test.mjs` passed 3/3 locally and in the static CI. The existing read-only live workflow now also attempts CO-WORK-only config GET using *already stored* config secret, if present, and checks apex/www manifests; it performs no mutations. Every request is bounded and read-only.
+
+**Live audit evidence:** [47661815637](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815637) reported 7/7 apex A consensus `31.220.96.134`; preview DNS still not verified (previous public/authoritative NXDOMAIN). Forced-SNI preview TLS VERIFIED but `/`, `/healthz`, `/__release.json` each **HTTP 418**; no version available on preview. Public `co-work.ca` and `www.co-work.ca` returned safe illustrative/noindex HTML with manifest sourceDigest prefix `83b3c48c713f`, whereas current expected is `29cc61ea1e44`. Latest app config GET with deployment token HTTP403, config token unavailable. No current Coolify router identity, image ID or port mapping verified.
+
+**New source commits pushed, oldest to newest:** `2657bf7b318ed47ab182773e7f20dc71e1789ed9` (claim), `9fcebae9b6cb3c7c414742a8f8fd9d5f7981ba0d` (probe), `4586d2d78c7c55e259a488df0ca001698ca8076f` (tests), `a00d2b683dc6d77ff661d6ff99ee093ce10ddeeb` (read-only workflow), `00ed4ce0905faf155b0ff05af2bb4b7587a49226` (CI tests), `cf47faf9202732775aa0903c68c94b5d20742c0f` (TLS/health responses), `2cb15895bc3d595098c36d01987376ce8afa68b0` (header parsing), `87ad11eac3d372f16793f6e01a0e4e6f140ea15f` (app config read-only and live apex release test). Final docs-only commit will be newer; fetch main HEAD to obtain real SHA.
+
+**Blocked #13:** preview DNS record absent **AND** direct-origin HTTPS 418; separate item-level Matt approvals needed for preview-only DNS restoration and app-only Coolify domain/router changes, after target/zone/backup/rollback validation. #14 separately protects original-site backup/restore, email MX (observed pointing at the apex), real offices/rights, tenant API and TAKATAK V1 Auth before any commercial activation. No real messages/emails/SMS, purchases, production DNS/MX, billing or customer data writes took place.
+
+**Exact next authorized workflow:** obtain two discrete Matt approvals; operator with verified DNS zone and existing Coolify resource access corrects *only* the preview hostname/HTTPS route, preserving root/www/mail. Confirm fresh public DNS and same-host HTTPS exact sourceDigest, independently reviewed buildConfigDigest `2e6a19a49bf9125ffc26907c85d4c9cf79ef41b732380e0a9d19796a3ef22cd6`, schema2 previewSafe/noindex before running or claiming a release; if not already live use guarded exact-green-CI deploy. Do not declare 100% while #13/#14 open.
+
+**Google Drive mirror:** https://docs.google.com/document/d/1_she7F-30qJts-N2kRaUc04pHlycixNMDb2YocsfVdg/edit. **This documentation-only commit uses [skip ci]**; no executable source change after the 3/3 green run.
+
+---
 # CO-WORK — état courant et instructions de relève
 
 ## Point de relais LIVE — 2026-12-05 (23 h, Montréal)

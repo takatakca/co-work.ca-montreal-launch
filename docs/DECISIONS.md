@@ -1,3 +1,11 @@
+# CO-WORK — 2026-12-06 LIVE-only decisions
+
+- **CW-035:** Intra-origin strict TLS and HTTP routing are separate checks: valid certificate under explicit SNI does not imply the preview router serves CO-WORK. Observed `HTTP 418` on all three preview paths; root cause unverified. Never treat an origin-only forced DNS request as public preview release evidence.
+- **CW-036:** Public apex/www serve old static source `83b3c48c…`, not current approved `29cc61ea…` (live read-only release probe). No public cutover, no fallback to apex, and no claims of current code in production.
+- **CW-037:** Missing authoritative preview DNS and inaccessible resource config (403 with scoped deploy token, config token missing) are two distinct blockers in issue #13. Matt's approval is separately required for each external change; no secrets or permissions expanded.
+- **CW-038:** Maintain exact-SHA 3/3 source CI and fail-before-write DNS guard. A green CI (47661815555) and failed no-write deploy (47661992986) prove protective behavior, NOT successful publication.
+
+---
 # CO-WORK — état courant et instructions de relève
 
 ## Point de relais LIVE — 2026-12-05 (23 h, Montréal)

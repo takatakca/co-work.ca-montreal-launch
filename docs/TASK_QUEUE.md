@@ -1,3 +1,15 @@
+# CO-WORK — Next executable work (LIVE only, 2026-12-06)
+
+| Priority | Gate | Acceptance |
+|---|---|---|
+| P0, Matt approval item A | `preview.co-work.ca` remains NXDOMAIN | Verify authoritative zone and existing CO-WORK origin; obtain explicit approval for **only** preview DNS record restoration, with verified A target/TTL, zone export and rollback. Preserve apex/www/MX. |
+| P0, Matt approval item B | HTTPS direct-origin returns 418 on `/`, `/healthz`, `/__release.json` with verified TLS | Owner-authorized read-only Coolify app/domain inspection, then narrowly scoped preview HTTPS router/port 8080 correction if required; GET app with deploy token 403 and configuration credential absent. Never broaden scopes as a workaround. |
+| P0, after A+B receipts | LIVE release remains unattested | Reconfirm DNS and route; run exact-SHA guarded release only when ready, then strictly verify same-host schema2 sourceDigest + approved buildConfigDigest + previewSafe + noindex + redirect safety. |
+| P0, independent commercial | Old site, mail MX, real inventory and tenant/Auth readiness | Remains issue #14; no customer registration, leads, booking, billing, DNS root/www or mail changes without separate owner item approvals. |
+
+[Full CI 47661815555](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815555) is green for source `87ad11eac3d372f16793f6e01a0e4e6f140ea15f`; [release 47661992986](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661992986) stopped before writes on missing preview DNS. The public domains still serve an **older** sourceDigest (83b3c48c…) than current expected (29cc61ea…).
+
+---
 # CO-WORK — état courant et instructions de relève
 
 ## Point de relais LIVE — 2026-12-05 (23 h, Montréal)

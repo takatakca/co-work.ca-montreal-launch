@@ -1,3 +1,14 @@
+# CO-WORK — LIVE release verification, 2026-12-06
+
+**Tested code:** `87ad11eac3d372f16793f6e01a0e4e6f140ea15f`. [GitHub CI 47661815555](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815555) **3/3 passed** (static/Nginx, independent Fastify, isolated PostgreSQL/RLS and read-only origin diagnostics regression).
+
+**Deployment:** [GitHub deploy 47661992986](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661992986) **FAIL-CLOSED** at `preview.co-work.ca ENOTFOUND` before source-branch synchronization, Coolify webhook, or any release proof. No new version published/attested. Public launch remains unapproved.
+
+**LIVE origin evidence:** [Read-only audit 47661815637](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47661815637) found 7/7 agreeing on current apex origin `31.220.96.134`, but `preview` public DNS unresolved. Direct `--resolve` requests with strict TLS/SNI for `preview.co-work.ca` returned **HTTP 418** on `/`, `/healthz`, and `/__release.json` despite valid TLS. This is *not* proof of the precise proxy/router configuration. Public `co-work.ca` and `www.co-work.ca` served safe illustrative HTML but manifest sourceDigest `83b3c48c713f…`, not expected `29cc61ea1e44…`. Thus current tested code is NOT live on apex/www. Coolify application read via deploy token returned HTTP403; an approved app-config read token was unavailable.
+
+**Owner gates:** [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) requires separate explicit Matt approval for preview-only DNS restoration **and** existing app-only Coolify HTTPS domain/route repair after operator confirms current resource, target, backups and rollback. Neither attempted. [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) independently blocks commercial inventory, Auth/tenant activation, original-site recovery and mail/MX changes. No purchase, outbound email/SMS, provider/admin scope increase or production DNS/database write.
+
+---
 # CO-WORK — état courant et instructions de relève
 
 ## Point de relais LIVE — 2026-12-05 (23 h, Montréal)
