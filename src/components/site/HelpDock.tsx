@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
 
 type Locale = "fr" | "en" | "es";
 const copy = {
@@ -7,22 +8,16 @@ const copy = {
   es: { help: "Ayuda", contact: "Contáctenos (EN)", privacy: "Privacidad (FR)", close: "Cerrar", notice: "Las reservas y los registros aún no están abiertos." },
 };
 export function HelpDock() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const preferred = usePreferredLocale("en");
+  const [override,setOverride] = useState<Locale|null>(null);
+  const locale = override ?? preferred;
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("cowork.help.locale");
-      const detected = navigator.language.toLowerCase().split("-")[0];
-      const value = saved || detected;
-      if (value === "fr" || value === "en" || value === "es") setLocale(value);
-    } catch { /* storage unavailable */ }
-  }, []);
   const t = copy[locale];
   return (
     <aside lang={locale} aria-label={t.help} className="relative flex justify-end border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <div className="flex max-w-full flex-col items-end gap-2">
         {open && <div id="cowork-help-panel" className="max-w-xs rounded-lg border border-border bg-background p-3 text-sm shadow-md">
-          <div className="flex gap-2">{(["fr","en","es"] as const).map(l => <button key={l} type="button" aria-pressed={locale===l} onClick={()=>{setLocale(l);try{localStorage.setItem("cowork.help.locale",l);}catch{}}} className="rounded border px-2 py-1">{l.toUpperCase()}</button>)}</div>
+          <div className="flex gap-2">{(["fr","en","es"] as const).map(l => <button key={l} type="button" aria-pressed={locale===l} onClick={()=>{setOverride(l);}} className="rounded border px-2 py-1">{l.toUpperCase()}</button>)}</div>
           <p className="my-2">{t.notice}</p>
           <a className="block underline" href={locale==="fr"?"/fr/contact":"/contact"}>{t.contact}</a>
           <a className="block underline" href={locale==="en"?"/privacy":"/fr/confidentialite"}>{t.privacy}</a>
