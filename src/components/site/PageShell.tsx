@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Header } from "@/components/site/Header";
+import { HelpDock } from "@/components/site/HelpDock";
 import { Footer } from "@/components/site/Footer";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
@@ -14,6 +15,7 @@ export function PageShell({ lang, children }: { lang: Lang; children: ReactNode 
       <Header />
       <main>{children}</main>
       <Footer />
+      <HelpDock />
     </div>
   );
 }
