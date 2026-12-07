@@ -9,6 +9,7 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { requireCoworkIdentity } from '../lib/cowork-auth.js';
 import { ApiError } from '../lib/errors.js';
+import { sendNotification } from '../lib/cowork-notify.js';
 import { env, allowedOrigins } from '../lib/env.js';
 import { coworkConfig, coworkDb, requireCoworkConfig } from '../lib/cowork-db.js';
 
@@ -156,7 +157,12 @@ export async function coworkRoutes(app: FastifyInstance) {
     });
 
     reply.header('Cache-Control', 'no-store');
-    return reply.code(result.duplicate ? 200 : 201).send(result);
+    // Only after committed insertion; never notify on replay or expose personal data.
+    const response = reply.code(result.duplicate ? 200 : 201).send(result);
+    void sendNotification(result.duplicate).then(status => {
+      if (status === 'failed') request.log.warn('CO-WORK SMTP notification failed');
+    });
+    return response;
   });
 
   // Dedicated role check for the browser UI. Never trust an email allowlist,
