@@ -1,35 +1,28 @@
-// Notification dispatch. When RESEND_API_KEY is missing we log the intent
-// instead of failing the originating request.
-import { env } from './env.js';
+// SMTP-only notification dispatch; never log credentials or provider responses.
+import { env, smtpConfigured } from './env.js';
+import { sendSmtp } from './smtp.js';
 import { prisma } from './prisma.js';
 
 type Notify = { type: string; recipient: string; subject: string; html: string };
 
 export async function sendNotification({ type, recipient, subject, html }: Notify) {
-  if (!env.resendApiKey || !env.notificationFrom) {
-    await safeLog({ type, recipient, subject, status: 'setup_required', provider: 'resend' });
+  if (!smtpConfigured()) {
+    await safeLog({ type, recipient, subject, status: 'setup_required', provider: 'smtp' });
     return { sent: false, reason: 'setup_required' as const };
   }
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from: env.notificationFrom, to: [recipient], subject, html }),
-    });
-    if (!res.ok) throw new Error(`Resend responded ${res.status}`);
-    await safeLog({ type, recipient, subject, status: 'sent', provider: 'resend' });
+    await sendSmtp({ host: env.smtpHost, port: env.smtpPort, user: env.smtpUser,
+      password: env.smtpPassword, secure: env.smtpSecure }, env.notificationFrom, recipient, subject, html);
+    await safeLog({ type, recipient, subject, status: 'sent', provider: 'smtp' });
     return { sent: true as const };
-  } catch (e) {
+  } catch {
     await safeLog({
       type,
       recipient,
       subject,
       status: 'failed',
-      provider: 'resend',
-      error: (e as Error).message,
+      provider: 'smtp',
+      error: 'SMTP delivery failed',
     });
     return { sent: false, reason: 'failed' as const };
   }
