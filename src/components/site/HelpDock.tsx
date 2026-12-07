@@ -19,7 +19,7 @@ export function HelpDock() {
   }, []);
   const t = copy[locale];
   return (
-    <aside lang={locale} aria-label={t.help} className="sticky bottom-0 z-30 flex justify-end border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <aside lang={locale} aria-label={t.help} className="relative flex justify-end border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <div className="flex max-w-full flex-col items-end gap-2">
         {open && <div id="cowork-help-panel" className="max-w-xs rounded-lg border border-border bg-background p-3 text-sm shadow-md">
           <div className="flex gap-2">{(["fr","en","es"] as const).map(l => <button key={l} type="button" aria-pressed={locale===l} onClick={()=>{setLocale(l);try{localStorage.setItem("cowork.help.locale",l);}catch{}}} className="rounded border px-2 py-1">{l.toUpperCase()}</button>)}</div>
