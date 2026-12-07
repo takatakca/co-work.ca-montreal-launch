@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Header } from "@/components/site/Header";
+import { PrivacyPreferences } from "@/components/site/PrivacyPreferences";
 import { SignupOffer } from "@/components/site/SignupOffer";
 import { HelpDock } from "@/components/site/HelpDock";
 import { Footer } from "@/components/site/Footer";
@@ -16,6 +17,7 @@ export function PageShell({ lang, children }: { lang: Lang; children: ReactNode 
       <Header />
       <main><SignupOffer />{children}</main>
       <Footer />
+      <PrivacyPreferences />
       <HelpDock />
     </div>
   );
