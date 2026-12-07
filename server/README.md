@@ -94,3 +94,7 @@ allows the static frontend.
 Set `FRONTEND_URL=https://co-work.ca` (and `EXTRA_ALLOWED_ORIGINS` for preview
 or localhost origins, comma separated). Requests from other origins are
 rejected. Allowed methods: GET, POST, PATCH, OPTIONS.
+
+### Authorized SMTP receipt verification
+
+From `server/`, in an authorized runtime already configured with CO-WORK SMTP secrets, set `COWORK_SMTP_PROBE_RECIPIENT` to an approved mailbox and `COWORK_SMTP_PROBE_APPROVED=true`, then run `npx tsx scripts/smtp-probe.ts`. Never place secrets in commands, logs or GitHub. The probe emits only a correlation UUID and SMTP acceptance status; independently locate the matching subject in the approved inbox before certifying receipt. No automatic send in CI. Do not use the completion email subject for this probe.
