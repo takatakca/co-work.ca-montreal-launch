@@ -9,6 +9,9 @@ import { LeadForm } from "@/components/site/LeadForm";
 import { Amenities } from "@/components/site/Amenities";
 import { WorkspaceProducts } from "@/components/site/WorkspaceProducts";
 import { FAQ } from "@/components/site/FAQ";
+import { HelpDock } from "@/components/site/HelpDock";
+import { SignupOffer } from "@/components/site/SignupOffer";
+import { PrivacyPreferences } from "@/components/site/PrivacyPreferences";
 import { Footer } from "@/components/site/Footer";
 
 import { useT } from "@/i18n/LanguageProvider";
@@ -23,6 +26,7 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
     <div data-cowork-full-ui="true" className="min-h-screen bg-background text-foreground">
       <PremiumHeader />
       <main>
+        <SignupOffer />
         <MarketplaceHero />
         <FeaturedSpaces />
         <CategoryExplorer />
@@ -34,6 +38,8 @@ export function MontrealLanding({ lang }: { lang: Lang }) {
         <LeadForm />
       </main>
       <Footer />
+      <PrivacyPreferences />
+      <HelpDock />
     </div>
   );
 }
