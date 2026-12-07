@@ -1,4 +1,5 @@
 import { Linkedin, Instagram, Twitter, Facebook } from "lucide-react";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
 import { useT } from "@/i18n/LanguageProvider";
 import { products, locations, staticPage } from "@/data/site-pages";
 
@@ -11,12 +12,13 @@ const socials = [
 
 export function Footer() {
   const { lang } = useT();
+  const es = usePreferredLocale(lang) === "es";
 
-  const tagline = lang === "fr"
+  const tagline = es ? "Explora oficinas y salas de reuniones en Montreal." : lang === "fr"
     ? "Découvrez des options de bureaux, salles de réunion et espaces de travail flexibles à Montréal."
     : "Explore workspace and meeting-room options in Montréal.";
 
-  const labels = lang === "fr"
+  const labels = es ? {company:"Empresa",workspace:"Espacios",locations:"Ubicaciones",support:"Asistencia",made:"Hecho en Montreal",rights:"Todos los derechos reservados."} : lang === "fr"
     ? { company: "Entreprise", workspace: "Espaces", locations: "Emplacements", support: "Soutien", made: "Conçu à Montréal · Tiré à quatre épingles", rights: "Tous droits réservés." }
     : { company: "Company", workspace: "Workspace", locations: "Locations", support: "Support", made: "Made in Montreal · Tiré à quatre épingles", rights: "All rights reserved." };
 
@@ -48,7 +50,7 @@ export function Footer() {
         </div>
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
           <FooterCol title={labels.company} items={[
-            { label: lang === "fr" ? "À propos" : "About", to: staticPage("about").path[lang] },
+            { label: es ? "Acerca de" : lang === "fr" ? "À propos" : "About", to: staticPage("about").path[lang] },
             { label: "Contact", to: staticPage("contact").path[lang] },
           ]} />
           <FooterCol title={labels.workspace} items={[
@@ -62,10 +64,10 @@ export function Footer() {
             label: l.name[lang], to: l.path[lang],
           }))} />
           <FooterCol title={labels.support} items={[
-            { label: lang === "fr" ? "Conditions" : "Terms", to: staticPage("terms").path[lang] },
-            { label: lang === "fr" ? "Confidentialité" : "Privacy", to: staticPage("privacy").path[lang] },
-            { label: lang === "fr" ? "Accessibilité" : "Accessibility", to: staticPage("accessibility").path[lang] },
-            { label: lang === "fr" ? "Connexion" : "Log in", to: staticPage("login").path[lang] },
+            { label: es ? "Condiciones" : lang === "fr" ? "Conditions" : "Terms", to: staticPage("terms").path[lang] },
+            { label: es ? "Privacidad (FR/EN)" : lang === "fr" ? "Confidentialité" : "Privacy", to: staticPage("privacy").path[lang] },
+            { label: es ? "Accesibilidad" : lang === "fr" ? "Accessibilité" : "Accessibility", to: staticPage("accessibility").path[lang] },
+            { label: es ? "Iniciar sesión" : lang === "fr" ? "Connexion" : "Log in", to: staticPage("login").path[lang] },
           ]} />
         </div>
       </div>
