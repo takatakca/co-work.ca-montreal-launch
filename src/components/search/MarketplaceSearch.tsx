@@ -16,6 +16,7 @@ import { runWorkspaceSearch, type SearchSource } from "@/lib/backendAiSearch";
 import type { SearchResult } from "@/lib/aiSearch";
 import { trackEvent } from "@/lib/analytics";
 
+const spanishCategories: Record<string,string> = {"coworking":"Coworking","private-office":"Oficinas privadas","meeting-rooms":"Salas de reuniones","day-pass":"Pases diarios","dedicated-desk":"Escritorios dedicados","virtual-office":"Oficinas virtuales","event-space":"Espacios para eventos","team-suite":"Oficinas para equipos","storefront":"Locales comerciales"};
 const TEAM_SIZES = ["1", "2-5", "6-10", "11-25", "26-50", "50+"];
 const BUDGETS: { id: string; label: { en: string; fr: string }; hint: string }[] = [
   { id: "lt500", label: { en: "Under $500 / mo", fr: "Moins de 500 $ / mois" }, hint: "under $500 per month" },
@@ -193,8 +194,8 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
                   }`}
                 >
                   <cat.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {cat.name[lang]}
-                  {soon && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{categoryStatusLabel.coming_soon[lang]}</span>}
+                  {es ? spanishCategories[cat.id] ?? cat.name[lang] : cat.name[lang]}
+                  {soon && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{es ? "Próximamente" : categoryStatusLabel.coming_soon[lang]}</span>}
                 </button>
               );
             })}
