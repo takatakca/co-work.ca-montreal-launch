@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
-import { sendSmtp } from '../src/lib/smtp.js';
+import { sendSmtp, reader } from '../src/lib/smtp.js';
 
 test('rejects header injection before connecting', async () => {
   await assert.rejects(sendSmtp({host:'127.0.0.1',port:1,user:'fixture',password:'fixture',secure:false},'sender@example.invalid','recipient@example.invalid','Subject\r\nBcc: other@example.invalid','body'), /Invalid message/);
@@ -124,4 +124,27 @@ test('STARTTLS upgrades before AUTH and accepts message', {timeout:60000}, async
     assert.deepEqual(commands.filter(c=>c.startsWith('plain:')),['plain:EHLO localhost','plain:STARTTLS']);
     assert.ok(commands.some(c=>c.startsWith('tls:AUTH PLAIN ')));
   }finally{for(const socket of sockets)socket.destroy();if(server.listening)await new Promise<void>(resolve=>server.close(()=>resolve()));rmSync(dir,{recursive:true,force:true});}
+});
+
+import { Socket } from 'node:net';
+
+test('buffered final SMTP acceptance survives immediate close', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250 queued\r\n'));
+    socket.emit('close', false);
+    assert.equal(await replies.reply([250]), '250 queued');
+    await assert.rejects(replies.reply([250]), /SMTP connection failed/);
+  } finally { replies.detach(); socket.destroy(); }
+});
+
+test('connection close without complete final acceptance fails closed', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-queued\r\n'));
+    socket.emit('close', false);
+    await assert.rejects(replies.reply([250]), /SMTP connection failed/);
+  } finally { replies.detach(); socket.destroy(); }
 });
