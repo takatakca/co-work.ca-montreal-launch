@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { siteConfig } from "@/config/site";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
+import { spanishLogin, spanishAuthUnavailable } from "@/i18n/spanish-auth";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { dashboardPath, getSession, isValidEmail, safeRedirect, sendLoginOtp, signInWithGoogle, signupPath } from "@/lib/auth";
@@ -18,7 +20,8 @@ function getRedirectParam(): string | null {
 
 export function LoginForm({ lang }: { lang: Lang }) {
   const { t } = useT();
-  const copy = t.auth.login;
+  const es = usePreferredLocale(lang) === "es";
+  const copy = es ? spanishLogin : t.auth.login;
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +79,7 @@ export function LoginForm({ lang }: { lang: Lang }) {
     return (
       <AuthLayout lang={lang} eyebrow={copy.eyebrow} title={copy.title}>
         <p role="status" className="rounded-2xl border border-border bg-secondary p-6 text-sm text-muted-foreground">
-          {lang === "fr"
+          {es ? spanishAuthUnavailable : lang === "fr"
             ? "Les comptes seront disponibles lorsque la connexion sécurisée TAKATAK sera activée. Aucune inscription ni connexion n'est ouverte actuellement."
             : "Accounts will be available once secure TAKATAK access is connected. Sign-in and registration are not open yet."}
         </p>
