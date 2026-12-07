@@ -193,6 +193,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Generate backend Prisma client without a database connection
         run: npm run prisma:generate
+      - name: Test SMTP fail-closed transport
+        run: npx tsx --test test/smtp.test.ts
       - name: Typecheck independent Fastify API
         run: npm run typecheck
       - name: Verify unconfigured tenant API fails closed
