@@ -199,7 +199,7 @@ jobs:
       - name: Generate backend Prisma client without a database connection
         run: npm run prisma:generate
       - name: Test SMTP fail-closed transport
-        run: npx tsx --test test/smtp.test.ts
+        run: npx tsx --test test/smtp.test.ts test/cowork-notify.test.ts
       - name: Verify SMTP probe refuses unapproved delivery
         run: |
           set +e
