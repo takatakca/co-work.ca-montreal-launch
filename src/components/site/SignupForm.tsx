@@ -22,6 +22,7 @@ export function SignupForm({ lang }: { lang: Lang }) {
   const es = usePreferredLocale(lang) === "es";
   const copy = es ? spanishSignup : t.auth.signup;
   const lf = t.leadForm;
+  const esOptions: Record<string,string> = {"Just me":"Solo yo","Day Pass":"Pase diario","Monthly Membership":"Membresía mensual","Dedicated Desk":"Escritorio dedicado","Private Office":"Oficina privada","Meeting Room":"Sala de reuniones"};
 
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", company: "",
@@ -170,17 +171,17 @@ export function SignupForm({ lang }: { lang: Lang }) {
             <div className="grid grid-cols-2 gap-3">
               <Field label={copy.teamSize}>
                 <Select value={form.teamSize} onValueChange={(v) => set("teamSize", v)}>
-                  <SelectTrigger><SelectValue placeholder={lf.select} /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={es ? "Seleccionar" : lf.select} /></SelectTrigger>
                   <SelectContent>
-                    {lf.teamSizeOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    {lf.teamSizeOptions.map((o) => <SelectItem key={o} value={o}>{es ? (esOptions[o] ?? o) : o}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </Field>
               <Field label={copy.interest}>
                 <Select value={form.interest} onValueChange={(v) => set("interest", v)}>
-                  <SelectTrigger><SelectValue placeholder={lf.select} /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={es ? "Seleccionar" : lf.select} /></SelectTrigger>
                   <SelectContent>
-                    {lf.interestOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    {lf.interestOptions.map((o) => <SelectItem key={o} value={o}>{es ? (esOptions[o] ?? o) : o}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </Field>
