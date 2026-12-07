@@ -7,7 +7,7 @@ type Config = { host: string; port: number; user: string; password: string; secu
 const mailbox = (s: string) => /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+$/.test(s);
 const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64');
 
-function reader(socket: Socket) {
+export function reader(socket: Socket) {
   let pending = '', lines: string[] = [], wake: (() => void) | undefined, failed = false;
   const signal = () => { const fn = wake; wake = undefined; fn?.(); };
   const data = (chunk: Buffer) => {
