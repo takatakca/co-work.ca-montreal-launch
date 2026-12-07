@@ -195,6 +195,14 @@ jobs:
         run: npm run prisma:generate
       - name: Test SMTP fail-closed transport
         run: npx tsx --test test/smtp.test.ts
+      - name: Verify SMTP probe refuses unapproved delivery
+        run: |
+          set +e
+          output=$(env -u COWORK_SMTP_PROBE_RECIPIENT -u COWORK_SMTP_PROBE_APPROVED npx tsx scripts/smtp-probe.ts 2>&1)
+          status=$?
+          set -e
+          test "$status" = 2
+          printf '%s\n' "$output" | grep -Fx 'SMTP probe blocked: approved recipient and SMTP configuration required'
       - name: Typecheck independent Fastify API
         run: npm run typecheck
       - name: Verify unconfigured tenant API fails closed
