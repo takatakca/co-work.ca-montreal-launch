@@ -26,7 +26,11 @@ export const env = {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean),
   openaiApiKey: process.env['OPENAI_API_KEY'] ?? '',
-  resendApiKey: process.env['RESEND_API_KEY'] ?? '',
+  smtpHost: process.env['SMTP_HOST'] ?? '',
+  smtpPort: Number(process.env['SMTP_PORT'] ?? 587),
+  smtpUser: process.env['SMTP_USER'] ?? '',
+  smtpPassword: process.env['SMTP_PASSWORD'] ?? '',
+  smtpSecure: process.env['SMTP_SECURE'] === 'true',
   notificationFrom: process.env['NOTIFICATION_FROM_EMAIL'] ?? '',
   googleCalendarClientId: process.env['GOOGLE_CALENDAR_CLIENT_ID'] ?? '',
   crmWebhookUrl: process.env['CRM_WEBHOOK_URL'] ?? '',
@@ -35,12 +39,14 @@ export const env = {
 
 export const isProd = env.nodeEnv === 'production';
 
+export const smtpConfigured = () => Boolean(env.smtpHost && env.smtpUser && env.smtpPassword && env.notificationFrom && Number.isInteger(env.smtpPort) && env.smtpPort > 0 && env.smtpPort <= 65535);
+
 export const featureFlags = () => ({
   aiSearchEnabled: true,
   voiceSearchEnabled: true,
   bookingRequestsEnabled: Boolean(env.databaseUrl),
   leadCaptureEnabled: Boolean(env.databaseUrl),
-  emailNotificationsEnabled: Boolean(env.resendApiKey),
+  emailNotificationsEnabled: smtpConfigured(),
   calendarIntegrationEnabled: Boolean(env.googleCalendarClientId),
   crmIntegrationEnabled: Boolean(env.crmWebhookUrl),
   paymentsEnabled: false,
