@@ -114,6 +114,10 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           <li>Vous proposer des options d'espace pertinentes.</li>
           <li>Améliorer le site et nos communications.</li>
         </ul>
+        <h2>Responsable de la protection des renseignements personnels</h2>
+        <p>Pierre Lévesque est le responsable désigné. Les demandes de confidentialité lui sont destinées.</p>
+        <h2>Témoins et préférences</h2>
+        <p>Les événements analytiques facultatifs du site sont désactivés sans consentement. Vous pouvez accepter, refuser ou retirer votre consentement dans les préférences de confidentialité au bas de cette page.</p>
         <h2>Vos droits</h2>
         <p>
           Vous pouvez en tout temps demander l'accès, la correction ou la suppression
@@ -138,6 +142,10 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           <li>Send you relevant workspace options.</li>
           <li>Improve the site and our communications.</li>
         </ul>
+        <h2>Privacy officer</h2>
+        <p>Pierre Lévesque is the designated privacy officer. Privacy requests are intended for his attention.</p>
+        <h2>Cookies and preferences</h2>
+        <p>Optional website analytics events are disabled without consent. You may accept, refuse or withdraw consent in the privacy preferences at the bottom of this page.</p>
         <h2>Your rights</h2>
         <p>
           You may request access, correction, or deletion of your data using the
