@@ -27,7 +27,7 @@ function reader(socket: Socket) {
       const result: string[] = [];
       for (;;) {
         while (!lines.length && !failed) await new Promise<void>(resolve => { wake = resolve; });
-        if (failed) throw new Error('SMTP connection failed');
+        if (!lines.length && failed) throw new Error('SMTP connection failed');
         const line = lines.shift()!;
         if (!/^\d{3}[ -]/.test(line) || !expected.includes(Number(line.slice(0, 3)))) throw new Error('SMTP rejected command');
         result.push(line);
