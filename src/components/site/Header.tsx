@@ -35,6 +35,7 @@ function LangToggle({ className = "", preferred, setPreferred }: { className?: s
   const switchTo = (target: Lang | "es") => {
     setPreferred(target);
     try { localStorage.setItem("cowork.preferred.locale", target); localStorage.setItem("cowork.help.locale", target); } catch { /* storage unavailable */ }
+    window.dispatchEvent(new Event("cowork:locale"));
     if (target === "es") return;
     if (target === lang) return;
     const next = LANG_URL_MAP[target][location.pathname];
