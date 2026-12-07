@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import type { Lang } from "@/i18n/translations";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
+import { spanishLogin } from "@/i18n/spanish-auth";
 import { useT } from "@/i18n/LanguageProvider";
 import { PAGE_URLS } from "@/lib/seo";
 
@@ -19,7 +21,8 @@ export function AuthLayout({
 }) {
   const { t } = useT();
   const home = lang === "fr" ? PAGE_URLS.frMontreal : PAGE_URLS.home;
-  const benefits = t.auth.login.benefits;
+  const es = usePreferredLocale(lang) === "es";
+  const benefits = es ? spanishLogin.benefits : t.auth.login.benefits;
 
   return (
     <div className="min-h-screen bg-background text-foreground grid lg:grid-cols-2">
@@ -30,7 +33,7 @@ export function AuthLayout({
         </Link>
         <div className="z-10 space-y-6 max-w-md">
           <h2 className="font-display text-4xl leading-tight">
-            {lang === "fr"
+            {es ? "Espacios de coworking flexibles en el corazón de Montreal." : lang === "fr"
               ? "Espaces de coworking flexibles au cœur de Montréal."
               : "Flexible coworking in the heart of Montreal."}
           </h2>
@@ -63,7 +66,7 @@ export function AuthLayout({
           <div className="mt-8">{children}</div>
           <div className="mt-10 text-xs text-muted-foreground">
             <Link to={home} className="hover:text-foreground underline underline-offset-2">
-              {t.auth.login.backHome}
+              {es ? spanishLogin.backHome : t.auth.login.backHome}
             </Link>
           </div>
         </div>
