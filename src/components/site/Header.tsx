@@ -30,9 +30,16 @@ const LANG_URL_MAP: Record<Lang, Record<string, string>> = {
 
 function LangToggle({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = useT();
+  const [preferred, setPreferred] = useState<Lang | "es">(lang);
+  useEffect(() => {
+    try { const saved = localStorage.getItem("cowork.preferred.locale") || navigator.language.toLowerCase().split("-")[0]; if (saved === "fr" || saved === "en" || saved === "es") setPreferred(saved); } catch { /* storage unavailable */ }
+  }, []);
   const location = useLocation();
   const navigate = useNavigate();
-  const switchTo = (target: Lang) => {
+  const switchTo = (target: Lang | "es") => {
+    setPreferred(target);
+    try { localStorage.setItem("cowork.preferred.locale", target); localStorage.setItem("cowork.help.locale", target); } catch { /* storage unavailable */ }
+    if (target === "es") return;
     if (target === lang) return;
     const next = LANG_URL_MAP[target][location.pathname];
     setLang(target);
@@ -40,13 +47,14 @@ function LangToggle({ className = "" }: { className?: string }) {
   };
   return (
     <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex rounded-full border border-border overflow-hidden text-xs font-medium ${className}`}>
-      {(["en", "fr"] as const).map((l) => (
-        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={lang === l}
-          aria-label={l === "en" ? "English" : "Français"}
-          className={`px-2.5 py-1 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
-          {t.languageToggle[l]}
+      {(["fr", "en", "es"] as const).map((l) => (
+        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={preferred === l}
+          aria-label={l === "en" ? "English" : l === "fr" ? "Français" : "Español — traducción parcial"}
+          className={`px-2.5 py-1 transition-colors ${preferred === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
+          {l.toUpperCase()}
         </button>
       ))}
+      {preferred === "es" && <span lang="es" className="px-2 py-1">Traducción parcial</span>}
     </div>
   );
 }
