@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { VoiceSearchButton } from "@/components/ai/VoiceSearchButton";
 import { SearchResultsPanel } from "@/components/search/SearchResultsPanel";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
 import { useT } from "@/i18n/LanguageProvider";
 import { aiCopy } from "@/i18n/ai";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
@@ -35,7 +36,8 @@ export type MarketplaceSearchProps = {
 
 export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearched }: MarketplaceSearchProps) {
   const { lang } = useT();
-  const c = aiCopy[lang].search;
+  const es = usePreferredLocale(lang) === "es";
+  const c = es ? { ...aiCopy[lang].search, suggestionsTitle:"Sugerencias",errorTitle:"Búsqueda no disponible",errorBody:"Inténtalo de nuevo más tarde.",retry:"Reintentar" } : aiCopy[lang].search;
   const compact = variant === "modal";
 
   const [query, setQuery] = useState("");
@@ -55,7 +57,7 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const placeholder = useMemo(() => M.search.placeholders[lang][0], [lang]);
+  const placeholder = useMemo(() => es ? "Buscar oficinas y salas en Montreal" : M.search.placeholders[lang][0], [lang,es]);
 
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus();
@@ -140,7 +142,7 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
         onSubmit={(e) => { e.preventDefault(); void run(query); }}
         className="rounded-[1.75rem] border border-border bg-card/95 p-2.5 shadow-[0_30px_80px_-50px_rgba(15,25,55,0.65)] backdrop-blur sm:p-3"
       >
-        <label htmlFor={`mkt-q-${variant}`} className="sr-only">{M.search.query[lang]}</label>
+        <label htmlFor={`mkt-q-${variant}`} className="sr-only">{(es ? "Buscar espacios" : M.search.query[lang])}</label>
         <div className="flex items-center gap-2">
           <Search className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -165,7 +167,7 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
             className="h-12 shrink-0 gap-2 rounded-full px-5"
           >
             {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
-            <span className="hidden sm:inline">{searching ? M.search.searching[lang] : M.search.submit[lang]}</span>
+            <span className="hidden sm:inline">{searching ? (es ? "Buscando…" : M.search.searching[lang]) : (es ? "Buscar" : M.search.submit[lang])}</span>
           </Button>
         </div>
 
@@ -204,31 +206,31 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
             className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground/75 transition-colors hover:text-foreground"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">{showFilters ? M.search.less[lang] : M.search.more[lang]}</span>
+            <span className="hidden sm:inline">{showFilters ? (es ? "Menos filtros" : M.search.less[lang]) : (es ? "Más filtros" : M.search.more[lang])}</span>
           </button>
         </div>
 
         {showFilters && (
           <div className="grid gap-3 px-1 pb-1 pt-3 sm:grid-cols-2 lg:grid-cols-4">
             <SelectField
-              id="mkt-loc" label={M.search.location[lang]} value={locationSlug} onChange={setLocationSlug}
-              options={[{ value: "", label: M.search.anyLocation[lang] }, ...locations.map((l) => ({ value: l.slug, label: l.name[lang] }))]}
+              id="mkt-loc" label={(es ? "Ubicación" : M.search.location[lang])} value={locationSlug} onChange={setLocationSlug}
+              options={[{ value: "", label: (es ? "Cualquier ubicación" : M.search.anyLocation[lang]) }, ...locations.map((l) => ({ value: l.slug, label: l.name[lang] }))]}
             />
             <SelectField
-              id="mkt-team" label={M.search.teamSize[lang]} value={teamSize} onChange={setTeamSize}
-              options={[{ value: "", label: M.search.anyTeam[lang] }, ...TEAM_SIZES.map((t) => ({ value: t, label: t }))]}
+              id="mkt-team" label={(es ? "Tamaño del equipo" : M.search.teamSize[lang])} value={teamSize} onChange={setTeamSize}
+              options={[{ value: "", label: (es ? "Cualquier tamaño" : M.search.anyTeam[lang]) }, ...TEAM_SIZES.map((t) => ({ value: t, label: t }))]}
             />
             <SelectField
-              id="mkt-budget" label={M.search.budget[lang]} value={budget} onChange={setBudget}
-              options={[{ value: "", label: M.search.anyBudget[lang] }, ...BUDGETS.map((b) => ({ value: b.id, label: b.label[lang] }))]}
+              id="mkt-budget" label={(es ? "Presupuesto" : M.search.budget[lang])} value={budget} onChange={setBudget}
+              options={[{ value: "", label: (es ? "Cualquier presupuesto" : M.search.anyBudget[lang]) }, ...BUDGETS.map((b) => ({ value: b.id, label: b.label[lang] }))]}
             />
             <div>
-              <Label htmlFor="mkt-when" className="mb-1.5 block text-xs text-muted-foreground">{M.search.when[lang]}</Label>
+              <Label htmlFor="mkt-when" className="mb-1.5 block text-xs text-muted-foreground">{(es ? "Fecha" : M.search.when[lang])}</Label>
               <Input id="mkt-when" type="date" value={when} onChange={(e) => setWhen(e.target.value)} className="h-11" />
             </div>
             <div className="sm:col-span-2 lg:col-span-4">
               <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={reset}>
-                {M.search.reset[lang]}
+                {(es ? "Restablecer" : M.search.reset[lang])}
               </Button>
             </div>
           </div>
@@ -237,7 +239,7 @@ export function MarketplaceSearch({ variant = "hero", autoFocus = false, onSearc
 
       {comingSoonSelected && (
         <p className="mt-3 rounded-2xl border border-border bg-muted/60 px-4 py-3 text-xs text-muted-foreground">
-          {M.search.comingSoonNote[lang]}
+          {(es ? "Esta categoría aún no está disponible." : M.search.comingSoonNote[lang])}
         </p>
       )}
 
