@@ -10,6 +10,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { siteConfig } from "@/config/site";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
+import { spanishSignup, spanishAuthUnavailable } from "@/i18n/spanish-auth";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { dashboardPath, getSession, isValidEmail, loginPath, safeRedirect, sendSignupOtp, signInWithGoogle } from "@/lib/auth";
@@ -17,7 +19,8 @@ import { trackEvent } from "@/lib/analytics";
 
 export function SignupForm({ lang }: { lang: Lang }) {
   const { t } = useT();
-  const copy = t.auth.signup;
+  const es = usePreferredLocale(lang) === "es";
+  const copy = es ? spanishSignup : t.auth.signup;
   const lf = t.leadForm;
 
   const [form, setForm] = useState({
@@ -109,7 +112,7 @@ export function SignupForm({ lang }: { lang: Lang }) {
     return (
       <AuthLayout lang={lang} eyebrow={copy.eyebrow} title={copy.title}>
         <p role="status" className="rounded-2xl border border-border bg-secondary p-6 text-sm text-muted-foreground">
-          {lang === "fr"
+          {es ? spanishAuthUnavailable : lang === "fr"
             ? "Les comptes seront disponibles lorsque la connexion sécurisée TAKATAK sera activée. Aucune inscription ni connexion n'est ouverte actuellement."
             : "Accounts will be available once secure TAKATAK access is connected. Sign-in and registration are not open yet."}
         </p>
