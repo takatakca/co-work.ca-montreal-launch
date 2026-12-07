@@ -59,6 +59,11 @@ export function LeadForm() {
     const teamSize = String(fd.get("teamSize") || "");
     const hood = String(fd.get("hood") || "");
     const sensitiveRequest = requestKind === "privacy" || requestKind === "accessibility";
+    const rightsAction = String(fd.get("rightsAction") || "");
+    if (requestKind === "privacy" && !["access","rectification","deletion","withdrawal"].includes(rightsAction)) {
+      setErrors({rightsAction: es ? "Seleccione un derecho" : lang === "fr" ? "Sélectionnez un droit" : "Select a right"}); return;
+    }
+    const message = (requestKind === "privacy" ? `[privacy:${rightsAction}]\n` : "") + String(fd.get("message") || "");
 
     const trackSuccess = () => trackEvent(analyticsEvents.leadFormSubmit, {
       workspaceInterest: interest,
@@ -103,7 +108,7 @@ export function LeadForm() {
               teamSize: teamSize || null,
               workspaceInterest: interest || null,
               preferredNeighborhood: hood || null,
-              message: String(fd.get("message") || "") || null,
+              message: message || null,
               language: lang,
               sourcePage: sourcePath,
               ...(siteConfig.coworkTenantApiEnabled ? { requestKind, consent: true } : {}),
@@ -157,7 +162,7 @@ export function LeadForm() {
       );
 
       setSubmitted(true);
-      trackSuccess();
+      if (!sensitiveRequest) trackSuccess();
     } catch (err) {
       setSubmitError(es ? "No se pudo enviar la solicitud. Inténtelo más tarde." : err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -219,6 +224,20 @@ export function LeadForm() {
                     ? "Le traitement sécurisé de cette catégorie de demande sera disponible après l'activation du service."
                     : "Secure handling for this request category will become available after the service is activated."}
                 </p>
+              )}
+              {requestKind === "privacy" && (
+                <div className="sm:col-span-2">
+                  <Label htmlFor="rightsAction">{es?"Derecho solicitado":lang==="fr"?"Droit demandé":"Requested right"}</Label>
+                  <select id="rightsAction" name="rightsAction" required className="mt-1 w-full rounded border bg-background p-2">
+                    <option value="">{es?"Seleccionar":lang==="fr"?"Sélectionner":"Select"}</option>
+                    <option value="access">{es?"Acceso":lang==="fr"?"Accès":"Access"}</option>
+                    <option value="rectification">{es?"Rectificación":lang==="fr"?"Rectification":"Correction"}</option>
+                    <option value="deletion">{es?"Supresión":lang==="fr"?"Suppression":"Deletion"}</option>
+                    <option value="withdrawal">{es?"Retirar consentimiento":lang==="fr"?"Retrait du consentement":"Withdraw consent"}</option>
+                  </select>
+                  {errors.rightsAction && <p className="text-destructive text-sm">{errors.rightsAction}</p>}
+                  <p className="mt-2 text-sm text-muted-foreground">{es?"No adjunte documentos de identidad. Verificaremos su identidad por un canal seguro.":lang==="fr"?"Ne transmettez pas de pièce d’identité. Votre identité sera vérifiée par un canal sécurisé.":"Do not submit identity documents. Your identity will be verified through a secure channel."}</p>
+                </div>
               )}
               {requestKind === "workspace" && (
                 <>
