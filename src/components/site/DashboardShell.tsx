@@ -2,13 +2,16 @@ import { Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/site/PageShell";
 import { useSession } from "@/hooks/use-session";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
+import { spanishDashboard } from "@/i18n/spanish-auth";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { loginPath, signOut } from "@/lib/auth";
 
 export function DashboardShell({ lang }: { lang: Lang }) {
   const { t } = useT();
-  const copy = t.auth.dashboard;
+  const es = usePreferredLocale(lang) === "es";
+  const copy = es ? spanishDashboard : t.auth.dashboard;
   const session = useSession();
 
   return (
