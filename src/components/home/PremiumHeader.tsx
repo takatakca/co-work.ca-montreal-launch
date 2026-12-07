@@ -4,6 +4,7 @@ import { Menu, X, Search, LogIn, LayoutDashboard, ShieldCheck, Store } from "luc
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MarketplaceSearch } from "@/components/search/MarketplaceSearch";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { PAGE_URLS } from "@/lib/seo";
@@ -40,7 +41,11 @@ function LangToggle({ className = "" }: { className?: string }) {
   const { lang, setLang, t } = useT();
   const location = useLocation();
   const navigate = useNavigate();
-  const switchTo = (target: Lang) => {
+  const preferred = usePreferredLocale(lang);
+  const switchTo = (target: Lang | "es") => {
+    try { localStorage.setItem("cowork.preferred.locale",target); localStorage.setItem("cowork.help.locale",target); } catch {}
+    window.dispatchEvent(new Event("cowork:locale"));
+    if (target === "es") return;
     if (target === lang) return;
     const next = LANG_URL_MAP[target][location.pathname];
     setLang(target);
@@ -48,11 +53,11 @@ function LangToggle({ className = "" }: { className?: string }) {
   };
   return (
     <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex overflow-hidden rounded-full border border-border text-xs font-medium ${className}`}>
-      {(["en", "fr"] as const).map((l) => (
-        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={lang === l}
-          aria-label={l === "en" ? "English" : "Français"}
-          className={`min-h-[36px] px-3 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
-          {t.languageToggle[l]}
+      {(["fr", "en", "es"] as const).map((l) => (
+        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={preferred === l}
+          aria-label={l === "en" ? "English" : l === "fr" ? "Français" : "Español (traducción parcial)"}
+          className={`min-h-[36px] px-3 transition-colors ${preferred === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
+          {l.toUpperCase()}
         </button>
       ))}
     </div>
@@ -61,6 +66,7 @@ function LangToggle({ className = "" }: { className?: string }) {
 
 export function PremiumHeader() {
   const { t, lang } = useT();
+  const es = usePreferredLocale(lang) === "es";
   const session = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -101,12 +107,12 @@ export function PremiumHeader() {
   }, []);
 
   const nav: { label: string; to?: string; href?: string }[] = [
-    { label: M.nav.find[lang], href: "#categories" },
-    { label: M.nav.meeting[lang], to: lang === "fr" ? "/fr/salles-reunion/montreal-qc" : "/meeting-rooms/montreal-qc" },
-    { label: M.nav.offices[lang], to: lang === "fr" ? "/fr/bureau-prive/montreal-qc" : "/private-office/montreal-qc" },
-    { label: M.nav.list[lang], to: operatorPath(lang) },
-    { label: M.nav.concierge[lang], href: "#concierge" },
-    { label: M.nav.pricing[lang], href: "#products" },
+    { label: (es ? "Buscar espacios" : M.nav.find[lang]), href: "#categories" },
+    { label: (es ? "Salas de reuniones" : M.nav.meeting[lang]), to: lang === "fr" ? "/fr/salles-reunion/montreal-qc" : "/meeting-rooms/montreal-qc" },
+    { label: (es ? "Oficinas privadas" : M.nav.offices[lang]), to: lang === "fr" ? "/fr/bureau-prive/montreal-qc" : "/private-office/montreal-qc" },
+    { label: (es ? "Publicar un espacio" : M.nav.list[lang]), to: operatorPath(lang) },
+    { label: (es ? "Asistencia" : M.nav.concierge[lang]), href: "#concierge" },
+    { label: (es ? "Precios" : M.nav.pricing[lang]), href: "#products" },
   ];
 
   const AuthButtons = ({ inMobile = false }: { inMobile?: boolean }) => {
@@ -161,7 +167,7 @@ export function PremiumHeader() {
               className="hidden min-h-[40px] items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground lg:inline-flex"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              {M.nav.searchShortcut[lang]}
+              {(es ? "Buscar" : M.nav.searchShortcut[lang])}
               <kbd className="ml-2 rounded border border-border bg-background px-1.5 text-[10px]">/</kbd>
             </button>
           </div>
@@ -180,16 +186,16 @@ export function PremiumHeader() {
             <LangToggle />
             <AuthButtons />
             <Button asChild size="sm" className="gap-2 rounded-full bg-accent text-accent-foreground hover:opacity-90">
-              <Link to={operatorPath(lang)}><Store className="h-4 w-4" aria-hidden="true" /> {M.nav.list[lang]}</Link>
+              <Link to={operatorPath(lang)}><Store className="h-4 w-4" aria-hidden="true" /> {(es ? "Publicar un espacio" : M.nav.list[lang])}</Link>
             </Button>
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
-            <button type="button" aria-label={M.nav.search[lang]} onClick={() => setSearchOpen(true)}
+            <button type="button" aria-label={(es ? "Buscar" : M.nav.search[lang])} onClick={() => setSearchOpen(true)}
               className="grid h-11 w-11 place-items-center rounded-full hover:bg-muted">
               <Search className="h-5 w-5" aria-hidden="true" />
             </button>
-            <button type="button" aria-label={open ? M.nav.close[lang] : M.nav.menu[lang]} aria-expanded={open} aria-controls="mobile-nav"
+            <button type="button" aria-label={open ? (es ? "Cerrar menú" : M.nav.close[lang]) : (es ? "Abrir menú" : M.nav.menu[lang])} aria-expanded={open} aria-controls="mobile-nav"
               onClick={() => setOpen((v) => !v)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-muted">
               {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
@@ -209,7 +215,7 @@ export function PremiumHeader() {
               <div className="pt-3"><LangToggle /></div>
               <div className="flex flex-wrap gap-2 pt-3"><AuthButtons inMobile /></div>
               <Button asChild size="lg" className="mt-3 gap-2 rounded-full bg-accent text-accent-foreground hover:opacity-90">
-                <Link to={operatorPath(lang)} onClick={() => setOpen(false)}><Store className="h-4 w-4" aria-hidden="true" /> {M.nav.list[lang]}</Link>
+                <Link to={operatorPath(lang)} onClick={() => setOpen(false)}><Store className="h-4 w-4" aria-hidden="true" /> {(es ? "Publicar un espacio" : M.nav.list[lang])}</Link>
               </Button>
             </div>
           </div>
