@@ -21,11 +21,13 @@ cp .env.example .env   # fill in DATABASE_URL + Supabase values
 
 See `.env.example`. Required: `DATABASE_URL`, `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET_OR_JWKS_URL`, `FRONTEND_URL`.
-Optional keys (`OPENAI_API_KEY`, `RESEND_API_KEY`, `CRM_WEBHOOK_URL`,
+Optional keys (`OPENAI_API_KEY`, SMTP settings, `CRM_WEBHOOK_URL`,
 Google Calendar, Stripe) simply flip the matching feature to
 `setup_required` when missing. Never commit real secrets — only
 `.env.example` is tracked. `OPENAI_API_KEY` is read server-side only and is
 never exposed to the browser.
+
+SMTP only: configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE` and `NOTIFICATION_FROM_EMAIL` in server secrets. Port 587 uses mandatory STARTTLS with SMTP_SECURE=false; port 465 typically uses implicit TLS with SMTP_SECURE=true. TLS certificate validation and AUTH PLAIN over TLS are required. Use a bare verified sender mailbox. SMTP acceptance is not inbox delivery. The isolated tenant API does not automatically enable legacy notification routes. Never commit credentials.
 
 ## Prisma
 
