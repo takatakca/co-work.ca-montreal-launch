@@ -158,6 +158,8 @@ jobs:
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_SMTP_OUTBOX_PROPOSAL.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-outbox-tests.sql
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
