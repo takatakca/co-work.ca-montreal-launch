@@ -23,9 +23,9 @@ test('disposable PostgreSQL readiness and all fixtures require the FINAL TCP ser
   assert.match(step, /docker run -d --name cowork-schema-ci/);
   assert.match(step, /-p 127\.0\.0\.1:15432:5432/);
   assert.match(step, /POSTGRES_DB=cowork_ci/);
-  assert.equal((step.match(/psql -h 127\.0\.0\.1/g) || []).length, 6,
-    'two readiness checks and four SQL fixture checks must use TCP');
-  assert.equal((step.match(/docker exec (-i )?-e PGPASSWORD=cowork-local-only/g) || []).length, 6);
+  assert.equal((step.match(/psql -h 127\.0\.0\.1/g) || []).length, 8,
+    'two readiness checks and six SQL fixture checks must use TCP');
+  assert.equal((step.match(/docker exec (-i )?-e PGPASSWORD=cowork-local-only/g) || []).length, 8);
   assert.doesNotMatch(step, /docker exec (?:-i )?cowork-schema-ci psql/,
     'do not accept temporary Unix-socket bootstrap as test DB readiness');
 });
@@ -36,6 +36,8 @@ test('RLS and real Fastify ingress still run against the isolated CI-only databa
     'docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql',
     'scripts/sql/cowork-isolation-tests.sql',
     'scripts/sql/cowork-ci-api-login.sql',
+    'docs/sql/CO_WORK_SMTP_OUTBOX_PROPOSAL.sql',
+    'scripts/sql/cowork-outbox-tests.sql',
   ]) assert.ok(workflow.includes(fixture), fixture);
   assert.match(workflow, /127\.0\.0\.1:15432\/cowork_ci/);
   assert.match(workflow, /npx tsx --test test\/cowork\.integration\.test\.ts/);
