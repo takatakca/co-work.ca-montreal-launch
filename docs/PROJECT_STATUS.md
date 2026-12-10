@@ -1,3 +1,15 @@
+## Vérification source et état de livraison — 2026-12-10
+
+- **Code testé :** PR #16, branche `fix/smtp-only-20261207`, SHA `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`. Run exact [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) **SUCCESS 3/3** (`verify-static`, `verify-api`, `verify-db-isolation`). Build/verify statique et image Nginx passés; Playwright passe 320/375/390/430 px, vérifie les liens de confidentialité, l'absence de débordement et le panneau d'aide sans requêtes tierces avant consentement.
+- **Régression corrigée :** les trois liens Google Fonts ont été retirés de `src/lib/seo.ts`; `src/styles.css` possède des fontes système de remplacement. Aucun nouveau service tiers ni paramètre production n'a été ajouté.
+- **PR #16 :** reste draft/open. 45 fichiers dans le diff, soit un périmètre plus large que SMTP; revue complète nécessaire avant fusion. Les tests SMTP valident le transport fail-closed et le refus de la sonde sans destinataire approuvé, pas la livraison SMTP réelle en production.
+- **État LIVE :** non attesté. Le contenu public consulté affichait encore les mentions d'aperçu illustratif et l'absence de réservations/inscriptions ouvertes. Aucun manifeste exact same-host schema 2 n'a été obtenu aujourd'hui. Les issues #13 (DNS/routage preview) et #14 (reprise legacy, email/MX, inventaire, Auth/tenant) restent ouvertes; les dernières preuves DNS/HTTP documentées sont datées du 6 décembre. Ne pas interpréter la CI verte comme un déploiement.
+- **Aucune action externe :** aucun merge, déploiement, DNS/MX/Coolify, secret, DB de production, identité, paiement, message ou email envoyé.
+
+**Critère avant 100 % :** approbations distinctes et vérification réversible des changements preview DNS/Coolify (#13), preuve HTTPS stricte du manifeste attendu, puis preuves de restauration legacy, courrier, locaux et droits, Auth/tenant et API (#14). Garder inventaire/Auth/leads désactivés jusque-là.
+
+---
+
 ## État final réellement vérifié — 2026-12-06
 
 - **Source code validé** : `ec8c191258136777c53585e282ce99f00d020da9`, **3/3 jobs GitHub Actions verts** (vrais jobs) dans [47667089052](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47667089052) : `verify-static`, `verify-api`, `verify-db-isolation`, images Docker Nginx/Fastify et RLS PostgreSQL. Contrôles de recherche partageable et de transmission documentaire sans changement source réussis.

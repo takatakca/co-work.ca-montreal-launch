@@ -1,3 +1,17 @@
+## Relève immédiate — CO-WORK — 2026-12-10
+
+**Source vérifié :** PR #16, branche `fix/smtp-only-20261207`, SHA `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`. Le run exact [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) est **SUCCESS, 3/3** : `verify-static`, `verify-api`, `verify-db-isolation`. Le job static a passé TypeScript, build, vérification statique, image Nginx réelle et Playwright. Reçu Playwright : 320, 375, 390 et 430 px; aucune requête tierce avant consentement; test du serveur statique réussi.
+
+**Correctif de cette reprise :** `src/lib/seo.ts` ne charge plus Google Fonts avant le consentement. Les fontes locales/système définies dans `src/styles.css` restent comme fallback. Commit `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`.
+
+**Statut PR :** [PR #16](https://github.com/takatakca/co-work.ca-montreal-launch/pull/16) reste ouverte et en brouillon. Son périmètre est large (45 fichiers), pas un changement SMTP isolé; ce reçu CI ne remplace pas la revue de sécurité/fonctionnelle. API SMTP testée en mode fail-closed; ni acceptation ni livraison réelle à une boîte de production n'est attestée. Ne pas fusionner ou déployer sur la seule base de cette CI.
+
+**LIVE : NON ATTESTÉ / lancement commercial NON AUTORISÉ.** Les issues [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) (DNS preview et routage HTTPS Coolify) et [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) (sauvegarde restaurable de l'ancien site, politique mail/MX, inventaire réel, droits d'opérateurs, Auth et tenant TAKATAK V1) restent ouvertes. Les dernières preuves documentées de #13 datent du 6 décembre et décrivent preview NXDOMAIN/HTTP 418; je n'ai pas obtenu aujourd'hui de manifeste HTTPS same-host qui permettrait de confirmer une nouvelle publication. Aucun changement DNS/MX/Coolify, aucun secret, DB de production, Auth, paiement ou enregistrement client modifié.
+
+**Suite :** approbations distinctes de Matt et vérification de la zone/cible/rollback pour DNS preview, puis autorisation distincte et inspection de la ressource Coolify précise. Après résolution seulement : CI exacte, manifeste schema 2 sur HTTPS du même hôte avec sourceDigest + buildConfigDigest + previewSafe + noindex et redirections sûres. Garder tous les drapeaux Auth/inventaire/leads désactivés jusqu'aux preuves #14. Ne pas déclarer 100 % LIVE.
+
+---
+
 2026-12-07 20:29 EST — GitHub/Drive reread. CI 47957855565 on fbcefaec completed 2/3; API and DB success; job 147112325588 logs explicitly outbox isolation PASS. Static job 147112326087 failed guard expected 6 TCP calls actual 8 after two added fixtures; updated guard to require all eight and both new fixture paths. Playwright skipped 0/4. No privacy admin implementation this pass; no production DDL, merge/deploy/email.
 
 2026-12-07 19:53 EST — GitHub/Drive reread; exact 53ec1abf and 0621a526 CI lookups empty. Route integration 1608d02a adds opt-in COWORK_SMTP_OUTBOX_ENABLED, atomic enqueue, 15s scheduler with no overlapping local work and graceful close; default off retains prior best-effort notification. Added disposable SQL isolation/dedup/spoof test and CI wiring. No actual execution yet; no production DDL. Privacy admin operations remain pending. No merge/deploy/email.

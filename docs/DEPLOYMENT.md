@@ -1,3 +1,14 @@
+## Reçu CI récent — 2026-12-10 (PR #16; ne vaut pas déploiement)
+
+- Source exacte `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`, [CI 48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) : **3/3 jobs réussis**. `verify-static` valide build + image Nginx et Playwright mobile (320, 375, 390, 430 px); aucune requête tierce avant consentement. `verify-api` et `verify-db-isolation` réussis.
+- Correction : retrait des Google Fonts tiers pré-consentement; les fallbacks locaux/système subsistent.
+- PR #16 reste draft; 45 fichiers modifiés, revue nécessaire. Aucun workflow de déploiement n'a été exécuté et aucun manifeste HTTPS actuel n'a été attesté.
+- #13/#14 restent ouvertes. Ne pas toucher DNS/MX/Coolify ni déclencher lancement commercial sans les autorisations et preuves exigées. Aucune mutation de production effectuée.
+
+**Suite exacte :** approbations individuelles et vérifiables pour DNS preview et routage Coolify; après réparation, attestation schema 2 sur le même host avec digests exacts, previewSafe/noindex/HTTPS. Poursuivre séparément legacy backup/restore, mail, inventaire authentique, Auth/tenant et API avant toute ouverture au public.
+
+---
+
 ## Priorités de livraison restantes après la CI complète
 
 1. **DNS de prévisualisation** (#13) : Matt autorise individuellement la restauration d'un enregistrement `preview` avec zone/cible Coolify actuelle vérifiée, export et rollback; ne pas changer racine/www/MX.
