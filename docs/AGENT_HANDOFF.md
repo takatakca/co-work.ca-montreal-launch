@@ -1,3 +1,27 @@
+## Relève immédiate — 2026-12-11 — état exact
+
+**Dépôt / PR :** [takatakca/co-work.ca-montreal-launch](https://github.com/takatakca/co-work.ca-montreal-launch), [PR #16](https://github.com/takatakca/co-work.ca-montreal-launch/pull/16), toujours ouverte et en brouillon. Branche `fix/smtp-only-20261207`, dernier HEAD `6f78f460673b4a693fd877c565a221b589aacff3`.
+
+**CI / source :** source applicative `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`, [run exact 48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) : **3/3 SUCCÈS** (`verify-static`, `verify-api`, `verify-db-isolation`). Le job static comprend TypeScript, build, vérification statique, image Nginx et Playwright; les quatre largeurs 320/375/390/430 sont passées, sans requête tierce avant consentement. Le correctif retire les appels à Google Fonts pré-consentement; les fallbacks système restent disponibles.
+
+**Filiation du HEAD :** le commit `6f78f460...` et ce nouvel addendum ne modifient que `WORKLOG.md` et des fichiers Markdown racine sous `docs/`. La comparaison GitHub entre le SHA source testé et le HEAD après le premier addendum indiquait un commit d'avance et uniquement cinq notes Markdown. Le garde `scripts/ops/verify-docs-only-forward.sh` autorise ces seuls changements documentaires descendants après CI exacte. Aucun code, SQL, dépendance, workflow ou configuration runtime n'a été modifié depuis le SHA testé. PR #16 reste draft; sa diff fonctionnelle est large et doit encore faire l'objet d'une revue avant toute fusion.
+
+**Contrôle LIVE indépendant du 2026-12-11 :** tentatives HTTPS GET sans authentification vers `https://co-work.ca/__release.json`, `https://www.co-work.ca/__release.json` et `https://preview.co-work.ca/__release.json`. Les trois ont échoué dans le résolveur DNS de ce runtime (`curl: (6) Could not resolve host`). Ceci n'établit PAS un NXDOMAIN vu du public, mais ne permet aucune lecture de manifeste ni attestation LIVE. Les issues [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) et [#14](https://github.com/takatakca/co-work.ca-montreal-launch/issues/14) restent ouvertes.
+
+**Drive :** recherche de l'intégration officielle Google Drive/Docs : statut `DISABLED_BY_ADMIN`, politique `NOT_AVAILABLE`, non installée. Aucun outil Google Drive ne figure dans les actions disponibles; les notes Drive ne peuvent pas être modifiées depuis cette session. Référence historique Drive présente dans les notes projet, mais aucune mise à jour n'a été faite ni prétendue.
+
+**Aucune action externe/production :** aucun merge, déploiement, DNS/MX/Coolify, secret, production DB, Auth, client, paiement, SMTP réel, courriel ou achat. Aucun reset.
+
+---
+
+**Blocages exacts restants :**
+1. **#13 — preview LIVE :** accès/opérateur capable de vérifier la zone DNS autoritaire et la ressource Coolify précise; accord de Matt distinct pour toute modification preview DNS et tout changement de routage HTTPS; cible vérifiée, sauvegarde/export/rollback; ensuite lecture du même hôte HTTPS `/__release.json` schema 2 avec `sourceDigest` actuel, `buildConfigDigest` approuvé, `previewSafe=true`, noindex et redirections saines. Le résolveur local actuel ne permet pas cette vérification.
+2. **#14 — lancement commercial/tenant :** sauvegarde hors site restaurable du site MochaHost avec répétition de restauration; inventaire DNS/MX/mail, confirmation d'une boîte de réception; bureaux réels de Montréal avec droits d'opérateur, adresses, prix, disponibilité et droits médias/textes bilingues; UUID/tenant TAKATAK V1, memberships et DB login à privilèges restreints approuvés; migration identités/Auth/Google/OTP et callbacks E2E; API HTTPS tenant E2E avec consentement, idempotence, isolation inter-tenant et statuts d'admin; SMTP de production accepté puis livraison réelle testée par un opérateur autorisé. Garder inventaire/Auth/leads et paiements désactivés jusque-là.
+3. **PR #16 :** revue des 45 fichiers du diff, validation complète du transport SMTP et de son branchement aux notifications leads, puis revue/approbation avant de retirer le statut draft. CI verte seule ne suffit pas.
+4. **Google Drive :** administrateur de l'espace doit réactiver le connecteur Google Drive; après cela seulement, la note miroir pourra être synchronisée.
+
+**Verdict :** code et tests indépendants vérifiés; **pas 100 % LIVE**, pas de livraison commerciale prouvée. Aucun fait manquant ne doit être remplacé par une valeur ou une disponibilité inventée.
+
 ## Relève immédiate — CO-WORK — 2026-12-10
 
 **Source vérifié :** PR #16, branche `fix/smtp-only-20261207`, SHA `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`. Le run exact [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) est **SUCCESS, 3/3** : `verify-static`, `verify-api`, `verify-db-isolation`. Le job static a passé TypeScript, build, vérification statique, image Nginx réelle et Playwright. Reçu Playwright : 320, 375, 390 et 430 px; aucune requête tierce avant consentement; test du serveur statique réussi.

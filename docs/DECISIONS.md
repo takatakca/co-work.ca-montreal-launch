@@ -1,3 +1,11 @@
+## Décision additionnelle — 2026-12-11
+
+- **CW-049 :** Échec de résolution DNS depuis un runtime d'agent (`curl exit 6`) vers apex/www/preview ne prouve pas un NXDOMAIN public. Ne jamais déduire l'état authoritative DNS ou public à partir de cette seule panne du résolveur local; noter l'absence de preuve LIVE et attendre une lecture HTTPS same-host réussie.
+- **CW-050 :** Le SHA source `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88` avec CI 3/3 réussie reste valable après des commits descendants limités à `WORKLOG.md` et Markdown racine `docs/*.md`, suivant le garde comportemental `verify-docs-only-forward.sh`. Aucun code, workflow, SQL ou runtime ne doit être couvert par cette exception.
+- **CW-051 :** Google Drive/Docs est `DISABLED_BY_ADMIN` et `NOT_AVAILABLE`; ne pas prétendre synchroniser le document tant que l'administrateur n'a pas réactivé le connecteur.
+
+---
+
 ## Décision additionnelle — 2026-12-10
 
 - **CW-047 :** Les polices distantes ne doivent pas déclencher de requêtes tierces avant le consentement. Garder les fallbacks locaux/système et ajouter une preuve Playwright sur plusieurs largeurs; toute réintroduction de fonte externe exige un examen confidentialité et un chargement réellement conditionné au consentement.

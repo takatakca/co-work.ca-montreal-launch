@@ -1,3 +1,17 @@
+## Vérification du 2026-12-11 — source vérifiée, LIVE non attesté
+
+- PR #16 est toujours ouverte et brouillon; HEAD documentaire `6f78f460673b4a693fd877c565a221b589aacff3`.
+- Le SHA de code `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88` passe la CI exacte [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964), **3/3**. Playwright 320/375/390/430 réussi; aucun appel tiers avant consentement.
+- HEAD ultérieur est strictement documentaire (WORKLOG.md et notes Markdown docs/), autorisé par le garde docs-only-forward; aucun code ni workflow n'a changé depuis la CI.
+- Tentatives non authentifiées de lecture HTTPS du manifeste sur apex, www et preview : échec de résolution DNS du runtime (curl exit 6). Ce résultat n'établit pas le DNS public ni NXDOMAIN, et n'est pas une preuve LIVE.
+- Issues #13 (preview DNS/Coolify/manifest) et #14 (legacy backup/restore, mail, locaux réels, Auth/tenant/API) restent ouvertes. PR #16 doit être revue avant fusion; SMTP réel et livrabilité non prouvés.
+- Connecteur Drive/Docs désactivé par l'administrateur, non disponible; aucune note Drive modifiée.
+- Aucun merge, déploiement, DNS/MX, DB/Auth production, SMTP réel, email, achat ou reset.
+
+**Exactement restant :** accès opérateur et autorisations distinctes pour preview DNS et routage Coolify, vérification du manifeste HTTPS schema 2; preuves de sauvegarde/restauration, mail, inventaire authentique et droits, Auth/tenant/API E2E, et acceptation/livraison SMTP; revue approuvée de PR #16; réactivation admin de Google Drive pour synchro du document.
+
+---
+
 ## Vérification source et état de livraison — 2026-12-10
 
 - **Code testé :** PR #16, branche `fix/smtp-only-20261207`, SHA `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`. Run exact [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) **SUCCESS 3/3** (`verify-static`, `verify-api`, `verify-db-isolation`). Build/verify statique et image Nginx passés; Playwright passe 320/375/390/430 px, vérifie les liens de confidentialité, l'absence de débordement et le panneau d'aide sans requêtes tierces avant consentement.

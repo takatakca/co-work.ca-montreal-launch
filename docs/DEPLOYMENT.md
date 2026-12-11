@@ -1,3 +1,13 @@
+## Reçu de vérification du 2026-12-11
+
+- Source code `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`, CI exacte [48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) **3/3 PASS**. Le HEAD PR plus récent ajoute exclusivement des notes Markdown/WORKLOG et reste dans les limites du garde docs-only-forward; pas de nouveau code à re-tester.
+- Tentatives curl HTTPS read-only sur les trois manifestes apex/www/preview échouent par résolution DNS du runtime (exit 6). Ne prouve pas NXDOMAIN public, mais aucun reçu LIVE exploitable n'est disponible.
+- #13/#14 toujours ouvertes; PR #16 draft. Drive connector disabled by admin/not available; aucun changement Drive. Aucun changement externe/production, aucune communication.
+
+**Prochaine preuve de release :** lecture même-host du manifeste schema2 et des digests exacts après vérification autorisée DNS + routeur Coolify. Garder l'environnement commercial verrouillé jusque-là.
+
+---
+
 ## Reçu CI récent — 2026-12-10 (PR #16; ne vaut pas déploiement)
 
 - Source exacte `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88`, [CI 48675475964](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/48675475964) : **3/3 jobs réussis**. `verify-static` valide build + image Nginx et Playwright mobile (320, 375, 390, 430 px); aucune requête tierce avant consentement. `verify-api` et `verify-db-isolation` réussis.
