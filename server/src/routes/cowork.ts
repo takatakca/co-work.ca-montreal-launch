@@ -10,8 +10,7 @@ import { z } from 'zod';
 import { requireCoworkIdentity } from '../lib/cowork-auth.js';
 import { ApiError } from '../lib/errors.js';
 import { enqueue, processOne } from '../lib/cowork-outbox.js';
-import { smtpConfigured } from '../lib/env.js';
-import { sendNotification } from '../lib/cowork-notify.js';
+import { coworkSmtpConfigured, sendNotification } from '../lib/cowork-notify.js';
 import { env, allowedOrigins } from '../lib/env.js';
 import { coworkConfig, coworkDb, requireCoworkConfig } from '../lib/cowork-db.js';
 
@@ -80,12 +79,14 @@ export async function coworkRoutes(app: FastifyInstance) {
     let busy = false;
     let active: Promise<void> | undefined;
     const timer = setInterval(() => {
-      if (busy || !smtpConfigured() || !env.adminEmails[0] || !coworkConfig()) return;
+      const config = coworkConfig();
+      if (busy || !config || !coworkSmtpConfigured(config.tenantId)) return;
       busy = true;
       active = (async () => {
         try {
           const { tenantId } = requireCoworkConfig();
-          await processOne(tenantId, fn => inTenant((tx) => fn(tx)));
+          const outcome = await processOne(tenantId, fn => inTenant((tx) => fn(tx)));
+          if (outcome === 'stale_lease' || outcome === 'dead') app.log.warn({ outcome }, 'CO-WORK outbox requires attention');
         } catch { app.log.warn('CO-WORK outbox processing failed'); }
         finally { busy = false; }
       })();
@@ -183,7 +184,7 @@ export async function coworkRoutes(app: FastifyInstance) {
     reply.header('Cache-Control', 'no-store');
     // Only after committed insertion; never notify on replay or expose personal data.
     const response = reply.code(result.duplicate ? 200 : 201).send(result);
-    if (!durable) void sendNotification(result.duplicate).then(status => {
+    if (!durable) void sendNotification(requireCoworkConfig().tenantId, result.duplicate).then(status => {
       if (status === 'failed') request.log.warn('CO-WORK SMTP notification failed');
     });
     return response;
