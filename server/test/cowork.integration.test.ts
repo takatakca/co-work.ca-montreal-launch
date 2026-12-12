@@ -278,3 +278,63 @@ test('restricted CO-WORK API persists and idempotently retries one synthetic inq
     await closeCoworkDb();
   }
 });
+
+test('outbox concurrent claim, expired lease fencing, retry and acceptance ambiguity on disposable PostgreSQL', async () => {
+  const url = new URL(process.env.COWORK_DATABASE_URL!);
+  assert.equal(url.hostname, '127.0.0.1');
+  assert.equal(url.port, '15432');
+  assert.equal(url.username, 'cowork_app_test');
+  assert.equal(url.pathname, '/cowork_ci');
+  const A='aaaaaaaa-0000-4000-8000-000000000001';
+  const B='bbbbbbbb-0000-4000-8000-000000000002';
+  const { enqueue, claim, finish, processOne } = await import('../src/lib/cowork-outbox.ts');
+  const { env } = await import('../src/lib/env.ts');
+  const old = {...env};
+  const db = new PrismaClient({datasources:{db:{url:url.toString()}}});
+  const tx = <T>(fn: (client: import('@prisma/client').Prisma.TransactionClient)=>Promise<T>) =>
+    db.$transaction(async client => {
+      await client.$queryRaw`SELECT set_config('app.cowork_tenant_id', ${A}, true)`;
+      return fn(client);
+    });
+  try {
+    Object.assign(env,{coworkApiOnly:true,coworkTenantId:A,coworkSmtpTenantId:A,coworkSmtpRecipient:'cowork@example.invalid',smtpHost:'smtp.example.invalid',smtpPort:587,smtpUser:'fixture',smtpPassword:'fixture',notificationFrom:'from@example.invalid'});
+    const lead = await tx(async client => {
+      const rows=await client.$queryRaw<Array<{id:string}>>`INSERT INTO cowork.workspace_leads(tenant_id,first_name,last_name,email,payload_hash) VALUES (${A}::uuid,'Synthetic','Outbox','outbox@example.invalid',${'f'.repeat(64)}) RETURNING id`;
+      await enqueue(client,A,rows[0].id);
+      await enqueue(client,A,rows[0].id);
+      return rows[0].id;
+    });
+    assert.ok(lead);
+    const claims=await Promise.all([tx(client=>claim(client,A)),tx(client=>claim(client,A))]);
+    const lease=claims.find(x=>x!==undefined);
+    assert.ok(lease);
+    assert.equal(claims.filter(Boolean).length,1);
+    assert.equal(await tx(client=>finish(client,B,lease,true)),0);
+    // Simulate the crash window after SMTP accepts but before DB completion.
+    await tx(client=>client.$executeRaw`UPDATE cowork.smtp_outbox SET lease_until=clock_timestamp()-interval '1 second' WHERE id=${lease.id}::uuid`);
+    assert.equal(await tx(client=>finish(client,A,lease,true)),0);
+    const renewed=await tx(client=>claim(client,A));
+    assert.ok(renewed);
+    assert.notEqual(renewed.lease_token,lease.lease_token);
+    assert.equal(renewed.attempts,2);
+    assert.equal(await tx(client=>finish(client,A,lease,true)),0);
+    assert.equal(await tx(client=>finish(client,A,renewed,false)),1);
+    assert.equal(await tx(client=>claim(client,A)),undefined,'retry must respect backoff');
+    await tx(client=>client.$executeRaw`UPDATE cowork.smtp_outbox SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE id=${lease.id}::uuid`);
+    let sends=0;
+    assert.equal(await processOne(B,tx,async()=>{sends++;return 'sent';}),'unconfigured');
+    assert.equal(await processOne(A,tx,async tenant=>{
+      assert.equal(tenant,A); sends++;
+      await tx(client=>client.$executeRaw`UPDATE cowork.smtp_outbox SET lease_until=clock_timestamp()-interval '1 second' WHERE id=${lease.id}::uuid`);
+      return 'sent';
+    }),'stale_lease');
+    assert.equal(await processOne(A,tx,async()=>{sends++;return 'sent';}),'sent');
+    assert.equal(await processOne(A,tx,async()=>{sends++;return 'sent';}),'idle');
+    assert.equal(sends,2,'at-least-once delivery permits duplicate after ambiguous acceptance');
+    const rows=await tx(client=>client.$queryRaw<Array<{state:string;attempts:number}>>`SELECT state,attempts FROM cowork.smtp_outbox WHERE id=${lease.id}::uuid`);
+    assert.deepEqual(rows,[{state:'sent',attempts:4}]);
+  } finally {
+    Object.assign(env,old);
+    await db.$disconnect();
+  }
+});
