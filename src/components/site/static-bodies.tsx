@@ -123,6 +123,7 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           Le service sécurisé de demandes d'accès, de rectification et de suppression n'est pas encore activé.
           Les modalités et le canal de traitement seront publiés avant l'activation de la collecte.
           Ne transmettez aucun renseignement personnel ni document d'identité pendant cette version d'aperçu.
+          Vous pouvez consulter la <a href="/fr/espace-coworking/montreal-qc?request=privacy#lead">rubrique de demandes de confidentialité</a> (navigation uniquement ; aucune demande ne peut être envoyée actuellement).
         </p>
       </>
     ) : (
@@ -152,6 +153,7 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           The secure process for access, correction, and deletion requests is not yet enabled.
           Its procedures and contact channel will be published before data collection is activated.
           Do not submit personal information or identity documents during this preview.
+          You can view the <a href="/coworking-space/montreal-qc?request=privacy#lead">privacy request section</a> (navigation only; requests cannot currently be submitted).
         </p>
       </>
     ),
