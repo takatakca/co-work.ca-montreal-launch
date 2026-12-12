@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import { sendNotification } from './cowork-notify.js';
+import { coworkSmtpConfigured, sendNotification, type NotificationResult } from './cowork-notify.js';
 type Tx = Prisma.TransactionClient;
 type Lease = { id:string; lease_token:string; attempts:number };
 export async function enqueue(tx:Tx, tenant:string, lead:string) {
@@ -20,13 +20,22 @@ export async function claim(tx:Tx, tenant:string):Promise<Lease|undefined> {
 export async function finish(tx:Tx,tenant:string,lease:Lease,sent:boolean) {
  const state=sent?'sent':lease.attempts>=8?'dead':'pending';
  const delay=Math.min(3600,30*2**(lease.attempts-1));
- return tx.$executeRaw`UPDATE cowork.smtp_outbox SET state=${state},lease_token=null,lease_until=null,next_attempt_at=now()+(${delay}::int * interval '1 second') WHERE tenant_id=${tenant}::uuid AND id=${lease.id}::uuid AND state='leased' AND lease_token=${lease.lease_token}::uuid`;
+ return tx.$executeRaw`UPDATE cowork.smtp_outbox SET state=${state},lease_token=null,lease_until=null,next_attempt_at=now()+(${delay}::int * interval '1 second') WHERE tenant_id=${tenant}::uuid AND id=${lease.id}::uuid AND state='leased' AND lease_token=${lease.lease_token}::uuid AND lease_until>clock_timestamp()`;
 }
+export type ProcessResult = 'unconfigured' | 'idle' | 'sent' | 'retry' | 'dead' | 'stale_lease';
 // Caller must supply transactions scoped to the owner-bound tenant; SMTP runs outside the transaction.
-export async function processOne(tenant:string,transaction:<T>(fn:(tx:Tx)=>Promise<T>)=>Promise<T>) {
+// Delivery is at-least-once: a crash after SMTP acceptance but before commit can duplicate a notification.
+export async function processOne(
+ tenant:string,
+ transaction:<T>(fn:(tx:Tx)=>Promise<T>)=>Promise<T>,
+ notify:(tenant:string,duplicate:boolean)=>Promise<NotificationResult> = sendNotification,
+):Promise<ProcessResult> {
+ if(!coworkSmtpConfigured(tenant))return 'unconfigured';
  const lease=await transaction(tx=>claim(tx,tenant));
- if(!lease)return false;
- const result=await sendNotification(false);
- await transaction(tx=>finish(tx,tenant,lease,result==='sent'));
- return true;
+ if(!lease)return 'idle';
+ const result=await notify(tenant,false);
+ const changed=await transaction(tx=>finish(tx,tenant,lease,result==='sent'));
+ if(changed===0)return 'stale_lease';
+ if(changed!==1)throw new Error('CO-WORK outbox unexpected completion count');
+ return result==='sent'?'sent':lease.attempts>=8?'dead':'retry';
 }
