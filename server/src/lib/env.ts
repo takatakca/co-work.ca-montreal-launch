@@ -25,6 +25,9 @@ export const env = {
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean),
+  // Owner-approved notification destination for this dedicated tenant only.
+  coworkSmtpTenantId: process.env['COWORK_SMTP_TENANT_ID'] ?? '',
+  coworkSmtpRecipient: process.env['COWORK_SMTP_RECIPIENT'] ?? '',
   openaiApiKey: process.env['OPENAI_API_KEY'] ?? '',
   smtpHost: process.env['SMTP_HOST'] ?? '',
   smtpPort: Number(process.env['SMTP_PORT'] ?? 587),
