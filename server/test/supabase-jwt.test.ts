@@ -75,6 +75,8 @@ test('unknown KID cannot authenticate unless the exact Supabase Auth API indepen
 });
 
 test('legacy HS256 compatibility uses only the exact project /user endpoint with redirects disabled', async () => {
+  const { publicKey } = await generateKeyPair('ES256');
+  const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'asymmetric-only-kid', alg: 'ES256', use: 'sig' };
   const secret = new TextEncoder().encode('test-only-synthetic-hs256-secret-0123456789');
   const token = await new SignJWT({ role: 'authenticated' })
     .setProtectedHeader({ alg: 'HS256' })
@@ -86,7 +88,7 @@ test('legacy HS256 compatibility uses only the exact project /user endpoint with
     .sign(secret);
   let called = false;
   const verifier = createSupabaseJwtVerifier(CONFIG, {
-    jwksFactory: () => createLocalJWKSet({ keys: [] }),
+    jwksFactory: () => createLocalJWKSet({ keys: [jwk] }),
     fetcher: async (input, init) => {
       called = true;
       assert.equal(String(input), `${ISSUER}/user`);
