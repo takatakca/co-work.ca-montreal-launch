@@ -14,7 +14,7 @@ const CONFIG: SupabaseAuthConfig = {
   coworkAuthProjectRef: PROJECT_REF,
 };
 
-async function es256Token(privateKey: CryptoKey, opts: { issuer?: string; audience?: string; kid?: string } = {}) {
+async function es256Token(privateKey: Parameters<SignJWT['sign']>[0], opts: { issuer?: string; audience?: string; kid?: string } = {}) {
   return new SignJWT({ role: 'authenticated' })
     .setProtectedHeader({ alg: 'ES256', kid: opts.kid ?? 'auth-kid-1' })
     .setIssuer(opts.issuer ?? ISSUER)
