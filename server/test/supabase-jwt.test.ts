@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
+import { createSupabaseJwtVerifier, type SupabaseAuthConfig } from '../src/lib/supabase-jwt.ts';
+
+const PROJECT_REF = 'pcjfahhlozsseqqevimi';
+const BASE = `https://${PROJECT_REF}.supabase.co`;
+const ISSUER = `${BASE}/auth/v1`;
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const CONFIG: SupabaseAuthConfig = {
+  supabaseUrl: BASE,
+  supabaseAnonKey: 'ci-public-anon-key',
+  supabaseJwt: '',
+  coworkAuthProjectRef: PROJECT_REF,
+};
+
+async function es256Token(privateKey: CryptoKey, opts: { issuer?: string; audience?: string; kid?: string } = {}) {
+  return new SignJWT({ role: 'authenticated' })
+    .setProtectedHeader({ alg: 'ES256', kid: opts.kid ?? 'auth-kid-1' })
+    .setIssuer(opts.issuer ?? ISSUER)
+    .setAudience(opts.audience ?? 'authenticated')
+    .setSubject(USER_ID)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey);
+}
+
+test('CO-WORK verifier pins project ref, issuer, audience and allowed asymmetric algorithms', async () => {
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
+  const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'auth-kid-1', alg: 'ES256', use: 'sig' };
+  const requests: string[] = [];
+  const verifier = createSupabaseJwtVerifier(CONFIG, {
+    jwksFactory: (url) => {
+      assert.equal(url.href, `${ISSUER}/.well-known/jwks.json`);
+      return createLocalJWKSet({ keys: [jwk] });
+    },
+    fetcher: async (input) => {
+      requests.push(String(input));
+      return Response.json({ message: 'Invalid JWT' }, { status: 401 });
+    },
+  });
+
+  const valid = await verifier(await es256Token(privateKey));
+  assert.equal(valid.sub, USER_ID);
+  assert.deepEqual(requests, [], 'valid local JWT must not need Auth API fallback');
+
+  await assert.rejects(
+    verifier(await es256Token(privateKey, { issuer: 'https://attacker.example/auth/v1' })),
+    (error: unknown) => (error as { code?: string }).code === 'unauthorized',
+  );
+  await assert.rejects(
+    verifier(await es256Token(privateKey, { audience: 'other-project' })),
+    (error: unknown) => (error as { code?: string }).code === 'unauthorized',
+  );
+  assert.equal(requests.length, 2, 'invalid local tokens must still be checked by the exact Auth project');
+  assert.ok(requests.every((url) => url === `${ISSUER}/user`));
+});
+
+test('unknown KID cannot authenticate unless the exact Supabase Auth API independently accepts the token', async () => {
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
+  const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'auth-kid-1', alg: 'ES256', use: 'sig' };
+  let fallbackCalls = 0;
+  const verifier = createSupabaseJwtVerifier(CONFIG, {
+    jwksFactory: () => createLocalJWKSet({ keys: [jwk] }),
+    fetcher: async () => {
+      fallbackCalls++;
+      return Response.json({ msg: 'Invalid JWT' }, { status: 401 });
+    },
+  });
+  await assert.rejects(
+    verifier(await es256Token(privateKey, { kid: 'unknown-kid' })),
+    (error: unknown) => (error as { code?: string }).code === 'unauthorized',
+  );
+  assert.equal(fallbackCalls, 1);
+});
+
+test('legacy HS256 compatibility uses only the exact project /user endpoint with redirects disabled', async () => {
+  const secret = new TextEncoder().encode('test-only-synthetic-hs256-secret-0123456789');
+  const token = await new SignJWT({ role: 'authenticated' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(ISSUER)
+    .setAudience('authenticated')
+    .setSubject(USER_ID)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(secret);
+  let called = false;
+  const verifier = createSupabaseJwtVerifier(CONFIG, {
+    jwksFactory: () => createLocalJWKSet({ keys: [] }),
+    fetcher: async (input, init) => {
+      called = true;
+      assert.equal(String(input), `${ISSUER}/user`);
+      assert.equal(init?.redirect, 'manual');
+      assert.equal(init?.cache, 'no-store');
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get('apikey'), CONFIG.supabaseAnonKey);
+      assert.equal(headers.get('cache-control'), 'no-store');
+      assert.equal(headers.get('authorization'), `Bearer ${token}`);
+      return Response.json({ id: USER_ID, email: 'test@example.invalid' });
+    },
+  });
+  const claims = await verifier(token);
+  assert.equal(called, true);
+  assert.equal(claims.sub, USER_ID);
+  assert.equal(claims.email, 'test@example.invalid');
+});
+
+test('rejects a Supabase URL whose host does not match the explicit project ref', async () => {
+  let calls = 0;
+  const verifier = createSupabaseJwtVerifier({
+    ...CONFIG,
+    supabaseUrl: 'https://other-project.supabase.co',
+  }, {
+    fetcher: async () => { calls++; return Response.json({ id: USER_ID }); },
+  });
+  await assert.rejects(
+    verifier('not-even-a-jwt'),
+    (error: unknown) => (error as { code?: string }).code === 'auth_not_configured',
+  );
+  assert.equal(calls, 0);
+});
+
+test('rejects an explicit cross-origin JWKS URL instead of trusting it', async () => {
+  let calls = 0;
+  const verifier = createSupabaseJwtVerifier({
+    ...CONFIG,
+    supabaseJwt: 'https://attacker.example/jwks.json',
+  }, {
+    fetcher: async () => { calls++; return Response.json({ msg: 'Invalid JWT' }, { status: 401 }); },
+  });
+  await assert.rejects(
+    verifier('not-even-a-jwt'),
+    (error: unknown) => (error as { code?: string }).code === 'auth_not_configured',
+  );
+  assert.equal(calls, 0);
+});
