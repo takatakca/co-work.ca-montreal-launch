@@ -1,3 +1,16 @@
+## Contrôle de livraison — 2026-12-14 ~08:40 HNE
+
+- GET TTL=0 : apex, www, /healthz et /__release.json = HTTP 503; aucun manifeste ni digest actuel.
+- DNS Google Public DNS DoH TTL=0 : preview A/AAAA/CNAME = NXDOMAIN; apex A 31.220.96.134; www CNAME co-work.ca.
+- Coolify public endpoint timeout; pas de lecture app-scoped, FQDN/ingress/proxy/image non certifiés.
+- PR #17 exact HEAD CI #49264774771 : trois jobs sans étapes, logs BlobNotFound 404; aucun build/test exécuté.
+- PR #16 exact HEAD CI #49025654267 : 3/3 succès avec étapes; cela reste une validation de code, pas un reçu de publication.
+- Aucun merge, webhook, déploiement, restart, DNS/MX, secret, migration ou changement runtime.
+
+**Gate suivant :** obtenir la lecture app-scoped et les journaux; puis approbations distinctes DNS preview et route HTTPS; ensuite seulement manifeste HTTPS même-hôte avec sourceDigest/buildConfigDigest/previewSafe/noindex. Commercial #14 séparé.
+
+---
+
 ## Priorités de livraison restantes après la CI complète
 
 1. **DNS de prévisualisation** (#13) : Matt autorise individuellement la restauration d'un enregistrement `preview` avec zone/cible Coolify actuelle vérifiée, export et rollback; ne pas changer racine/www/MX.

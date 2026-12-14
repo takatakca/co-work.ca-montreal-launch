@@ -1,3 +1,20 @@
+## RELÈVE IMMÉDIATE — CO-WORK 2026-12-14 ~08:40 HNE — successor après activité parallèle Havana
+
+Checkpoint technique 2026-12-14 ~08:40 HNE.
+Projet de relève choisi parce que Havana est activement repris dans un autre fil : PromoHavana PR #57 HEAD aafc4c2d mise à jour à 13:32:20Z, commentaire issue #32 à 13:33:35Z, Drive Phase-2 modifié à 13:33:38Z. Aucun fichier, branche ou PR Havana modifié.
+CO-WORK main = 6b5d5b5b0cd5cd4706f812316450d129a395c16f; comparaison avec ec8c191258136777c53585e282ce99f00d020da9 : un seul commit d'avance, exclusivement WORKLOG.md et Markdown docs/*.md.
+LIVE GET ttl=0 : https://co-work.ca/, https://www.co-work.ca/, /healthz et /__release.json = HTTP 503. Google Public DNS DoH ttl=0 : preview.co-work.ca A/AAAA/CNAME = Status 3 NXDOMAIN (SOA serial 2026111701); co-work.ca A = 31.220.96.134; www CNAME co-work.ca. https://coolify.takatak.ca/ = timeout. Aucun manifeste actuel récupérable.
+PR #17 OPEN/DRAFT/UNMERGED, HEAD 3820b36092588f675e7e2a2d60487b71c947bcb2. Run exact 49264774771 : verify-api, verify-static et verify-db-isolation FAILURE, steps=[]; logs 404 BlobNotFound vers 13:39:56–13:39:58Z. Aucun test/build exécuté; pas un échec d'assertion. Aucun rerun aveugle.
+PR #16 OPEN/DRAFT/UNMERGED, HEAD e297eec3aaf6d435741a8eafcb6d21f09a3b70c0. Run exact 49025654267 : 3/3 SUCCESS avec étapes réelles; tests SMTP fail-closed et refus du probe non autorisé, aucun envoi réel.
+Issues #13 et #14 restent OPEN. Blocages #13 : accès lecture seule Coolify/Traefik et approbations distinctes pour DNS preview + route HTTPS. Blocages #14 : backup/restauration ancien site, mail/MX, vrais bureaux/inventaire/prix/droits photo, tenant/Auth/API TAKATAK V1 et E2E autorisé.
+Aucune modification de code/runtime, DNS, MX, Coolify, secret, DB, migration, merge, déploiement, redémarrage, courriel, paiement, achat ou donnée client. Verdict NO-GO : 100 % LIVE non certifié.
+
+**Priorité exacte :** issue #13 — rétablir l'accès lecture seule à la ressource Coolify dédiée et corréler les journaux Promo/API/Traefik pour attribuer les HTTP 503. La preview DNS est NXDOMAIN; aucune cible d'ingress ni ressource app-scoped n'est vérifiée. Les changements DNS et route HTTPS exigent les approbations distinctes de Matt. En parallèle, l'administrateur GitHub doit rétablir l'exécution des runners avant toute nouvelle validation de PR #17. L'issue #14 reste un gate commercial indépendant.
+
+**Pas de code/runtime modifié.** Les preuves disponibles ne démontrent aucun défaut source à corriger en sécurité. Aucun retry aveugle CI, aucune modification DNS/Coolify/DB/secret, aucun merge/déploiement/redémarrage, aucun courriel ni envoi externe.
+
+---
+
 ## RELÈVE IMMÉDIATE — CO-WORK 2026-12-06, preuves de fin de session
 
 **Dernier SHA exécutable validé : `ec8c191258136777c53585e282ce99f00d020da9`.** Tous les trois jobs CI GitHub [47667089052](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47667089052) sont verts, avec étapes réellement exécutées : TypeScript/static/Container Nginx, API Fastify/Container, base SQL/RLS/Postgres. Tests des liens de recherche FR/EN et du garde de livraison documentaire verts. **Déploiement [47667262221](https://github.com/takatakca/co-work.ca-montreal-launch/actions/runs/47667262221) échoué avant tout webhook en raison de `preview.co-work.ca ENOTFOUND`**. La branche Coolify n'a pas changé. Pas de site LIVE courant ni preuve commerciale. Issue [#13](https://github.com/takatakca/co-work.ca-montreal-launch/issues/13) reste ouverte.

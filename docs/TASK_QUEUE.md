@@ -1,3 +1,13 @@
+## File active — 2026-12-14 ~08:40 HNE
+
+1. **P0 — #13 disponibilité / Coolify :** obtenir une lecture app-scoped de la ressource existante et corréler les journaux Promo/API/Traefik pour les HTTP 503. Ne pas deviner l'upstream. Après preuve, proposer uniquement une correction réversible. DNS preview et route HTTPS exigent les autorisations distinctes de Matt; préserver apex/www/MX.
+2. **P0 — #17 CI / runner :** run exact 49264774771 n'a exécuté aucune étape sur les trois jobs; logs 404 BlobNotFound. Faire diagnostiquer l'allocation/éligibilité des runners par l'administrateur GitHub. Ne pas relancer à l'aveugle; valider le HEAD exact avec étapes réelles une fois le runner rétabli.
+3. **P0 — #14 commercial :** obtenir backup/restore vérifié de l'ancien site, décision mail/MX, opérateurs/bureaux/prix/photos réels, mapping tenant/Auth/API TAKATAK V1 et E2E autorisé. Aucun booking/paiement/lead/Auth commercial avant preuve.
+4. **PR #16 SMTP :** rester DRAFT/UNMERGED; exact CI 49025654267 3/3 PASS, sans envoi réel. Pas de merge sans autorisation distincte et clôture des gates.
+5. **Release :** après #13 seulement, vérifier preview HTTPS même-hôte /, /healthz, /__release.json, sourceDigest, buildConfigDigest, previewSafe et noindex. Ne pas prendre un HTTP 200 isolé ou une CI verte comme preuve LIVE.
+
+---
+
 ## Priorités de livraison restantes après la CI complète
 
 1. **DNS de prévisualisation** (#13) : Matt autorise individuellement la restauration d'un enregistrement `preview` avec zone/cible Coolify actuelle vérifiée, export et rollback; ne pas changer racine/www/MX.
