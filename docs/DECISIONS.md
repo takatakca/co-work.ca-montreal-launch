@@ -1,3 +1,13 @@
+## Décisions — 2026-12-14 ~08:40 HNE
+
+- **CW-052 :** Les réponses HTTP 503 actuelles sur apex/www/healthz/manifest et le NXDOMAIN de preview sont des faits distincts. Ne pas attribuer le 503 à l'application, Traefik ou l'hébergement sans journaux corrélés.
+- **CW-053 :** Un job GitHub en FAILURE avec `steps=[]` et `BlobNotFound` 404 ne prouve pas un échec d'assertion applicative. Aucun retry aveugle; restaurer d'abord l'exécution des runners, puis valider le SHA exact.
+- **CW-054 :** La CI PR #16 3/3 PASS sur HEAD e297eec3 valide le candidat source testé seulement; PR reste DRAFT/UNMERGED et cela ne prouve aucun déploiement ni test d'envoi SMTP réel.
+- **CW-055 :** Toute mutation DNS preview et route HTTPS Coolify demeure soumise aux autorisations distinctes de Matt et à l'identification vérifiée de la ressource. Ne pas toucher apex/www/MX.
+- **CW-056 :** Havana est resté intact dans cette relève car PR #57, issue #32 et le checkpoint Drive Phase-2 montraient une activité parallèle fraîche; CO-WORK a été sélectionné comme projet de relève.
+
+---
+
 ## Décisions finales — 2026-12-06
 
 - **CW-043** : la CI réussie `47667089052` est valable pour le source `ec8c191258136777c53585e282ce99f00d020da9` et la nouvelle fonction URL; ne pas convertir ce reçu en preuve de déploiement.
