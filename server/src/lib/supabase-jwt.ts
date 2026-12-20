@@ -113,6 +113,9 @@ export function createSupabaseJwtVerifier(
     } catch {
       throw new ApiError(503, 'auth_unavailable', 'Supabase Auth verification is unavailable');
     }
+    if (response.status === 429 || response.status >= 500) {
+      throw new ApiError(503, 'auth_unavailable', 'Supabase Auth verification is unavailable');
+    }
     if (!response.ok) throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
     const user = (await response.json().catch(() => null)) as { id?: unknown; email?: unknown } | null;
     if (typeof user?.id !== 'string' || !user.id) throw new ApiError(401, 'unauthorized', 'Invalid or expired session');

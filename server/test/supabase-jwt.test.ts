@@ -87,6 +87,7 @@ test('legacy HS256 compatibility uses only the exact project /user endpoint with
     .setExpirationTime('5m')
     .sign(secret);
   let called = false;
+  let upstreamStatus = 200;
   const verifier = createSupabaseJwtVerifier(CONFIG, {
     jwksFactory: () => createLocalJWKSet({ keys: [jwk] }),
     fetcher: async (input, init) => {
@@ -98,13 +99,22 @@ test('legacy HS256 compatibility uses only the exact project /user endpoint with
       assert.equal(headers.get('apikey'), CONFIG.supabaseAnonKey);
       assert.equal(headers.get('cache-control'), 'no-store');
       assert.equal(headers.get('authorization'), `Bearer ${token}`);
-      return Response.json({ id: USER_ID, email: 'test@example.invalid' });
+      const body = upstreamStatus === 200
+        ? { id: USER_ID, email: 'test@example.invalid' }
+        : { message: 'Fixture Auth failure' };
+      return Response.json(body, { status: upstreamStatus });
     },
   });
   const claims = await verifier(token);
   assert.equal(called, true);
   assert.equal(claims.sub, USER_ID);
   assert.equal(claims.email, 'test@example.invalid');
+
+  for (upstreamStatus of [429, 500, 503]) {
+    await assert.rejects(verifier(token), { statusCode: 503, code: 'auth_unavailable' });
+  }
+  upstreamStatus = 401;
+  await assert.rejects(verifier(token), { statusCode: 401, code: 'unauthorized' });
 });
 
 test('rejects a Supabase URL whose host does not match the explicit project ref', async () => {
