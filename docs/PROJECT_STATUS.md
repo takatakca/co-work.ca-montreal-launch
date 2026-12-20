@@ -1,3 +1,18 @@
+## État réel — 2026-12-14 ~08:40 HNE
+
+Checkpoint technique 2026-12-14 ~08:40 HNE.
+Projet de relève choisi parce que Havana est activement repris dans un autre fil : PromoHavana PR #57 HEAD aafc4c2d mise à jour à 13:32:20Z, commentaire issue #32 à 13:33:35Z, Drive Phase-2 modifié à 13:33:38Z. Aucun fichier, branche ou PR Havana modifié.
+CO-WORK main = 6b5d5b5b0cd5cd4706f812316450d129a395c16f; comparaison avec ec8c191258136777c53585e282ce99f00d020da9 : un seul commit d'avance, exclusivement WORKLOG.md et Markdown docs/*.md.
+LIVE GET ttl=0 : https://co-work.ca/, https://www.co-work.ca/, /healthz et /__release.json = HTTP 503. Google Public DNS DoH ttl=0 : preview.co-work.ca A/AAAA/CNAME = Status 3 NXDOMAIN (SOA serial 2026111701); co-work.ca A = 31.220.96.134; www CNAME co-work.ca. https://coolify.takatak.ca/ = timeout. Aucun manifeste actuel récupérable.
+PR #17 OPEN/DRAFT/UNMERGED, HEAD 3820b36092588f675e7e2a2d60487b71c947bcb2. Run exact 49264774771 : verify-api, verify-static et verify-db-isolation FAILURE, steps=[]; logs 404 BlobNotFound vers 13:39:56–13:39:58Z. Aucun test/build exécuté; pas un échec d'assertion. Aucun rerun aveugle.
+PR #16 OPEN/DRAFT/UNMERGED, HEAD e297eec3aaf6d435741a8eafcb6d21f09a3b70c0. Run exact 49025654267 : 3/3 SUCCESS avec étapes réelles; tests SMTP fail-closed et refus du probe non autorisé, aucun envoi réel.
+Issues #13 et #14 restent OPEN. Blocages #13 : accès lecture seule Coolify/Traefik et approbations distinctes pour DNS preview + route HTTPS. Blocages #14 : backup/restauration ancien site, mail/MX, vrais bureaux/inventaire/prix/droits photo, tenant/Auth/API TAKATAK V1 et E2E autorisé.
+Aucune modification de code/runtime, DNS, MX, Coolify, secret, DB, migration, merge, déploiement, redémarrage, courriel, paiement, achat ou donnée client. Verdict NO-GO : 100 % LIVE non certifié.
+
+**Verdict : NO-GO LIVE.** Le succès CI historique de PR #16 ne prouve pas le déploiement; PR #17 n'a exécuté aucun test/build. Le 503 ne peut pas être attribué à une couche sans journaux. Aucune correction de production n'a été tentée sans accès/autorisation.
+
+---
+
 ## Vérification du 2026-12-11 — source vérifiée, LIVE non attesté
 
 - PR #16 est toujours ouverte et brouillon; HEAD documentaire `6f78f460673b4a693fd877c565a221b589aacff3`.
