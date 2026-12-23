@@ -25,11 +25,15 @@ export function reader(socket: Socket) {
   return {
     async reply(expected: number[]) {
       const result: string[] = [];
+      let replyCode: string | undefined;
       for (;;) {
         while (!lines.length && !failed) await new Promise<void>(resolve => { wake = resolve; });
         if (!lines.length && failed) throw new Error('SMTP connection failed');
         const line = lines.shift()!;
         if (!/^\d{3}[ -]/.test(line) || !expected.includes(Number(line.slice(0, 3)))) throw new Error('SMTP rejected command');
+        const code = line.slice(0, 3);
+        if (replyCode !== undefined && code !== replyCode) throw new Error('SMTP inconsistent multiline response');
+        replyCode = code;
         result.push(line);
         if (result.length > 100) throw new Error('SMTP response too long');
         if (line[3] === ' ') return result.join('\n');
