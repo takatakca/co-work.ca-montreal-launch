@@ -114,10 +114,16 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           <li>Vous proposer des options d'espace pertinentes.</li>
           <li>Améliorer le site et nos communications.</li>
         </ul>
+        <h2>Responsable de la protection des renseignements personnels</h2>
+        <p>Le nom et les coordonnées de la personne responsable seront publiés avant l'activation de toute collecte de renseignements personnels. Cette version d'aperçu n'accepte aucune demande : les formulaires et les comptes sont désactivés.</p>
+        <h2>Témoins et préférences</h2>
+        <p>Les événements analytiques facultatifs du site sont désactivés sans consentement. Vous pouvez accepter, refuser ou retirer votre consentement dans les préférences de confidentialité au bas de cette page.</p>
         <h2>Vos droits</h2>
         <p>
-          Vous pouvez en tout temps demander l'accès, la correction ou la suppression
-          de vos données à l'aide du <a href="/fr/espace-coworking/montreal-qc?request=privacy#lead">formulaire de confidentialité</a>.
+          Le service sécurisé de demandes d'accès, de rectification et de suppression n'est pas encore activé.
+          Les modalités et le canal de traitement seront publiés avant l'activation de la collecte.
+          Ne transmettez aucun renseignement personnel ni document d'identité pendant cette version d'aperçu.
+          Vous pouvez consulter la <a href="/fr/espace-coworking/montreal-qc?request=privacy#lead">rubrique de demandes de confidentialité</a> (navigation uniquement ; aucune demande ne peut être envoyée actuellement).
         </p>
       </>
     ) : (
@@ -138,10 +144,16 @@ export const staticBodies: Record<StaticPage["key"], Body> = {
           <li>Send you relevant workspace options.</li>
           <li>Improve the site and our communications.</li>
         </ul>
+        <h2>Privacy officer</h2>
+        <p>The privacy officer's name and contact details will be published before personal-information collection is enabled. This preview does not accept inquiries; forms and accounts are disabled.</p>
+        <h2>Cookies and preferences</h2>
+        <p>Optional website analytics events are disabled without consent. You may accept, refuse or withdraw consent in the privacy preferences at the bottom of this page.</p>
         <h2>Your rights</h2>
         <p>
-          You may request access, correction, or deletion of your data using the
-          <a href="/coworking-space/montreal-qc?request=privacy#lead"> privacy request form</a>.
+          The secure process for access, correction, and deletion requests is not yet enabled.
+          Its procedures and contact channel will be published before data collection is activated.
+          Do not submit personal information or identity documents during this preview.
+          You can view the <a href="/coworking-space/montreal-qc?request=privacy#lead">privacy request section</a> (navigation only; requests cannot currently be submitted).
         </p>
       </>
     ),

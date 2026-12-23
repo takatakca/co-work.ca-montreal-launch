@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   verify-static:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04, not runner default 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +64,12 @@ jobs:
       - run: npm run verify:static
       - name: Check production static image build
         run: docker build --file Dockerfile.coolify --tag cowork-static:ci .
+      - name: Install isolated browser verification dependency
+        run: |
+          mkdir -p "$RUNNER_TEMP/cowork-browser"
+          npm install --prefix "$RUNNER_TEMP/cowork-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/cowork-browser/node_modules/.bin/playwright" install --with-deps chromium
+          ln -s "$RUNNER_TEMP/cowork-browser/node_modules/playwright" node_modules/playwright
       - name: Smoke test actual production container (temporary local port)
         shell: bash
         run: |
@@ -117,6 +124,7 @@ jobs:
             echo "::error::Unverified physical office structured data exposed"
             exit 1
           fi
+          COWORK_MOBILE_BASE_URL=http://127.0.0.1:18080 node scripts/verify-mobile-browser.mjs
           echo "Static web server smoke test passed."
 
   verify-db-isolation:
@@ -151,6 +159,8 @@ jobs:
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_TAKATAK_V1_SCHEMA_PROPOSAL.sql
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-isolation-tests.sql
           docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-ci-api-login.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < docs/sql/CO_WORK_SMTP_OUTBOX_PROPOSAL.sql
+          docker exec -i -e PGPASSWORD=cowork-local-only cowork-schema-ci psql -h 127.0.0.1 -X -v ON_ERROR_STOP=1 -U postgres -d cowork_ci < scripts/sql/cowork-outbox-tests.sql
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -193,6 +203,16 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Generate backend Prisma client without a database connection
         run: npm run prisma:generate
+      - name: Test SMTP fail-closed transport
+        run: npx tsx --test test/smtp.test.ts test/cowork-notify.test.ts
+      - name: Verify SMTP probe refuses unapproved delivery
+        run: |
+          set +e
+          output=$(env -u COWORK_SMTP_PROBE_RECIPIENT -u COWORK_SMTP_PROBE_APPROVED npx tsx scripts/smtp-probe.ts 2>&1)
+          status=$?
+          set -e
+          test "$status" = 2
+          printf '%s\n' "$output" | grep -Fx 'SMTP probe blocked: approved recipient and SMTP configuration required'
       - name: Typecheck independent Fastify API
         run: npm run typecheck
       - name: Verify unconfigured tenant API fails closed

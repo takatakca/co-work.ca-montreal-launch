@@ -9,6 +9,8 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { requireCoworkIdentity } from '../lib/cowork-auth.js';
 import { ApiError } from '../lib/errors.js';
+import { enqueue, processOne } from '../lib/cowork-outbox.js';
+import { coworkSmtpConfigured, sendNotification } from '../lib/cowork-notify.js';
 import { env, allowedOrigins } from '../lib/env.js';
 import { coworkConfig, coworkDb, requireCoworkConfig } from '../lib/cowork-db.js';
 
@@ -71,6 +73,27 @@ async function requireCoworkStaff(request: FastifyRequest) {
 }
 
 export async function coworkRoutes(app: FastifyInstance) {
+  // Explicit opt-in only after the reviewed outbox migration is applied.
+  const durable = process.env['COWORK_SMTP_OUTBOX_ENABLED'] === 'true';
+  if (durable) {
+    let busy = false;
+    let active: Promise<void> | undefined;
+    const timer = setInterval(() => {
+      const config = coworkConfig();
+      if (busy || !config || !coworkSmtpConfigured(config.tenantId)) return;
+      busy = true;
+      active = (async () => {
+        try {
+          const { tenantId } = requireCoworkConfig();
+          const outcome = await processOne(tenantId, fn => inTenant((tx) => fn(tx)));
+          if (outcome === 'stale_lease' || outcome === 'dead') app.log.warn({ outcome }, 'CO-WORK outbox requires attention');
+        } catch { app.log.warn('CO-WORK outbox processing failed'); }
+        finally { busy = false; }
+      })();
+    }, 15000);
+    timer.unref();
+    app.addHook('onClose', async () => { clearInterval(timer); await active; });
+  }
   // Configuration status alone is not proof the DB, migrations, or Auth E2E work.
   app.get('/api/v1/cowork/status', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -142,7 +165,10 @@ export async function coworkRoutes(app: FastifyInstance) {
           ${normalized.kind}, ${requestId}::uuid, ${payloadHash}
         ) ON CONFLICT (source_request_id) DO NOTHING RETURNING id
       `;
-      if (inserted[0]) return { ok: true, id: inserted[0].id, duplicate: false };
+      if (inserted[0]) {
+        if (durable) await enqueue(tx, tenantId, inserted[0].id);
+        return { ok: true, id: inserted[0].id, duplicate: false };
+      }
       const existing = await tx.$queryRaw<Array<{ id: string; payload_hash: string }>>`
         SELECT id, payload_hash FROM cowork.workspace_leads
         WHERE tenant_id = ${tenantId}::uuid AND source_request_id = ${requestId}::uuid
@@ -156,7 +182,12 @@ export async function coworkRoutes(app: FastifyInstance) {
     });
 
     reply.header('Cache-Control', 'no-store');
-    return reply.code(result.duplicate ? 200 : 201).send(result);
+    // Only after committed insertion; never notify on replay or expose personal data.
+    const response = reply.code(result.duplicate ? 200 : 201).send(result);
+    if (!durable) void sendNotification(requireCoworkConfig().tenantId, result.duplicate).then(status => {
+      if (status === 'failed') request.log.warn('CO-WORK SMTP notification failed');
+    });
+    return response;
   });
 
   // Dedicated role check for the browser UI. Never trust an email allowlist,

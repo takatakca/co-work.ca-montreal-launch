@@ -8,6 +8,21 @@
 
 ---
 
+## Décision additionnelle — 2026-12-11
+
+- **CW-049 :** Échec de résolution DNS depuis un runtime d'agent (`curl exit 6`) vers apex/www/preview ne prouve pas un NXDOMAIN public. Ne jamais déduire l'état authoritative DNS ou public à partir de cette seule panne du résolveur local; noter l'absence de preuve LIVE et attendre une lecture HTTPS same-host réussie.
+- **CW-050 :** Le SHA source `4c8ae5e56b2f232fd5e1ecfbb2c81608ddd76d88` avec CI 3/3 réussie reste valable après des commits descendants limités à `WORKLOG.md` et Markdown racine `docs/*.md`, suivant le garde comportemental `verify-docs-only-forward.sh`. Aucun code, workflow, SQL ou runtime ne doit être couvert par cette exception.
+- **CW-051 :** Google Drive/Docs est `DISABLED_BY_ADMIN` et `NOT_AVAILABLE`; ne pas prétendre synchroniser le document tant que l'administrateur n'a pas réactivé le connecteur.
+
+---
+
+## Décision additionnelle — 2026-12-10
+
+- **CW-047 :** Les polices distantes ne doivent pas déclencher de requêtes tierces avant le consentement. Garder les fallbacks locaux/système et ajouter une preuve Playwright sur plusieurs largeurs; toute réintroduction de fonte externe exige un examen confidentialité et un chargement réellement conditionné au consentement.
+- **CW-048 :** La CI 3/3 sur PR #16 valide le SHA source testé, pas le déploiement LIVE. La PR reste brouillon (45 fichiers) et ne doit pas être fusionnée sans revue. L'acceptation SMTP en production, les droits de confidentialité, les preuves DNS/Coolify et les exigences commerciales #13/#14 restent distincts.
+
+---
+
 ## Décisions finales — 2026-12-06
 
 - **CW-043** : la CI réussie `47667089052` est valable pour le source `ec8c191258136777c53585e282ce99f00d020da9` et la nouvelle fonction URL; ne pas convertir ce reçu en preuve de déploiement.

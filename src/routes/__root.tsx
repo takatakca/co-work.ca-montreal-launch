@@ -113,6 +113,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <nav aria-label="Confidentialité / Privacy" className="flex flex-wrap justify-center gap-4 border-t border-border p-3 text-xs">
+          <a className="underline" href="/fr/confidentialite" lang="fr">Politique de confidentialité</a>
+          <a className="underline" href="/privacy" lang="en">Privacy policy</a>
+        </nav>
         <Scripts />
       </body>
     </html>

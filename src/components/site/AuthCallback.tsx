@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
+import { spanishCallback } from "@/i18n/spanish-auth";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Lang } from "@/i18n/translations";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,13 +11,14 @@ import { dashboardPath, loginPath, safeRedirect } from "@/lib/auth";
 
 export function AuthCallback({ lang }: { lang: Lang }) {
   const { t } = useT();
-  const copy = t.auth.callback;
+  const es = usePreferredLocale(lang) === "es";
+  const copy = es ? spanishCallback : t.auth.callback;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Do not exchange tokens or revive an unapproved historical Auth provider.
     if (!siteConfig.authEnabled) {
-      setError(lang === "fr"
+      setError(es ? "El acceso TAKATAK aún no está habilitado para CO-WORK." : lang === "fr"
         ? "La connexion TAKATAK n’est pas encore activée pour CO-WORK."
         : "TAKATAK sign-in is not yet enabled for CO-WORK.");
       return;
@@ -48,7 +51,7 @@ export function AuthCallback({ lang }: { lang: Lang }) {
       if (!cancelled) setError(copy.errorBody);
     });
     return () => { cancelled = true; };
-  }, [lang, copy.errorBody]);
+  }, [lang, es, copy.errorBody]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">

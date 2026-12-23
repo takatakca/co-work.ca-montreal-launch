@@ -33,11 +33,10 @@ export function hreflangLinks(selfPath: string, pair?: { en: string; fr: string 
   ];
 }
 
-export const fontLinks = [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
-  { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&display=swap" },
-];
+// Keep font delivery first-party and consent-neutral. The CSS theme defines
+// system fallbacks (ui-sans-serif/system-ui and Georgia); loading Google Fonts
+// here created third-party requests before a visitor had made a privacy choice.
+export const fontLinks: { rel: string; href: string; crossOrigin?: "anonymous" }[] = [];
 
 export function buildJsonLd(lang: Lang, selfPath: string) {
   const inLang = lang === "fr" ? "fr-CA" : "en-CA";

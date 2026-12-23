@@ -96,11 +96,23 @@ function mergeWithLocal(local: SearchResult, payload: BackendPayload): SearchRes
  * backend -> API only (caller surfaces the error when it fails)
  * hybrid  -> API first, automatic local fallback
  */
+// Normalize common Spanish workspace terms into the existing bilingual matcher vocabulary.
+export function normalizeSpanishWorkspaceQuery(query:string):string {
+ const terms: [RegExp,string][] = [
+ [/\boficinas? privadas?\b/gi,"private office"],[/\bsalas? de reuniones?\b/gi,"meeting room"],
+ [/\bpases? diarios?\b/gi,"day pass"],[/\bescritorios? dedicados?\b/gi,"dedicated desk"],
+ [/\boficinas? virtuales?\b/gi,"virtual office"],[/\bespacios? para eventos?\b/gi,"event space"],
+ [/\boficinas? para equipos?\b/gi,"team suite"],[/\bpersonas\b/gi,"people"],
+ [/\bcentro de montreal\b/gi,"downtown Montreal"],[/\bviejo montreal\b/gi,"Old Montreal"]
+ ];
+ return terms.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),query);
+}
 export async function runWorkspaceSearch(
   query: string,
   lang: Lang,
   sessionId?: string,
 ): Promise<WorkspaceSearchOutcome> {
+  query = normalizeSpanishWorkspaceQuery(query);
   const local = smartSearch(query, lang);
   const mode = siteConfig.aiSearchMode;
 

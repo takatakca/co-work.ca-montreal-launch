@@ -9,6 +9,7 @@ import { matchPercent, type SearchResult } from "@/lib/aiSearch";
 import type { SearchSource } from "@/lib/backendAiSearch";
 import { products as productPages, locations as locationPages } from "@/data/site-pages";
 import { marketplaceCopy as M } from "@/i18n/marketplace";
+import { usePreferredLocale } from "@/i18n/usePreferredLocale";
 import { aiCopy } from "@/i18n/ai";
 import type { Lang } from "@/i18n/translations";
 import { trackEvent } from "@/lib/analytics";
@@ -32,7 +33,8 @@ export function SearchResultsPanel({
   compact?: boolean;
   onRequest?: () => void;
 }) {
-  const c = aiCopy[lang].search;
+  const es = usePreferredLocale(lang) === "es";
+  const c = es ? {...aiCopy[lang].search,sourceBackend:"Servicio de búsqueda",sourceFallback:"Búsqueda alternativa",sourceLocal:"Búsqueda local",noResultTitle:"Sin coincidencias",noResultBody:"Prueba otros criterios.",viewDetails:"Ver detalles"} : aiCopy[lang].search;
   const bestP = result.products[0]?.score ?? 0;
   const bestL = result.locations[0]?.score ?? 0;
   const SourceIcon = source === "backend" ? Server : Database;
@@ -51,7 +53,7 @@ export function SearchResultsPanel({
           </span>
           <div className="min-w-0">
             <h3 className="text-lg font-semibold">
-              {result.confident ? M.search.resultsTitle[lang] : c.noResultTitle}
+              {result.confident ? (es ? "Resultados de búsqueda" : M.search.resultsTitle[lang]) : c.noResultTitle}
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
               {result.confident ? result.answer : c.noResultBody}
@@ -68,10 +70,10 @@ export function SearchResultsPanel({
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4">
           <p className="flex min-w-0 items-center gap-2 text-sm">
             <Store className="h-4 w-4 shrink-0 text-accent-foreground/70" aria-hidden="true" />
-            {M.search.ownerHint[lang]}
+            {(es ? "¿Tienes un espacio para ofrecer?" : M.search.ownerHint[lang])}
           </p>
           <Button asChild size="sm" className="rounded-full">
-            <Link to={operatorPath(lang)}>{M.search.ownerCta[lang]}</Link>
+            <Link to={operatorPath(lang)}>{(es ? "Publicar un espacio" : M.search.ownerCta[lang])}</Link>
           </Button>
         </div>
       )}
@@ -93,7 +95,7 @@ export function SearchResultsPanel({
                 </div>
                 {reasons.length > 0 && (
                   <ul className="mt-3 space-y-1">
-                    <li className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80">{M.search.whyMatch[lang]}</li>
+                    <li className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80">{(es ? "Por qué coincide" : M.search.whyMatch[lang])}</li>
                     {reasons.slice(0, 3).map((r) => (
                       <li key={r} className="text-xs text-muted-foreground">· {r}</li>
                     ))}
@@ -106,7 +108,7 @@ export function SearchResultsPanel({
                   {siteConfig.inventoryVerified && siteConfig.leadFormMode !== "demo" && (
                     <Button asChild size="sm" className="gap-1 rounded-full">
                       <a href="#lead" onClick={() => { onRequest?.(); trackEvent("ai_search_request_clicked", { product: product.id, lang }); }}>
-                        {M.search.requestAvailability[lang]} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        {(es ? "Consultar disponibilidad" : M.search.requestAvailability[lang])} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </Button>
                   )}
@@ -137,10 +139,10 @@ export function SearchResultsPanel({
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button asChild size="sm" variant="outline" className="rounded-full">
-                    <Link to={locationPath(location.slug)}>{M.mapList.viewSpace[lang]}</Link>
+                    <Link to={locationPath(location.slug)}>{(es ? "Ver espacio" : M.mapList.viewSpace[lang])}</Link>
                   </Button>
                   <Button asChild size="sm" variant="ghost" className="gap-1 rounded-full">
-                    <a href="#locations"><GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" /> {M.search.compareSpaces[lang]}</a>
+                    <a href="#locations"><GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" /> {(es ? "Comparar espacios" : M.search.compareSpaces[lang])}</a>
                   </Button>
                 </div>
               </article>

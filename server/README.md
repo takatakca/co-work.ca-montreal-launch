@@ -21,11 +21,13 @@ cp .env.example .env   # fill in DATABASE_URL + Supabase values
 
 See `.env.example`. Required: `DATABASE_URL`, `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET_OR_JWKS_URL`, `FRONTEND_URL`.
-Optional keys (`OPENAI_API_KEY`, `RESEND_API_KEY`, `CRM_WEBHOOK_URL`,
+Optional keys (`OPENAI_API_KEY`, SMTP settings, `CRM_WEBHOOK_URL`,
 Google Calendar, Stripe) simply flip the matching feature to
 `setup_required` when missing. Never commit real secrets — only
 `.env.example` is tracked. `OPENAI_API_KEY` is read server-side only and is
 never exposed to the browser.
+
+SMTP only: configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE` and `NOTIFICATION_FROM_EMAIL` in server secrets. Port 587 uses mandatory STARTTLS with SMTP_SECURE=false; port 465 typically uses implicit TLS with SMTP_SECURE=true. TLS certificate validation and AUTH PLAIN over TLS are required. Use a bare verified sender mailbox. SMTP acceptance is not inbox delivery. The isolated tenant API does not automatically enable legacy notification routes. Never commit credentials.
 
 ## Prisma
 
@@ -92,3 +94,11 @@ allows the static frontend.
 Set `FRONTEND_URL=https://co-work.ca` (and `EXTRA_ALLOWED_ORIGINS` for preview
 or localhost origins, comma separated). Requests from other origins are
 rejected. Allowed methods: GET, POST, PATCH, OPTIONS.
+
+### Authorized SMTP receipt verification
+
+From `server/`, in an authorized runtime already configured with CO-WORK SMTP secrets, set `COWORK_SMTP_PROBE_RECIPIENT` to an approved mailbox and `COWORK_SMTP_PROBE_APPROVED=true`, then run `npx tsx scripts/smtp-probe.ts`. Never place secrets in commands, logs or GitHub. The probe emits only a correlation UUID and SMTP acceptance status; independently locate the matching subject in the approved inbox before certifying receipt. No automatic send in CI. Do not use the completion email subject for this probe.
+
+### Dedicated CO-WORK notification worker (not a production approval)
+
+Set COWORK_API_ONLY=true and COWORK_SMTP_TENANT_ID to the exact owner-approved COWORK_TENANT_ID; set COWORK_SMTP_RECIPIENT to one authorized bare mailbox for that tenant. No fallback to ADMIN_EMAILS. Missing, invalid or mismatched configuration prevents delivery and worker claims. Keep COWORK_SMTP_OUTBOX_ENABLED=false until the reviewed SQL proposal, recovery and runtime settings are approved. When enabled, lead insertion and outbox enqueue share a transaction; delivery is outside the transaction. Claims use SKIP LOCKED, two-minute leases, eight attempts maximum, bounded backoff and token plus expiration fencing on completion. A stale completion is reported, not counted as success. SMTP acceptance is not inbox receipt. A crash after acceptance but before commit may cause duplicate delivery (at-least-once, not exactly-once). CI uses only disposable PostgreSQL and injected synthetic transport; never run the live probe without explicit recipient approval.

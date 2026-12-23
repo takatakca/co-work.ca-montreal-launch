@@ -1,3 +1,4 @@
+import { analyticsAllowed } from "./consent";
 // Lightweight analytics shim. Wire to GA / Meta Pixel / etc. later by
 // replacing the implementation of `dispatch`. Never include PII here.
 type EventProps = Record<string, string | number | boolean | undefined>;
@@ -9,7 +10,7 @@ declare global {
 }
 
 function dispatch(name: string, props: EventProps) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !analyticsAllowed()) return;
   // Push to a GTM-style dataLayer if present so wiring later is one line.
   if (Array.isArray(window.dataLayer)) {
     window.dataLayer.push({ event: name, ...props });

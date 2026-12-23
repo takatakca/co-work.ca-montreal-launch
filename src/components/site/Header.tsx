@@ -28,11 +28,15 @@ const LANG_URL_MAP: Record<Lang, Record<string, string>> = {
   fr: Object.fromEntries(LANG_PAIRS.map((p) => [p.en, p.fr])),
 };
 
-function LangToggle({ className = "" }: { className?: string }) {
+function LangToggle({ className = "", preferred, setPreferred }: { className?: string; preferred: Lang | "es"; setPreferred: (l: Lang | "es") => void }) {
   const { lang, setLang, t } = useT();
   const location = useLocation();
   const navigate = useNavigate();
-  const switchTo = (target: Lang) => {
+  const switchTo = (target: Lang | "es") => {
+    setPreferred(target);
+    try { localStorage.setItem("cowork.preferred.locale", target); localStorage.setItem("cowork.help.locale", target); } catch { /* storage unavailable */ }
+    window.dispatchEvent(new Event("cowork:locale"));
+    if (target === "es") return;
     if (target === lang) return;
     const next = LANG_URL_MAP[target][location.pathname];
     setLang(target);
@@ -40,13 +44,14 @@ function LangToggle({ className = "" }: { className?: string }) {
   };
   return (
     <div role="group" aria-label={t.languageToggle.aria} className={`inline-flex rounded-full border border-border overflow-hidden text-xs font-medium ${className}`}>
-      {(["en", "fr"] as const).map((l) => (
-        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={lang === l}
-          aria-label={l === "en" ? "English" : "Français"}
-          className={`px-2.5 py-1 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
-          {t.languageToggle[l]}
+      {(["fr", "en", "es"] as const).map((l) => (
+        <button key={l} type="button" onClick={() => switchTo(l)} aria-pressed={preferred === l}
+          aria-label={l === "en" ? "English" : l === "fr" ? "Français" : "Español — traducción parcial"}
+          className={`px-2.5 py-1 transition-colors ${preferred === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 hover:text-foreground"}`}>
+          {l.toUpperCase()}
         </button>
       ))}
+      {preferred === "es" && <span lang="es" className="px-2 py-1">Traducción parcial</span>}
     </div>
   );
 }
@@ -55,6 +60,9 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { t, lang } = useT();
+  const [preferred, setPreferred] = useState<Lang | "es">(lang);
+  useEffect(() => { try { const saved = localStorage.getItem("cowork.preferred.locale") || navigator.language.toLowerCase().split("-")[0]; if (saved === "fr" || saved === "en" || saved === "es") setPreferred(saved); } catch {} }, []);
+  const es = preferred === "es";
   const session = useSession();
   const homeHref = lang === "fr" ? PAGE_URLS.frMontreal : PAGE_URLS.home;
   const authed = session.status === "authenticated";
@@ -68,11 +76,11 @@ export function Header() {
   }, [session]);
 
   const nav = [
-    { label: aiCopy[lang].how.navLabel, href: "#how-it-works" },
-    { label: t.nav.locations, href: "#locations" },
-    { label: t.nav.products, href: "#products" },
-    { label: t.nav.who, href: "#who" },
-    { label: t.nav.resources, href: "#faq" },
+    { label: es ? "Cómo funciona" : aiCopy[lang].how.navLabel, href: "#how-it-works" },
+    { label: es ? "Ubicaciones" : t.nav.locations, href: "#locations" },
+    { label: es ? "Espacios de trabajo" : t.nav.products, href: "#products" },
+    { label: es ? "Para quién" : t.nav.who, href: "#who" },
+    { label: es ? "Recursos" : t.nav.resources, href: "#faq" },
   ];
 
 
@@ -124,7 +132,7 @@ export function Header() {
   return (
     <>
       <div className="bg-primary text-primary-foreground text-center text-xs sm:text-sm py-2 px-4">
-        {t.banner.lead} — <a href="#lead" className="underline underline-offset-2 font-medium">{t.banner.cta}</a>.
+        {es ? "Espacios de trabajo en Montreal" : t.banner.lead} — <a href="#lead" className="underline underline-offset-2 font-medium">{es ? "Solicitar información" : t.banner.cta}</a>.
       </div>
       <header className={`sticky top-0 z-40 bg-background/85 backdrop-blur transition-shadow ${scrolled ? "shadow-[0_1px_0_0_var(--color-border),0_8px_24px_-12px_rgba(0,0,0,0.12)]" : ""}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -137,10 +145,10 @@ export function Header() {
             ))}
           </nav>
           <div className="hidden lg:flex items-center gap-2">
-            <LangToggle />
+            <LangToggle preferred={preferred} setPreferred={setPreferred} />
             <AuthButtons />
           </div>
-          <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav"
+          <button type="button" aria-label={es ? (open ? "Cerrar menú" : "Abrir menú") : (open ? "Close menu" : "Open menu")} aria-expanded={open} aria-controls="mobile-nav"
             className="lg:hidden p-2 rounded-md hover:bg-muted" onClick={() => setOpen((v) => !v)}>
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -151,7 +159,7 @@ export function Header() {
               {nav.map((n) => (
                 <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="text-sm py-2">{n.label}</a>
               ))}
-              <div className="pt-2"><LangToggle /></div>
+              <div className="pt-2"><LangToggle preferred={preferred} setPreferred={setPreferred} /></div>
               <div className="flex gap-2 pt-2"><AuthButtons inMobile /></div>
             </div>
           </div>
