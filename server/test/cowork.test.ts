@@ -9,6 +9,9 @@ delete process.env.COWORK_DATABASE_URL;
 delete process.env.COWORK_TENANT_ID;
 delete process.env.COWORK_AUTH_PROJECT_REF;
 
+// The same Node test run also executes the isolated Supabase JWT verifier tests.
+await import('./supabase-jwt.test.ts');
+
 const { buildServer } = await import('../src/server.ts');
 
 test('unconfigured CO-WORK API fails closed without touching other products', async () => {

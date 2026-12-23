@@ -1,21 +1,20 @@
 // Verifies the Supabase access token supplied by the frontend and resolves roles
 // from the database. Frontend metadata/claims are never trusted for authorization.
 import type { FastifyRequest } from 'fastify';
-import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
+import type { JWTPayload } from 'jose';
 import { ApiError } from './errors.js';
 import { env } from './env.js';
 import { prisma } from './prisma.js';
+import { createSupabaseJwtVerifier } from './supabase-jwt.js';
 
 export type AuthUser = { id: string; email: string; claims: JWTPayload };
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
-
-function jwksUrl(): string | null {
-  const v = env.supabaseJwt;
-  if (v.startsWith('http')) return v;
-  if (env.supabaseUrl) return `${env.supabaseUrl.replace(/\/$/, '')}/auth/v1/.well-known/jwks.json`;
-  return null;
-}
+const verifySupabaseToken = createSupabaseJwtVerifier({
+  supabaseUrl: env.supabaseUrl,
+  supabaseAnonKey: env.supabaseAnonKey,
+  supabaseJwt: env.supabaseJwt,
+  coworkAuthProjectRef: env.coworkAuthProjectRef,
+});
 
 function bearer(request: FastifyRequest): string {
   const header = request.headers.authorization ?? '';
@@ -27,26 +26,7 @@ function bearer(request: FastifyRequest): string {
 }
 
 async function verifyToken(token: string): Promise<JWTPayload> {
-  const url = jwksUrl();
-  if (url) {
-    if (!jwks) jwks = createRemoteJWKSet(new URL(url));
-    try {
-      const { payload } = await jwtVerify(token, jwks);
-      return payload;
-    } catch {
-      // Fall through to the Auth API check below (covers HS256-signed legacy tokens).
-    }
-  }
-
-  if (!env.supabaseUrl || !env.supabaseAnonKey) {
-    throw new ApiError(500, 'auth_not_configured', 'Supabase auth verification is not configured');
-  }
-  const res = await fetch(`${env.supabaseUrl.replace(/\/$/, '')}/auth/v1/user`, {
-    headers: { Authorization: `Bearer ${token}`, apikey: env.supabaseAnonKey },
-  });
-  if (!res.ok) throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
-  const user = (await res.json()) as { id: string; email?: string };
-  return { sub: user.id, email: user.email } as JWTPayload;
+  return verifySupabaseToken(token);
 }
 
 export async function requireUser(request: FastifyRequest): Promise<AuthUser> {
