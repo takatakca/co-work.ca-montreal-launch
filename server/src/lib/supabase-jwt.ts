@@ -100,7 +100,7 @@ export function createSupabaseJwtVerifier(
 
     let response: Response;
     try {
-      response = await fetcher(`${issuer}/user`, {
+      const init: RequestInit & { cache: 'no-store' } = {
         headers: {
           Authorization: `Bearer ${token}`,
           apikey: config.supabaseAnonKey,
@@ -109,7 +109,8 @@ export function createSupabaseJwtVerifier(
         signal: AbortSignal.timeout(5_000),
         redirect: 'manual',
         cache: 'no-store',
-      });
+      };
+      response = await fetcher(`${issuer}/user`, init);
     } catch {
       throw new ApiError(503, 'auth_unavailable', 'Supabase Auth verification is unavailable');
     }
