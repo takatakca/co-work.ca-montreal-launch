@@ -148,3 +148,22 @@ test('connection close without complete final acceptance fails closed', async ()
     await assert.rejects(replies.reply([250]), /SMTP connection failed/);
   } finally { replies.detach(); socket.destroy(); }
 });
+
+test('multiline SMTP reply rejects inconsistent codes even when both are expected', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-first\r\n251 final\r\n'));
+    await assert.rejects(replies.reply([250, 251]), /SMTP inconsistent multiline response/);
+  } finally { replies.detach(); socket.destroy(); }
+});
+
+test('multiline SMTP reply accepts consistent codes', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-first\r\n250 final\r\n'));
+    const response = await replies.reply([250, 251]);
+    assert.match(response, /250 final/);
+  } finally { replies.detach(); socket.destroy(); }
+});
