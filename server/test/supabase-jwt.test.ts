@@ -52,11 +52,10 @@ test('CO-WORK verifier pins project ref, issuer, audience and allowed asymmetric
     verifier(await es256Token(privateKey, { audience: 'other-project' })),
     (error: unknown) => (error as { code?: string }).code === 'unauthorized',
   );
-  assert.equal(requests.length, 2, 'invalid local tokens must still be checked by the exact Auth project');
-  assert.ok(requests.every((url) => url === `${ISSUER}/user`));
+  assert.deepEqual(requests, [], 'invalid asymmetric tokens must never fall back to Auth API');
 });
 
-test('unknown KID cannot authenticate unless the exact Supabase Auth API independently accepts the token', async () => {
+test('unknown asymmetric KID fails closed without Auth API fallback', async () => {
   const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'auth-kid-1', alg: 'ES256', use: 'sig' };
   let fallbackCalls = 0;
@@ -69,9 +68,9 @@ test('unknown KID cannot authenticate unless the exact Supabase Auth API indepen
   });
   await assert.rejects(
     verifier(await es256Token(privateKey, { kid: 'unknown-kid' })),
-    (error: unknown) => (error as { code?: string }).code === 'unauthorized',
+    (error: unknown) => (error as { code?: string }).code === 'auth_unavailable',
   );
-  assert.equal(fallbackCalls, 1);
+  assert.equal(fallbackCalls, 0);
 });
 
 test('legacy HS256 compatibility uses only the exact project /user endpoint with redirects disabled', async () => {
