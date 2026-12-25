@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
+import { createRemoteJWKSet, jwtVerify, decodeProtectedHeader, decodeJwt, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 import { ApiError } from './errors.js';
 
 export type SupabaseAuthConfig = {
@@ -12,6 +12,17 @@ export type SupabaseJwtVerifierOptions = {
   fetcher?: typeof fetch;
   jwksFactory?: (url: URL) => JWTVerifyGetKey;
 };
+
+/** jose errors that prove the token itself is bad. */
+const TOKEN_FAULT_CODES = new Set([
+  'ERR_JWS_SIGNATURE_VERIFICATION_FAILED',
+  'ERR_JWS_INVALID',
+  'ERR_JWT_INVALID',
+  'ERR_JWT_EXPIRED',
+  'ERR_JWT_CLAIM_VALIDATION_FAILED',
+  'ERR_JOSE_ALG_NOT_ALLOWED',
+  'ERR_JOSE_NOT_SUPPORTED',
+]);
 
 function issuerFor(config: SupabaseAuthConfig): string | null {
   if (!config.supabaseUrl || !config.coworkAuthProjectRef) return null;
@@ -46,7 +57,7 @@ function jwksUrlFor(config: SupabaseAuthConfig, issuer: string): URL | null {
       url.origin !== expectedOrigin ||
       url.username ||
       url.password ||
-      url.hash
+      url.hash || url.search || url.pathname !== '/auth/v1/.well-known/jwks.json'
     ) return null;
     return url;
   } catch {
@@ -58,7 +69,7 @@ function jwksUrlFor(config: SupabaseAuthConfig, issuer: string): URL | null {
  * Verify Supabase access tokens against the exact configured project.
  * Asymmetric tokens are locally checked with issuer/audience/algorithm pins.
  * The Auth /user endpoint remains the authoritative compatibility fallback
- * for legacy HS256 tokens and transient JWKS/rotation conditions.
+ * only for legacy HS256 tokens; asymmetric failures never fall back.
  */
 export function createSupabaseJwtVerifier(
   config: SupabaseAuthConfig,
@@ -80,7 +91,21 @@ export function createSupabaseJwtVerifier(
       throw new ApiError(500, 'auth_not_configured', 'Supabase auth verification is not configured for the approved project');
     }
 
-    if (jwksUrl) {
+    let alg: string | undefined;
+    try {
+      alg = decodeProtectedHeader(token).alg;
+      const claims = decodeJwt(token);
+      if (!['HS256', 'ES256', 'RS256'].includes(alg ?? '') ||
+          claims.iss !== issuer ||
+          !(claims.aud === 'authenticated' || (Array.isArray(claims.aud) && claims.aud.includes('authenticated'))) ||
+          typeof claims.exp !== 'number' || !Number.isFinite(claims.exp) ||
+          claims.exp <= Date.now() / 1000 ||
+          typeof claims.sub !== 'string' || !claims.sub) throw new Error('invalid claims');
+    } catch {
+      throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
+    }
+
+    if (alg !== 'HS256' && jwksUrl) {
       if (!jwks || cachedJwksUrl !== jwksUrl.href) {
         jwks = jwksFactory(jwksUrl);
         cachedJwksUrl = jwksUrl.href;
@@ -90,14 +115,21 @@ export function createSupabaseJwtVerifier(
           issuer,
           audience: 'authenticated',
           algorithms: ['ES256', 'RS256'],
+          requiredClaims: ['exp', 'sub'],
         });
         return payload;
-      } catch {
-        // Supabase /user below remains the authoritative fallback; it is
-        // pinned to the same project and never follows provider redirects.
+      } catch (error) {
+        const code = (error as { code?: string })?.code ?? '';
+        if (TOKEN_FAULT_CODES.has(code)) {
+          throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
+        }
+        // Anything else (key set unreachable, malformed or missing the kid) is
+        // our outage, not the caller's session. Still fail closed.
+        throw new ApiError(503, 'auth_unavailable', 'Supabase JWKS verification is unavailable');
       }
     }
 
+    if (alg !== 'HS256') throw new ApiError(503, 'auth_unavailable', 'Supabase JWKS verification is unavailable');
     let response: Response;
     try {
       const init: RequestInit & { cache: 'no-store' } = {
