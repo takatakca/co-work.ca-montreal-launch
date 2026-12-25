@@ -148,3 +148,44 @@ test('connection close without complete final acceptance fails closed', async ()
     await assert.rejects(replies.reply([250]), /SMTP connection failed/);
   } finally { replies.detach(); socket.destroy(); }
 });
+
+test('multiline SMTP reply rejects inconsistent codes even when both are expected', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-first\r\n251 final\r\n'));
+    await assert.rejects(replies.reply([250, 251]), /SMTP inconsistent multiline response/);
+  } finally { replies.detach(); socket.destroy(); }
+});
+
+test('multiline SMTP reply accepts consistent codes', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-first\r\n250 final\r\n'));
+    const response = await replies.reply([250, 251]);
+    assert.match(response, /250 final/);
+  } finally { replies.detach(); socket.destroy(); }
+});
+
+test('fragmented multiline SMTP replies reject mismatched final codes', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    const pending = replies.reply([250, 251]);
+    socket.emit('data', Buffer.from('250-first\r'));
+    socket.emit('data', Buffer.from('\n25'));
+    socket.emit('data', Buffer.from('1 final\r\n'));
+    await assert.rejects(pending, /SMTP inconsistent multiline response/);
+  } finally { replies.detach(); socket.destroy(); }
+});
+
+test('SMTP reply code is scoped to one complete reply, not the connection', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    socket.emit('data', Buffer.from('250-first\r\n250 final\r\n251 next\r\n'));
+    assert.equal(await replies.reply([250, 251]), '250-first\n250 final');
+    assert.equal(await replies.reply([250, 251]), '251 next');
+  } finally { replies.detach(); socket.destroy(); }
+});
