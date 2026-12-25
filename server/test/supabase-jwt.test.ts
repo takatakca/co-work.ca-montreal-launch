@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
+import { createLocalJWKSet, errors, exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 import { createSupabaseJwtVerifier, type SupabaseAuthConfig } from '../src/lib/supabase-jwt.ts';
 
 const PROJECT_REF = 'pcjfahhlozsseqqevimi';
@@ -70,6 +70,40 @@ test('unknown asymmetric KID fails closed without Auth API fallback', async () =
     verifier(await es256Token(privateKey, { kid: 'unknown-kid' })),
     (error: unknown) => (error as { code?: string }).code === 'auth_unavailable',
   );
+  assert.equal(fallbackCalls, 0);
+});
+
+test('JWKS outage answers 503, never 401 and never the Auth API fallback', async () => {
+  const { privateKey } = await generateKeyPair('ES256');
+  const token = await es256Token(privateKey);
+  let fallbackCalls = 0;
+  const outages = [
+    new errors.JOSEError('Expected 200 OK from the JSON Web Key Set HTTP response'),
+    new errors.JWKSInvalid('JSON Web Key Set malformed'),
+    new errors.JWKSTimeout(),
+    Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }),
+    new TypeError('fetch failed'),
+  ];
+  for (const outage of outages) {
+    const verifier = createSupabaseJwtVerifier(CONFIG, {
+      jwksFactory: () => async () => { throw outage; },
+      fetcher: async () => { fallbackCalls++; return Response.json({ id: USER_ID }); },
+    });
+    await assert.rejects(verifier(token), { statusCode: 503, code: 'auth_unavailable' });
+  }
+  assert.equal(fallbackCalls, 0);
+});
+
+test('a bad signature on an asymmetric token stays 401 without fallback', async () => {
+  const signer = await generateKeyPair('ES256');
+  const other = await generateKeyPair('ES256');
+  const jwk: JWK = { ...(await exportJWK(other.publicKey)), kid: 'auth-kid-1', alg: 'ES256', use: 'sig' };
+  let fallbackCalls = 0;
+  const verifier = createSupabaseJwtVerifier(CONFIG, {
+    jwksFactory: () => createLocalJWKSet({ keys: [jwk] }),
+    fetcher: async () => { fallbackCalls++; return Response.json({ id: USER_ID }); },
+  });
+  await assert.rejects(verifier(await es256Token(signer.privateKey)), { statusCode: 401, code: 'unauthorized' });
   assert.equal(fallbackCalls, 0);
 });
 

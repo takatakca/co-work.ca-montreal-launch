@@ -13,6 +13,17 @@ export type SupabaseJwtVerifierOptions = {
   jwksFactory?: (url: URL) => JWTVerifyGetKey;
 };
 
+/** jose errors that prove the token itself is bad. */
+const TOKEN_FAULT_CODES = new Set([
+  'ERR_JWS_SIGNATURE_VERIFICATION_FAILED',
+  'ERR_JWS_INVALID',
+  'ERR_JWT_INVALID',
+  'ERR_JWT_EXPIRED',
+  'ERR_JWT_CLAIM_VALIDATION_FAILED',
+  'ERR_JOSE_ALG_NOT_ALLOWED',
+  'ERR_JOSE_NOT_SUPPORTED',
+]);
+
 function issuerFor(config: SupabaseAuthConfig): string | null {
   if (!config.supabaseUrl || !config.coworkAuthProjectRef) return null;
   try {
@@ -108,11 +119,13 @@ export function createSupabaseJwtVerifier(
         });
         return payload;
       } catch (error) {
-        const code = (error as { code?: string })?.code;
-        if (code === 'ERR_JWKS_TIMEOUT' || code === 'ERR_JWKS_NO_MATCHING_KEY') {
-          throw new ApiError(503, 'auth_unavailable', 'Supabase JWKS verification is unavailable');
+        const code = (error as { code?: string })?.code ?? '';
+        if (TOKEN_FAULT_CODES.has(code)) {
+          throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
         }
-        throw new ApiError(401, 'unauthorized', 'Invalid or expired session');
+        // Anything else (key set unreachable, malformed or missing the kid) is
+        // our outage, not the caller's session. Still fail closed.
+        throw new ApiError(503, 'auth_unavailable', 'Supabase JWKS verification is unavailable');
       }
     }
 
