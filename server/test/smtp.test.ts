@@ -189,3 +189,25 @@ test('SMTP reply code is scoped to one complete reply, not the connection', asyn
     assert.equal(await replies.reply([250, 251]), '251 next');
   } finally { replies.detach(); socket.destroy(); }
 });
+
+for (const [label, separator] of [['LF', '\n'], ['CR', '\r'], ['NUL', '\0']] as const) {
+  test('rejects embedded ' + label + ' inside SMTP reply text', async () => {
+    const socket = new Socket();
+    const replies = reader(socket);
+    try {
+      socket.emit('data', Buffer.from('250 accepted' + separator + '550 refused\r\n'));
+      await assert.rejects(replies.reply([250]), /SMTP rejected command/);
+    } finally { replies.detach(); socket.destroy(); }
+  });
+}
+
+test('accepts a CRLF terminator split across two buffers', async () => {
+  const socket = new Socket();
+  const replies = reader(socket);
+  try {
+    const pending = replies.reply([250]);
+    socket.emit('data', Buffer.from('250 queued\r'));
+    socket.emit('data', Buffer.from('\n'));
+    assert.equal(await pending, '250 queued');
+  } finally { replies.detach(); socket.destroy(); }
+});

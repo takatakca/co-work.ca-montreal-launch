@@ -30,7 +30,8 @@ export function reader(socket: Socket) {
         while (!lines.length && !failed) await new Promise<void>(resolve => { wake = resolve; });
         if (!lines.length && failed) throw new Error('SMTP connection failed');
         const line = lines.shift()!;
-        if (!/^\d{3}[ -]/.test(line) || !expected.includes(Number(line.slice(0, 3)))) throw new Error('SMTP rejected command');
+        if (line.includes('\r') || line.includes('\n') || line.includes('\0') ||
+            !/^\d{3}[ -]/.test(line) || !expected.includes(Number(line.slice(0, 3)))) throw new Error('SMTP rejected command');
         const code = line.slice(0, 3);
         if (replyCode !== undefined && code !== replyCode) throw new Error('SMTP inconsistent multiline response');
         replyCode = code;
