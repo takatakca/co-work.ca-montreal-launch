@@ -1,3 +1,7 @@
+## 25 décembre 2026 · Codex · suite de #19
+
+Base `268067daeea2987f453155976bb6d81544ed489c`. Le lecteur rejette les séparateurs isolés et accepte CRLF fragmenté. 14/14 contrôles Node locaux sur fixtures, sans envoi réel. Vérifier les trois tâches de CI et la révision de prévisualisation. Les décisions commerciales de #14 restent distinctes.
+
 ## RELÈVE IMMÉDIATE — CO-WORK 2026-12-14 ~08:40 HNE — successor après activité parallèle Havana
 
 Checkpoint technique 2026-12-14 ~08:40 HNE.
