@@ -1,3 +1,4 @@
+- 2026-12-26 | Claude (lane Claude) | claude/deps-audit-20261226 → PR | done, non déployé | dépendances : npm audit fix (racine 62 -> 7 alertes, 0 critique) et serveur ; build, verify:static, typecheck serveur, 32 tests dont intégration PostgreSQL verts ; lint inchangé (échec préexistant) ; aucun déploiement CI non lancée [skip ci] | déploiement par le propriétaire
 - 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR #21 | Contrôle des dépendances TanStack, typage du composant d’erreur, npm ci en simulation hors ligne réussi. | Valider la CI complète et conserver les approbations de publication.
 
 - 2026-12-25 | Codex | fix/smtp-reply-controls-20261225 → suite #19 | PR | Refuser CR, LF ou NUL dans le texte SMTP. Trois refus manquants reproduits, puis 14/14 sur sockets locales fictives. Aucun courriel externe. | CI de branche et contrôle de la prévisualisation après fusion.
