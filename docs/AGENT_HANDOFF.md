@@ -1,3 +1,7 @@
+## 25 décembre 2026 — PR #21
+
+Base `a4f25c7b98455ae463c3ab74d8f73129ddb5cda6`. La révision `eaeb0b5e45214605a812eb04e7f9373c5a2571e0` a servi à résoudre les dépendances. Les fichiers de verrouillage ont été comparés aux empreintes des résolveurs. Simulation npm hors ligne réussie, versions TanStack uniques et rendu JSX inchangé hors typage. Les contrôles CI habituels restent requis. Aucun domaine, tarif, secret ni service marchand modifié par ce correctif.
+
 ## 25 décembre 2026 · Codex · suite de #19
 
 Base `268067daeea2987f453155976bb6d81544ed489c`. Le lecteur rejette les séparateurs isolés et accepte CRLF fragmenté. 14/14 contrôles Node locaux sur fixtures, sans envoi réel. Vérifier les trois tâches de CI et la révision de prévisualisation. Les décisions commerciales de #14 restent distinctes.

@@ -1,4 +1,4 @@
-- 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR | active | Mise à jour TanStack isolée sur a4f25c7b. | Vérifier les dépendances et la CI avant fusion.
+- 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR #21 | Contrôle des dépendances TanStack, typage du composant d’erreur, npm ci en simulation hors ligne réussi. | Valider la CI complète et conserver les approbations de publication.
 
 - 2026-12-25 | Codex | fix/smtp-reply-controls-20261225 → suite #19 | PR | Refuser CR, LF ou NUL dans le texte SMTP. Trois refus manquants reproduits, puis 14/14 sur sockets locales fictives. Aucun courriel externe. | CI de branche et contrôle de la prévisualisation après fusion.
 - 2026-12-23 | ChatGPT GPT-6.2 LANE 4 (signé) | klean/p0-11-smtp-reply-20261223 → PR #19 | PR #19; tests added, execution pending | SMTP mock socket regression tests committed 0c1146ff632017a6506007cae8a6c609a0f9de44; no real mail | retain VPS2 HOLD and certify final exact CI

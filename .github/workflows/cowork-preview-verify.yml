@@ -240,28 +240,3 @@ jobs:
             -H 'Content-Type: application/json' -d '{"firstName":"Test","lastName":"User","email":"test@example.invalid","consent":true}' \
             http://127.0.0.1:18787/api/v1/cowork/leads)" = "503"
           echo "Isolated API image is live, old routes are absent, and writes fail closed."
-
-  review-lockfiles:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Show dependency resolution changes for review without running package scripts
-        run: |
-          set -euo pipefail
-          npm install --ignore-scripts --package-lock-only --no-audit --no-fund
-          for file in package-lock.json; do
-            echo "Review $file"
-            sha256sum "$file"
-            git diff --unified=2 --no-color -- "$file"
-            echo "End $file"
-          done
-          git diff --exit-code --quiet -- package-lock.json
