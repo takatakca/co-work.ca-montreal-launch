@@ -1,3 +1,5 @@
+- 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR | active | Mise à jour TanStack isolée sur a4f25c7b. | Vérifier les dépendances et la CI avant fusion.
+
 - 2026-12-25 | Codex | fix/smtp-reply-controls-20261225 → suite #19 | PR | Refuser CR, LF ou NUL dans le texte SMTP. Trois refus manquants reproduits, puis 14/14 sur sockets locales fictives. Aucun courriel externe. | CI de branche et contrôle de la prévisualisation après fusion.
 - 2026-12-23 | ChatGPT GPT-6.2 LANE 4 (signé) | klean/p0-11-smtp-reply-20261223 → PR #19 | PR #19; tests added, execution pending | SMTP mock socket regression tests committed 0c1146ff632017a6506007cae8a6c609a0f9de44; no real mail | retain VPS2 HOLD and certify final exact CI
 - 2026-12-25 | Claude Sonnet 5.6 LANE C5 (ordre Pierre/Matt) | klean/p0-10-jwt-fail-closed-20261223 → PR #18 | PR #18 ; panne JWKS corrigée (503 au lieu de 401), tests locaux verts | Reproduit avant correctif (test 3 rouge), puis jwt 7/7, API 15/15, typecheck et build verts ; aucun réseau réel, courriel ni déploiement | Attendre la CI de la tête poussée ; fusion gelée (VPS2 : un push sur main lance le déploiement Coolify).
